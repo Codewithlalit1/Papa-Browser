@@ -60,7 +60,8 @@
 ## Windows release artifact
 
 - Installer at `out/make/squirrel.windows/x64/Papa Browser Setup.exe`.
-- SHA-256 `90025852444177335211EB884D49FE8C1201182702E52BBFAE788166DE2CFE4E`.
+- SHA-256 `B2A318C7F4A28EAF056ED4C1B619C44D156777C88C8020C1D82D7431BF1FB181`.
+- Rebuilt with Windows capture protection in commit `f6967cb`. Lint, type checks, 40 tests, and the packaged smoke check passed. Capture behavior in live Google Meet and Zoom sessions still needs verification.
 
 ## Pending
 
