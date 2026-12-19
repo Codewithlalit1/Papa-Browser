@@ -17,7 +17,7 @@ import { SettingsStore } from './settings-store';
 import { TabSession } from './tab-session';
 import type { BrowserSnapshot } from '../shared/shell-api';
 import { BrowserShortcuts } from './browser-shortcuts';
-import { moveWindowShortcut } from './window-shortcuts';
+import { moveWindowShortcut, registerVisibilityShortcut, revealBrowserWindow, toggleBrowserVisibility } from './window-shortcuts';
 import { BrowserHistory } from './browser-history';
 import { Bookmarks } from './bookmarks';
 import { installDownloadDialog } from './download-dialog';
@@ -125,10 +125,7 @@ async function openWindow(): Promise<void> {
     assistant.interruptAll();
     transcription.stopAll();
   });
-  app.on('second-instance', () => {
-    if (window.isMinimized()) window.restore();
-    window.focus();
-  });
+  app.on('second-instance', () => revealBrowserWindow(window));
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
@@ -139,7 +136,12 @@ async function openWindow(): Promise<void> {
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await window.loadURL(SHELL_URL);
-  if (!smokeTest) showActive(tabs.snapshot());
+  if (!smokeTest) {
+    showActive(tabs.snapshot());
+    if (process.platform === 'win32' && !registerVisibilityShortcut(window)) {
+      console.warn('Ctrl+\\ is unavailable. Windows could not register the visibility shortcut.');
+    }
+  }
   if (smokeTest) {
     if (app.commandLine.hasSwitch('smoke-public-sites')) {
       await verifyPublicSites(window, tabs, pages);
@@ -149,6 +151,18 @@ async function openWindow(): Promise<void> {
       return;
     }
     await verifyDesktopSmoke(window, { profile, surface, tabs, pages, downloads, conversations });
+    if (process.platform === 'win32' && app.commandLine.hasSwitch('smoke-visibility')) {
+      if (!registerVisibilityShortcut(window)) console.warn('Windows could not register Ctrl+\\ during the smoke test.');
+      const before = tabs.active;
+      revealBrowserWindow(window);
+      toggleBrowserVisibility(window);
+      if (window.isVisible()) throw new Error('The visibility toggle did not hide the browser.');
+      toggleBrowserVisibility(window);
+      if (!window.isVisible() || tabs.active !== before) {
+        throw new Error('The visibility toggle did not restore the existing browser.');
+      }
+      window.hide();
+    }
     pages.dispose();
     const testKey = 'windows-storage-fixture';
     await keys.save('openai', testKey);

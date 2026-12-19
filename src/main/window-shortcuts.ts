@@ -1,5 +1,26 @@
-import { screen, type BrowserWindow } from 'electron';
+import { globalShortcut, screen, type BrowserWindow } from 'electron';
 import type { ShortcutAction } from '../shared/shortcuts';
+
+const visibilityAccelerator = 'Ctrl+\\';
+
+export function revealBrowserWindow(window: BrowserWindow): void {
+  if (window.isDestroyed()) return;
+  if (window.isMinimized()) window.restore();
+  window.show();
+  window.focus();
+}
+
+export function toggleBrowserVisibility(window: BrowserWindow): void {
+  if (window.isDestroyed()) return;
+  if (window.isVisible() && !window.isMinimized()) window.hide();
+  else revealBrowserWindow(window);
+}
+
+export function registerVisibilityShortcut(window: BrowserWindow): boolean {
+  if (!globalShortcut.register(visibilityAccelerator, () => toggleBrowserVisibility(window))) return false;
+  window.once('closed', () => globalShortcut.unregister(visibilityAccelerator));
+  return true;
+}
 
 const step = 32;
 const movement = {

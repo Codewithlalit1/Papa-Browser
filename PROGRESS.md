@@ -57,6 +57,7 @@
 - Milestone 51. The installed 0.1.0 release loaded Google Search and the public ChatGPT page. Lint, type checks, 40 tests and the full installed smoke check passed. Authenticated ChatGPT and live provider checks require test account access or configured keys.
 - Milestone 52. Completed the README, architecture diagrams, Windows installation instructions, feature checklist and delivery verification. Lint, type checks, 40 tests and the desktop smoke check passed.
 - Added a dedicated AI settings page and customizable window movement, assistant submission, reply navigation, reply scrolling and confirmed conversation deletion shortcuts. Older custom bindings take priority over newly introduced defaults. Lint, type checks, 41 tests and the Windows desktop smoke check passed.
+- Added the Windows-wide Ctrl+backslash visibility shortcut and Start menu recovery for hidden windows. Lint, type checks, 41 tests and the window hide/restore smoke check passed. Windows rejected hotkey registration while Cheating Daddy was running, so physical key delivery remains to be verified with the shortcut free.
 
 ## Windows release artifact
 

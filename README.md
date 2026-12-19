@@ -43,13 +43,16 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Reload | Ctrl+R |
 | Toggle assistant | Ctrl+Shift+Y |
 | Capture active page with a conversation open | Ctrl+Shift+U |
+| Hide or restore the browser window on Windows | `Ctrl+\` |
 | Move the restored browser window | Ctrl+Arrow keys |
 | Submit the current assistant draft | Ctrl+Enter |
 | Go to the previous or next AI response | Ctrl+[ or Ctrl+] |
 | Scroll AI responses up or down | Ctrl+Shift+Up or Ctrl+Shift+Down |
 | Open confirmation to delete the selected conversation | Ctrl+Shift+E |
 
-Use **AI settings** to edit bindings or reset them. Assistant commands require an open sidebar and a selected conversation.
+Use **AI settings** to edit app-focused bindings or reset them. Assistant commands require an open sidebar and a selected conversation.
+
+The Windows visibility shortcut uses a fixed, system-wide binding. Hiding the window keeps tabs, downloads, and the assistant session running. Launch Papa Browser again from the Start menu to reveal its existing window if the key is unavailable.
 
 ## Architecture
 

@@ -32,6 +32,9 @@ export function ShortcutSettings() {
       if (draft) void apply(() => window.papa.saveShortcuts(draft), 'Shortcuts saved.');
     }}>
       <h2 className="mb-2 font-medium">Keyboard shortcuts</h2>
+      <p className="mb-4 text-sm text-stone-600">
+        Press <kbd>Ctrl+&#92;</kbd> on Windows to hide or restore the entire browser. This system-wide shortcut has a fixed binding.
+      </p>
       <p className="mb-4 text-sm text-stone-600">Enter a combination like Ctrl+Shift+T, or leave it blank to disable it.</p>
       <p className="mb-4 text-sm text-stone-600">
         Shortcuts work while Papa Browser is focused. Open the sidebar and select a conversation to use its response shortcuts.
