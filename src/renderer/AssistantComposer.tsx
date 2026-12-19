@@ -14,6 +14,7 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
   const microphone = useMicrophone();
   const [transcribing, setTranscribing] = useState(false);
   const transcriptionAttempt = useRef(0);
+  const form = useRef<HTMLFormElement>(null);
 
   function discardRecording() {
     transcriptionAttempt.current++;
@@ -59,6 +60,7 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
 
   useEffect(() => window.papa.onShortcut((action) => {
     if (action === 'screenshot') void capture();
+    if (action === 'send-prompt') form.current?.requestSubmit();
   }), [capture]);
   useEffect(() => () => { void window.papa.discardCapture(conversation.id); }, [conversation.id]);
 
@@ -83,7 +85,7 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
 
   const provider = PROVIDER_NAMES[conversation.provider];
   return (
-    <form className="border-t border-stone-200 p-3" onSubmit={(event) => { event.preventDefault(); void send(); }}>
+    <form ref={form} className="border-t border-stone-200 p-3" onSubmit={(event) => { event.preventDefault(); void send(); }}>
       {preview && (
         <div className="mb-2 rounded border border-stone-200 bg-white p-2">
           <img src={preview.dataUrl} alt="Screenshot of the active tab" className="max-h-28 w-full rounded object-contain" />

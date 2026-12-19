@@ -17,6 +17,7 @@ import { SettingsStore } from './settings-store';
 import { TabSession } from './tab-session';
 import type { BrowserSnapshot } from '../shared/shell-api';
 import { BrowserShortcuts } from './browser-shortcuts';
+import { moveWindowShortcut } from './window-shortcuts';
 import { BrowserHistory } from './browser-history';
 import { Bookmarks } from './bookmarks';
 import { installDownloadDialog } from './download-dialog';
@@ -89,7 +90,7 @@ async function openWindow(): Promise<void> {
   const downloads = new Downloads(new DownloadStore(database), (entries) => {
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:downloads-changed', entries);
   });
-  const shortcuts = new BrowserShortcuts(window.webContents, settings);
+  const shortcuts = new BrowserShortcuts(window.webContents, settings, (action) => moveWindowShortcut(window, action));
   shortcuts.attach(window.webContents);
   const surface = new PageSurface(window);
   function showActive(snapshot: BrowserSnapshot): void {

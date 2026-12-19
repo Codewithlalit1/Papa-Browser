@@ -10,6 +10,16 @@ export const DEFAULT_SHORTCUTS = {
   reload: 'Ctrl+R',
   assistant: 'Ctrl+Shift+Y',
   screenshot: 'Ctrl+Shift+U',
+  'move-window-left': 'Ctrl+ArrowLeft',
+  'move-window-right': 'Ctrl+ArrowRight',
+  'move-window-up': 'Ctrl+ArrowUp',
+  'move-window-down': 'Ctrl+ArrowDown',
+  'send-prompt': 'Ctrl+Enter',
+  'previous-response': 'Ctrl+[',
+  'next-response': 'Ctrl+]',
+  'scroll-response-up': 'Ctrl+Shift+ArrowUp',
+  'scroll-response-down': 'Ctrl+Shift+ArrowDown',
+  'delete-conversation': 'Ctrl+Shift+E',
 };
 
 export type ShortcutAction = keyof typeof DEFAULT_SHORTCUTS;
@@ -28,4 +38,14 @@ export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
   reload: 'Reload page',
   assistant: 'Toggle assistant',
   screenshot: 'Capture active page',
+  'move-window-left': 'Move window left',
+  'move-window-right': 'Move window right',
+  'move-window-up': 'Move window up',
+  'move-window-down': 'Move window down',
+  'send-prompt': 'Send assistant prompt',
+  'previous-response': 'Go to previous AI response',
+  'next-response': 'Go to next AI response',
+  'scroll-response-up': 'Scroll AI responses up',
+  'scroll-response-down': 'Scroll AI responses down',
+  'delete-conversation': 'Confirm deletion of current conversation',
 };

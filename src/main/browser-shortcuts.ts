@@ -2,7 +2,8 @@ import type { Input, WebContents } from 'electron';
 import { DEFAULT_SHORTCUTS, SHORTCUT_LABELS, type ShortcutAction, type ShortcutMap, type ShortcutResult } from '../shared/shortcuts';
 import type { SettingsStore } from './settings-store';
 
-type KeyInput = Pick<Input, 'type' | 'key' | 'control' | 'alt' | 'shift' | 'meta' | 'isAutoRepeat'>;
+type KeyInput = Pick<Input, 'type' | 'key' | 'control' | 'alt' | 'shift' | 'meta' | 'isAutoRepeat'>
+  & Partial<Pick<Input, 'code'>>;
 const KEY = 'browser.shortcuts';
 const modifiers = ['Ctrl', 'Alt', 'Shift'];
 
@@ -11,7 +12,7 @@ function normalizeChord(value: unknown): string | undefined {
   if (!value.trim()) return '';
   const tokens = value.toUpperCase().split('+').map((token) => token.trim());
   const last = tokens.pop();
-  const named = ['Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape', 'Enter'];
+  const named = ['Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape', 'Enter', '[', ']'];
   const namedKey = named.find((key) => key.toUpperCase() === last);
   const key = namedKey ?? (last && /^(?:[A-Z0-9]|F(?:[1-9]|1[0-2]))$/.test(last) ? last : undefined);
   if (!key || new Set(tokens).size !== tokens.length
@@ -20,12 +21,15 @@ function normalizeChord(value: unknown): string | undefined {
   return [...modifiers.filter((modifier) => tokens.includes(modifier.toUpperCase())), key].join('+');
 }
 
-export function validateShortcuts(input: unknown): ShortcutResult {
+export function validateShortcuts(input: unknown, migrate = false): ShortcutResult {
   if (!input || typeof input !== 'object') return { error: 'Invalid shortcut settings.' };
   const chords = input as Partial<ShortcutMap>;
   const shortcuts = { ...DEFAULT_SHORTCUTS };
   const used = new Map<string, ShortcutAction>();
-  for (const action of Object.keys(DEFAULT_SHORTCUTS) as ShortcutAction[]) {
+  const actions = Object.keys(DEFAULT_SHORTCUTS) as ShortcutAction[];
+  const ordered = migrate ? [...actions.filter((action) => Object.hasOwn(chords, action)),
+    ...actions.filter((action) => !Object.hasOwn(chords, action))] : actions;
+  for (const action of ordered) {
     const chord = normalizeChord(chords[action] ?? DEFAULT_SHORTCUTS[action]);
     if (chord === undefined) return { error: `Invalid shortcut for ${SHORTCUT_LABELS[action]}.` };
     const duplicate = used.get(chord);
@@ -42,7 +46,8 @@ export function validateShortcuts(input: unknown): ShortcutResult {
 
 export function shortcutAction(input: KeyInput, shortcuts: ShortcutMap): ShortcutAction | undefined {
   if (input.type !== 'keyDown' || input.meta || input.isAutoRepeat) return;
-  const key = input.key.length === 1 ? input.key.toUpperCase() : input.key;
+  const punctuation = input.code === 'BracketLeft' ? '[' : input.code === 'BracketRight' ? ']' : undefined;
+  const key = punctuation ?? (input.key.length === 1 ? input.key.toUpperCase() : input.key);
   const chord = [input.control && 'Ctrl', input.alt && 'Alt', input.shift && 'Shift', key].filter(Boolean).join('+');
   return (Object.keys(shortcuts) as ShortcutAction[]).find((action) => shortcuts[action] === chord);
 }
@@ -50,11 +55,12 @@ export function shortcutAction(input: KeyInput, shortcuts: ShortcutMap): Shortcu
 export class BrowserShortcuts {
   private shortcuts: ShortcutMap = { ...DEFAULT_SHORTCUTS };
 
-  constructor(private readonly shell: WebContents, private readonly settings: SettingsStore) {
+  constructor(private readonly shell: WebContents, private readonly settings: SettingsStore,
+    private readonly handleMainAction?: (action: ShortcutAction) => boolean) {
     const previous = settings.get(KEY);
     if (!previous) return;
     try {
-      const result = validateShortcuts(JSON.parse(previous));
+      const result = validateShortcuts(JSON.parse(previous), true);
       if ('shortcuts' in result) this.shortcuts = result.shortcuts;
     } catch {
       console.warn('Unable to read saved keyboard shortcuts.');
@@ -83,6 +89,7 @@ export class BrowserShortcuts {
       const action = shortcutAction(input, this.shortcuts);
       if (!action || this.shell.isDestroyed()) return;
       event.preventDefault();
+      if (this.handleMainAction?.(action)) return;
       if (action === 'focus-address' || action === 'new-tab') this.shell.focus();
       this.shell.send('papa:shortcut', action);
     });

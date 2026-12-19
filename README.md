@@ -12,7 +12,7 @@ The 0.1.0 installer is unsigned. A locally built installer is written to `out/ma
 
 ## Use the assistant
 
-1. Open **Settings → AI providers** and save an OpenAI or Gemini API key. Both keys can be configured independently and Windows protects them at rest.
+1. Open **AI settings** in the toolbar and save an OpenAI or Gemini API key. Both keys can be configured independently and Windows protects them at rest.
 2. Open **Assistant**, choose a provider and create a conversation. The selected provider receives messages from that conversation and streams the reply in the sidebar.
 3. Use **Capture page** to preview the active tab's visible viewport. Use **Send** to submit the screenshot, with an optional prompt, or discard it.
 4. For dictation, select **Record mic** and allow Windows microphone access when prompted. The recording control displays elapsed time. Stop the recording, then select **Transcribe** to send it to the conversation's provider. Edit the returned text in the composer before sending it as a chat message.
@@ -43,6 +43,13 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Reload | Ctrl+R |
 | Toggle assistant | Ctrl+Shift+Y |
 | Capture active page with a conversation open | Ctrl+Shift+U |
+| Move the restored browser window | Ctrl+Arrow keys |
+| Submit the current assistant draft | Ctrl+Enter |
+| Go to the previous or next AI response | Ctrl+[ or Ctrl+] |
+| Scroll AI responses up or down | Ctrl+Shift+Up or Ctrl+Shift+Down |
+| Open confirmation to delete the selected conversation | Ctrl+Shift+E |
+
+Use **AI settings** to edit bindings or reset them. Assistant commands require an open sidebar and a selected conversation.
 
 ## Architecture
 

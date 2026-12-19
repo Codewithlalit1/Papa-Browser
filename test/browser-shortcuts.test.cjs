@@ -19,6 +19,15 @@ test('shortcuts match the exact configured Windows key chord', () => {
   assert.equal(key({ control: true, alt: true }), undefined);
   assert.equal(key({ type: 'keyUp', control: true }), undefined);
   assert.equal(key({ control: true, isAutoRepeat: true }), undefined);
+  assert.equal(key({ key: '[', code: 'BracketLeft', control: true }), 'previous-response');
+  assert.equal(key({ key: '}', code: 'BracketRight', control: true, shift: true }), undefined);
+  assert.equal(key({ key: 'Enter', control: true }), 'send-prompt');
+});
+
+test('older custom bindings take priority over new defaults', () => {
+  const { shortcuts } = validateShortcuts({ 'new-tab': 'Ctrl+Enter' }, true);
+  assert.equal(shortcuts['new-tab'], 'Ctrl+Enter');
+  assert.equal(shortcuts['send-prompt'], '');
 });
 
 test('validates conflicts, normalizes custom combinations, and persists resets', () => {

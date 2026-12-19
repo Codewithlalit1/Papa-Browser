@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AssistantMessage, Conversation } from '../shared/assistant';
 import { isProvider, PROVIDER_NAMES, PROVIDERS, type Provider } from '../shared/providers';
 import { AssistantComposer } from './AssistantComposer';
@@ -11,9 +11,36 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState('');
   const [ready, setReady] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const responseList = useRef<HTMLDivElement>(null);
+  const currentResponse = useRef<HTMLElement | null>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
   const current = conversations.find((item) => item.id === selected);
   const visible = messages.filter((message) => message.conversationId === selected);
   const last = visible.at(-1);
+
+  useEffect(() => {
+    if (confirmDelete) confirmButton.current?.focus();
+  }, [confirmDelete]);
+
+  useEffect(() => window.papa.onShortcut((action) => {
+    if (action === 'delete-conversation' && selected) setConfirmDelete(true);
+    const list = responseList.current;
+    if (!list) return;
+    if (action === 'scroll-response-up' || action === 'scroll-response-down') {
+      list.scrollBy({ top: action === 'scroll-response-up' ? -160 : 160 });
+    }
+    if (action === 'previous-response' || action === 'next-response') {
+      const replies = [...list.querySelectorAll<HTMLElement>('[data-assistant-response]')];
+      const position = currentResponse.current ? replies.indexOf(currentResponse.current) : -1;
+      const next = position < 0 ? action === 'previous-response' ? replies.length - 1 : 0
+        : position + (action === 'previous-response' ? -1 : 1);
+      const reply = replies[next];
+      if (!reply) return;
+      currentResponse.current = reply;
+      reply.focus({ preventScroll: true });
+      reply.scrollIntoView({ block: 'nearest' });
+    }
+  }), [selected]);
 
   useEffect(() => {
     let active = true;
@@ -29,6 +56,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     setConfirmDelete(false);
+    currentResponse.current = null;
     setMessages([]);
     if (!selected) return;
     let active = true;
@@ -100,7 +128,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
         )}
         {current && (confirmDelete ? (
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className="rounded border border-red-300 px-2 py-1 text-xs text-red-800"
+            <button ref={confirmButton} type="button" className="rounded border border-red-300 px-2 py-1 text-xs text-red-800"
               onClick={() => { void remove(current.id); }}>Delete this conversation</button>
             <button type="button" className="rounded px-2 py-1 text-xs" onClick={() => setConfirmDelete(false)}>Cancel</button>
           </div>
@@ -108,9 +136,11 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
           onClick={() => setConfirmDelete(true)}>Delete conversation</button>)}
       </div>
       {error && <p role="alert" className="px-3 pt-3 text-sm text-red-700">{error}</p>}
-      <div className="min-h-0 grow overflow-auto p-3">
+      <div ref={responseList} className="min-h-0 grow overflow-auto p-3">
         {visible.map((message) => (
-          <div key={message.id} className={`mb-3 rounded-lg p-3 text-sm ${message.role === 'user' ? 'bg-stone-200' : 'bg-white'}`}>
+          <div key={message.id} data-assistant-response={message.role === 'assistant' ? '' : undefined}
+            tabIndex={message.role === 'assistant' ? -1 : undefined}
+            className={`mb-3 rounded-lg p-3 text-sm ${message.role === 'user' ? 'bg-stone-200' : 'bg-white'}`}>
             <p className="mb-1 text-xs font-semibold">{message.role === 'user' ? 'You' : current && PROVIDER_NAMES[current.provider]}</p>
             {message.hasImage && <p className="mb-1 text-xs text-stone-600">Page screenshot</p>}
             <p className="whitespace-pre-wrap break-words">{message.text || (message.status === 'streaming' && 'Generating…')}</p>

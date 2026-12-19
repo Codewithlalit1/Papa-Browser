@@ -9,8 +9,9 @@ import { HistoryPanel } from './HistoryPanel';
 import { BookmarksPanel } from './BookmarksPanel';
 import { DownloadsPanel } from './DownloadsPanel';
 import { AssistantSidebar } from './AssistantSidebar';
+import { AssistantSettingsPage } from './AssistantSettingsPage';
 
-type Panel = 'settings' | 'history' | 'bookmarks' | 'downloads';
+type Panel = 'settings' | 'history' | 'bookmarks' | 'downloads' | 'assistant-settings';
 
 export function App() {
   const address = useRef<HTMLInputElement>(null);
@@ -140,13 +141,17 @@ export function App() {
             aria-label="Settings" title="Settings" aria-pressed={settings} onClick={() => showSettings(!settings)}>⚙</button>
           <button type="button" aria-pressed={assistantOpen} onClick={() => setAssistantOpen(!assistantOpen)}
             className="shrink-0 rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm hover:bg-stone-200">Assistant</button>
+          <button type="button" aria-pressed={panel === 'assistant-settings'}
+            onClick={() => showPanel(panel === 'assistant-settings' ? undefined : 'assistant-settings')}
+            className="shrink-0 rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm hover:bg-stone-200">AI settings</button>
         </div>
         {navigationError && <p role="alert" className="mt-2 text-sm text-red-700">{navigationError}</p>}
       </header>
       {active?.loading && <progress aria-label="Loading page" className="h-1 w-full accent-emerald-700" />}
       <div className="flex min-h-0 grow">
       <main id="page-region" ref={page} className="grid min-h-0 min-w-0 grow place-items-center overflow-auto bg-white" aria-label="Browser content">
-        {settings ? <SettingsPanel onClose={() => showSettings(false)} /> : panel === 'history'
+        {panel === 'assistant-settings' ? <AssistantSettingsPage onClose={() => showPanel()} />
+          : settings ? <SettingsPanel onClose={() => showSettings(false)} /> : panel === 'history'
           ? <HistoryPanel onClose={() => showPanel()} onOpen={openFromLibrary} />
           : panel === 'bookmarks' ? <BookmarksPanel onClose={() => showPanel()} onOpen={openFromLibrary}
               revision={bookmarkRevision} onChange={refreshBookmarks} />

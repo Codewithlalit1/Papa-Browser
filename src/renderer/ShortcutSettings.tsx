@@ -33,6 +33,9 @@ export function ShortcutSettings() {
     }}>
       <h2 className="mb-2 font-medium">Keyboard shortcuts</h2>
       <p className="mb-4 text-sm text-stone-600">Enter a combination like Ctrl+Shift+T, or leave it blank to disable it.</p>
+      <p className="mb-4 text-sm text-stone-600">
+        Shortcuts work while Papa Browser is focused. Open the sidebar and select a conversation to use its response shortcuts.
+      </p>
       {draft && (Object.keys(SHORTCUT_LABELS) as ShortcutAction[]).map((action) => (
         <label key={action} className="mb-2 flex items-center justify-between gap-3 text-sm">
           {SHORTCUT_LABELS[action]}

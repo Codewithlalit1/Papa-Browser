@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { ShortcutSettings } from './ShortcutSettings';
-import { ProviderSettings } from './ProviderSettings';
 
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const [confirm, setConfirm] = useState(false);
@@ -40,8 +38,6 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           onClick={() => { setStatus(''); setConfirm(true); }}>Clear cookies and site data</button>
       )}
       {status && <p className="mt-3 text-sm" role="status">{status}</p>}
-      <ProviderSettings />
-      <ShortcutSettings />
     </section>
   );
 }

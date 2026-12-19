@@ -56,6 +56,7 @@
 - Milestone 50. Verified a real 0.1.0 to 0.1.1 Squirrel upgrade and subsequent uninstall. The installed update restored synthetic tabs, a bookmark, a conversation, a cookie and a Windows-encrypted provider key. Lint, type checks, 40 tests and desktop smoke checks passed.
 - Milestone 51. The installed 0.1.0 release loaded Google Search and the public ChatGPT page. Lint, type checks, 40 tests and the full installed smoke check passed. Authenticated ChatGPT and live provider checks require test account access or configured keys.
 - Milestone 52. Completed the README, architecture diagrams, Windows installation instructions, feature checklist and delivery verification. Lint, type checks, 40 tests and the desktop smoke check passed.
+- Added a dedicated AI settings page and customizable window movement, assistant submission, reply navigation, reply scrolling and confirmed conversation deletion shortcuts. Older custom bindings take priority over newly introduced defaults. Lint, type checks, 41 tests and the Windows desktop smoke check passed.
 
 ## Windows release artifact
 

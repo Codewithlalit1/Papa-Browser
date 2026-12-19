@@ -84,6 +84,24 @@ export async function verifyDesktopSmoke(window: BrowserWindow, services: SmokeS
     return saved.gemini && !removed.gemini && Object.keys(saved).sort().join(',') === 'gemini,openai';
   })()`);
   if (keyStatus !== true) throw new Error('AI key settings IPC did not preserve the status-only contract.');
+  const assistantSettingsReady: unknown = await window.webContents.executeJavaScript(`(async () => {
+    const button = (label) => Array.from(document.querySelectorAll('button'))
+      .find((element) => element.textContent.trim() === label);
+    button('AI settings').click();
+    for (let ticks = 0; ticks < 100; ticks++) {
+      const keys = ['openai', 'gemini'].every((provider) =>
+        document.querySelector('input[type="password"]#key-' + provider));
+      const shortcuts = Array.from(document.querySelectorAll('input'))
+        .some((input) => input.value === 'Ctrl+Enter');
+      if (keys && shortcuts) {
+        button('Back to browser').click();
+        return true;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    return false;
+  })()`);
+  if (assistantSettingsReady !== true) throw new Error('AI settings did not load keys and shortcut controls.');
   const conversationReady: unknown = await window.webContents.executeJavaScript(`(async () => {
     const created = await window.papa.createConversation('gemini');
     const list = await window.papa.getConversations();
