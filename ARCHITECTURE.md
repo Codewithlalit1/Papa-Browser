@@ -30,6 +30,27 @@ Each provider implements streaming chat and transcription. Accept text and an op
 
 Capture the active viewport with `webContents.capturePage()` following a trusted user gesture. Check the tab and navigation generation again when the capture resolves. Return a bounded preview to the shell and send the selected attachment only on user confirmation. Keep screenshot and microphone data in memory. For microphone dictation, record in the trusted renderer, use bounded mono WAV, and submit only when the user chooses Transcribe.
 
+## AI Listener
+
+```mermaid
+flowchart LR
+  Shortcut["App-focused shortcut"] --> Listener["Main listener controller"]
+  Listener --> Capture["Trusted shell microphone capture"]
+  Capture --> VAD["Local voice activity detection"]
+  VAD --> Live["Gemini Live transcription"]
+  Live --> Final["Finalize transcript and close stream"]
+  Final --> Reply["Gemini text reply stream"]
+  Reply --> Sidebar["Assistant sidebar"]
+  Listener --> Status["Toolbar and sidebar status"]
+  Final --> History[("SQLite conversations")]
+  Reply --> History
+```
+
+- **Lifecycle and shortcuts.** Register the toggle through the existing app-focused shortcut dispatcher. Main owns the single listener session and publishes typed state to the shell. Keep the controller independent of website views and tab state. Scope async work to an activation ID and a turn ID so a late permission result, transcript, or reply cannot rearm a stopped session or update a newer one.
+- **Capture and VAD.** Give the trusted shell exclusive microphone ownership shared with manual dictation. After permission is granted, use a separate audio capture module to read, downmix, and resample microphone input to 16 kHz mono signed PCM. Run VAD locally in its own module with bounded pre-roll, trailing silence detection, a maximum utterance duration, and a bounded handshake buffer. Transport only the current detected speech and its boundary padding over validated IPC. Drop frames during finalization and reply streaming.
+- **Transcription and reply.** Keep the Gemini Live transcription adapter separate from the Gemini text adapter. From main, open one `gemini-transcribe-live-1` stream on speech onset. Use manual activity boundaries from local VAD, emit interim transcript updates, and close the stream after the final transcript before starting the existing Gemini text stream. Send one text request for each finalized nonempty utterance. Reuse request ownership and the bounded context builder to prevent competing requests for the bound conversation. Decrypt the Gemini key through the existing `safeStorage` service. [Gemini Live transcription](https://aistudio.google.com/docs/live-api/live-transcribe) · [Gemini text generation](https://aistudio.google.com/api-reference/generate-content)
+- **Persistence and cleanup.** Save the bound Gemini conversation ID and use existing user-message and assistant-reply records. Commit finalized transcripts and checkpoint reply deltas. Keep interim transcripts, raw audio, provider connections and activation state in memory. On stop, cancel pending work, stop microphone tracks, release the audio pipeline and timers, clear transient buffers, and mark any saved partial reply stopped or interrupted. Restore saved text and the target conversation ID independently of activation.
+
 ## Build and verification
 
 Use Electron Forge with strict TypeScript, React, Tailwind CSS and reproducible npm dependencies. Check core flows with local fixtures, Electron smoke tests, and packaged Windows tests. Test the built runtime's SQLite support early. Package with Squirrel.Windows, with signing through an approved secret store when signing credentials are available.

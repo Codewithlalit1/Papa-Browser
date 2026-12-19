@@ -1,6 +1,6 @@
 # Papa Browser implementation milestones
 
-The documentation baseline precedes the 52 implementation milestones. Run the milestone acceptance test plus `npm run lint`, `npm run typecheck`, and `npm test` once those commands are available. Use `npm start` for developer smoke checks and `npm run make` for Windows packaging. Record actual evidence in `PROGRESS.md`, commit the verified increment, and push it to `origin/main` when the remote is accessible.
+Milestones 1–52 cover the initial browser release. Milestones 53–61 cover the AI Listener. Run each milestone's acceptance test plus `npm run lint`, `npm run typecheck`, and `npm test`. Use `npm start` for developer smoke checks and `npm run make` for Windows packaging. Record actual evidence in `PROGRESS.md`, commit each verified increment separately, and push it to `origin/main` when the remote is accessible.
 
 ## Foundation
 
@@ -71,3 +71,15 @@ The documentation baseline precedes the 52 implementation milestones. Run the mi
 50. Test install, upgrade and uninstall. Upgrade preserves existing profile and application state.
 51. Run installed live smoke checks. Record Google, ChatGPT and provider outcomes, including visible third-party limits.
 52. Finish delivery documentation. Verify diagrams, installation instructions, feature checklist, installer path and milestone commit history.
+
+## Shortcut-based AI Listener
+
+53. **Add the listener shortcut and lifecycle controller.** Register `Ctrl+Shift+L` through the existing shortcut settings and introduce typed listener state. Verify off on startup, operation from shell and site focus, customizable bindings, and preservation of existing bindings during migration.
+54. **Add the visible listener controls.** Show status and a stop action in the toolbar and assistant. Verify status remains visible when the sidebar closes or the active tab changes.
+55. **Add permission-based microphone streaming.** Implement a dedicated trusted-shell capture module with exclusive microphone ownership and immediate teardown. Verify permission denial, rapid toggles during permission pending, device loss, minimize, and window close.
+56. **Add local VAD and speech boundaries.** Use deterministic PCM fixtures to verify speech onset, tolerance for short pauses, natural-pause finalization, bounded buffering, and silence that produces no provider requests.
+57. **Add Gemini Live transcription.** Implement a separate adapter that uses the existing encrypted key store and emits interim and final text. Verify a streaming fixture, duplicate final events, disconnect handling, and cancellation with no late UI updates.
+58. **Stream automatic Gemini replies.** Start the existing text stream only after a nonempty finalized transcript and transcription-stream teardown. Verify automatic submission exactly once, no overlapping listener requests, bounded context, and immediate cancellation during generation.
+59. **Restore the bound Gemini conversation.** Verify stop and reactivation use the same stored turns, finalized transcripts and partial replies survive restart, and restart never opens the microphone. Verify that deleting the bound conversation stops the listener.
+60. **Verify failure recovery and resource cleanup.** Cover absent or rejected keys, permission denial, network failure, provider timeouts and rate limits. Verify one listener under rapid toggles, microphone and connection cleanup, no automatic replay, and no effect from browser navigation or tab switching.
+61. **Verify and document the installed listener.** Run packaged Windows smoke tests with a synthetic microphone and deterministic provider fixtures. Exercise activation, deactivation, context restoration and cleanup. Record a live Gemini result when an authorized test key is available, and update the release checklist and installer.
