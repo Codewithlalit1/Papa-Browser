@@ -11,6 +11,15 @@ export async function verifyDesktopSmoke(window: BrowserWindow, profile: Session
       && typeof (await window.papa.appVersion()) === 'string')()`,
   );
   if (shellReady !== true) throw new Error('Browser shell did not load in its trusted context.');
+  const tabsReady: unknown = await window.webContents.executeJavaScript(
+    `(async () => {
+      const first = await window.papa.getTabs();
+      await window.papa.openTab();
+      const second = await window.papa.getTabs();
+      return first.tabs.length === 1 && second.tabs.length === 2 && first.activeId !== second.activeId;
+    })()`,
+  );
+  if (tabsReady !== true) throw new Error('Opening a new tab failed.');
 
   await using server = createServer((_req, response) => {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });

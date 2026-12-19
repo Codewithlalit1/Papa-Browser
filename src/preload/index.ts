@@ -1,9 +1,16 @@
-import { contextBridge, ipcRenderer } from 'electron';
-import type { ShellApi } from '../shared/shell-api';
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
+import type { BrowserSnapshot, ShellApi } from '../shared/shell-api';
 
 const api: ShellApi = {
   appVersion: () => ipcRenderer.invoke('papa:app-version'),
   setPageBounds: (bounds) => ipcRenderer.invoke('papa:page-bounds', bounds),
+  getTabs: () => ipcRenderer.invoke('papa:get-tabs'),
+  openTab: () => ipcRenderer.invoke('papa:open-tab'),
+  onTabsChanged: (listener) => {
+    const onChange = (_event: IpcRendererEvent, snapshot: BrowserSnapshot) => listener(snapshot);
+    ipcRenderer.on('papa:tabs-changed', onChange);
+    return () => ipcRenderer.removeListener('papa:tabs-changed', onChange);
+  },
 };
 
 contextBridge.exposeInMainWorld('papa', api);

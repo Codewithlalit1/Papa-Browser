@@ -9,6 +9,7 @@ import { openBrowsingProfile } from './browsing-profile';
 import { verifyDesktopSmoke } from './smoke-test';
 import { openBrowserDatabase } from './database';
 import { PageSurface } from './page-surface';
+import { BrowserTabs } from './browser-tabs';
 
 registerShellScheme();
 
@@ -25,7 +26,10 @@ async function openWindow(): Promise<void> {
   const profile = openBrowsingProfile();
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
   const surface = new PageSurface(window);
-  registerShellIpc(window.webContents, surface);
+  const tabs = new BrowserTabs((snapshot) => {
+    if (!window.webContents.isDestroyed()) window.webContents.send('papa:tabs-changed', snapshot);
+  });
+  registerShellIpc(window.webContents, surface, tabs);
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await window.loadURL(SHELL_URL);

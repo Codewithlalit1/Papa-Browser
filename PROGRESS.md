@@ -13,10 +13,11 @@
 - Milestone 7. Initialized the application SQLite database in Electron and verified persistence and transaction rollback. Lint, type checks, eight tests and the desktop smoke check passed.
 - Milestone 8. Built and launched the early Windows x64 executable. The source and packaged smoke tests both loaded the shell and fixture and wrote and reopened SQLite data. Lint, type checks and eight tests passed.
 - Milestone 9. Bound the website view to the shell content rectangle. Lint, type checks, ten tests and the desktop layout smoke check passed.
+- Milestone 10. Added the live tab strip, new-tab page and address-bar focus. Lint, type checks, 11 tests and the desktop tab IPC check passed.
 
 ## Pending
 
-- Milestone 10. Implement the tab strip and new-tab focus.
+- Milestone 11. Implement URL navigation and Google search.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues
