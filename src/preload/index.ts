@@ -14,6 +14,9 @@ const api: ShellApi = {
   openInDefaultBrowser: () => ipcRenderer.invoke('papa:open-default-browser'),
   setPageVisible: (visible) => ipcRenderer.invoke('papa:page-visible', visible),
   clearSiteData: () => ipcRenderer.invoke('papa:clear-site-data'),
+  getShortcuts: () => ipcRenderer.invoke('papa:get-shortcuts'),
+  saveShortcuts: (shortcuts) => ipcRenderer.invoke('papa:save-shortcuts', shortcuts),
+  resetShortcuts: () => ipcRenderer.invoke('papa:reset-shortcuts'),
   onShortcut: (listener) => {
     const handler = (_event: IpcRendererEvent, action: ShortcutAction) => listener(action);
     ipcRenderer.on('papa:shortcut', handler);

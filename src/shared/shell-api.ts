@@ -1,4 +1,4 @@
-import type { ShortcutAction } from './shortcuts';
+import type { ShortcutAction, ShortcutMap, ShortcutResult } from './shortcuts';
 
 export type PageBounds = { x: number; y: number; width: number; height: number };
 export type NavigationState = { canGoBack: boolean; canGoForward: boolean; loading: boolean };
@@ -19,6 +19,9 @@ export type ShellApi = {
   setPageVisible(visible: boolean): Promise<void>;
   clearSiteData(): Promise<void>;
   onShortcut(listener: (action: ShortcutAction) => void): () => void;
+  getShortcuts(): Promise<ShortcutMap>;
+  saveShortcuts(shortcuts: ShortcutMap): Promise<ShortcutResult>;
+  resetShortcuts(): Promise<ShortcutResult>;
   navigate(input: string): Promise<string | undefined>;
   navigation(action: NavigationAction): Promise<void>;
   onTabsChanged(listener: (snapshot: BrowserSnapshot) => void): () => void;

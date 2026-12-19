@@ -5,6 +5,7 @@ import type { BrowserTabs } from './browser-tabs';
 import type { TabPages } from './tab-pages';
 import { resolveAddress, websiteUrl } from './address';
 import { clearSiteData } from './browsing-profile';
+import type { BrowserShortcuts } from './browser-shortcuts';
 
 export function isTrustedShell(event: IpcMainInvokeEvent, shell: WebContents): boolean {
   return event.sender === shell
@@ -13,7 +14,8 @@ export function isTrustedShell(event: IpcMainInvokeEvent, shell: WebContents): b
 }
 
 export function registerShellIpc(
-  shell: WebContents, surface: PageSurface, tabs: BrowserTabs, pages: TabPages, profile: Session, showActive: () => void,
+  shell: WebContents, surface: PageSurface, tabs: BrowserTabs, pages: TabPages, profile: Session,
+  shortcuts: BrowserShortcuts, showActive: () => void,
 ): void {
   const channels: string[] = [];
   const handle = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => {
@@ -24,6 +26,9 @@ export function registerShellIpc(
     });
   };
   handle('papa:app-version', 0, () => app.getVersion());
+  handle('papa:get-shortcuts', 0, () => shortcuts.get());
+  handle('papa:save-shortcuts', 1, (values) => shortcuts.save(values));
+  handle('papa:reset-shortcuts', 0, () => shortcuts.reset());
   handle('papa:page-bounds', 1, (bounds) => {
     if (!isPageBounds(bounds)) throw new Error('Invalid page bounds.');
     surface.setBounds(bounds);

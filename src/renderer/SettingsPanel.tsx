@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShortcutSettings } from './ShortcutSettings';
 
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const [confirm, setConfirm] = useState(false);
@@ -19,7 +20,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <section className="w-full max-w-xl self-start p-8" aria-label="Settings">
+    <section className="h-full w-full max-w-xl self-start overflow-auto p-8" aria-label="Settings">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Settings</h1>
         <button type="button" className="rounded-md border border-stone-300 px-3 py-1 text-sm" onClick={onClose}>Done</button>
@@ -38,6 +39,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           onClick={() => { setStatus(''); setConfirm(true); }}>Clear cookies and site data</button>
       )}
       {status && <p className="mt-3 text-sm" role="status">{status}</p>}
+      <ShortcutSettings />
     </section>
   );
 }

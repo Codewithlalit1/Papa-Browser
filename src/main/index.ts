@@ -30,7 +30,8 @@ async function openWindow(): Promise<void> {
   mkdirSync(userData, { recursive: true });
   const databasePath = join(userData, 'browser.sqlite');
   const database = openBrowserDatabase(databasePath);
-  const tabSession = new TabSession(new SettingsStore(database));
+  const settings = new SettingsStore(database);
+  const tabSession = new TabSession(settings);
   app.once('will-quit', () => { if (database.isOpen) database.close(); });
   serveShell(session.fromPartition(SHELL_PARTITION));
   const profile = openBrowsingProfile();
@@ -42,7 +43,7 @@ async function openWindow(): Promise<void> {
     return;
   }
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
-  const shortcuts = new BrowserShortcuts(window.webContents);
+  const shortcuts = new BrowserShortcuts(window.webContents, settings);
   shortcuts.attach(window.webContents);
   const surface = new PageSurface(window);
   function showActive(snapshot: BrowserSnapshot): void {
@@ -74,7 +75,7 @@ async function openWindow(): Promise<void> {
     window.focus();
   });
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
-  registerShellIpc(window.webContents, surface, tabs, pages, profile, () => showActive(tabs.snapshot()));
+  registerShellIpc(window.webContents, surface, tabs, pages, profile, shortcuts, () => showActive(tabs.snapshot()));
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await window.loadURL(SHELL_URL);

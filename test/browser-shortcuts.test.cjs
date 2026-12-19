@@ -1,7 +1,9 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { shortcutAction } = require('../dist/main/browser-shortcuts');
+const { BrowserShortcuts, shortcutAction, validateShortcuts } = require('../dist/main/browser-shortcuts');
 const { DEFAULT_SHORTCUTS } = require('../dist/shared/shortcuts');
+const { SettingsStore } = require('../dist/main/settings-store');
+const { openBrowserDatabase } = require('../dist/main/database');
 
 function key(input) {
   return shortcutAction({
@@ -17,4 +19,20 @@ test('shortcuts match the exact configured Windows key chord', () => {
   assert.equal(key({ control: true, alt: true }), undefined);
   assert.equal(key({ type: 'keyUp', control: true }), undefined);
   assert.equal(key({ control: true, isAutoRepeat: true }), undefined);
+});
+
+test('validates conflicts, normalizes custom combinations, and persists resets', () => {
+  assert.match(validateShortcuts({ 'new-tab': 'Ctrl+L' }).error, /already assigned/);
+  assert.match(validateShortcuts({ 'new-tab': 't' }).error, /Invalid/);
+  const database = openBrowserDatabase(':memory:');
+  try {
+    const settings = new SettingsStore(database);
+    const first = new BrowserShortcuts({}, settings);
+    assert.equal(first.save({ 'new-tab': 'shift + ctrl + k' }).shortcuts['new-tab'], 'Ctrl+Shift+K');
+    const second = new BrowserShortcuts({}, settings);
+    assert.equal(second.get()['new-tab'], 'Ctrl+Shift+K');
+    assert.deepEqual(second.reset().shortcuts, DEFAULT_SHORTCUTS);
+  } finally {
+    database.close();
+  }
 });

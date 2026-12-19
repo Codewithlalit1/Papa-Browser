@@ -96,7 +96,7 @@ export function App() {
         {navigationError && <p role="alert" className="mt-2 text-sm text-red-700">{navigationError}</p>}
       </header>
       {active?.loading && <progress aria-label="Loading page" className="h-1 w-full accent-emerald-700" />}
-      <main id="page-region" ref={page} className="grid grow place-items-center bg-white" aria-label="Browser content">
+      <main id="page-region" ref={page} className="grid min-h-0 grow place-items-center overflow-auto bg-white" aria-label="Browser content">
         {settings ? <SettingsPanel onClose={() => showSettings(false)} /> : active?.error
           ? <section className="max-w-md px-6">
               <h1 className="mb-2 text-xl font-semibold">Page unavailable</h1>

@@ -12,3 +12,16 @@ export const DEFAULT_SHORTCUTS = {
 
 export type ShortcutAction = keyof typeof DEFAULT_SHORTCUTS;
 export type ShortcutMap = Record<ShortcutAction, string>;
+export type ShortcutResult = { shortcuts: ShortcutMap } | { error: string };
+
+export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
+  'focus-address': 'Focus address bar',
+  'new-tab': 'New tab',
+  'close-tab': 'Close tab',
+  'reopen-tab': 'Reopen closed tab',
+  'next-tab': 'Next tab',
+  'previous-tab': 'Previous tab',
+  back: 'Go back',
+  forward: 'Go forward',
+  reload: 'Reload page',
+};
