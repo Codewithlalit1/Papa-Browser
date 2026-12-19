@@ -16,6 +16,16 @@ const migrations = [
     title TEXT NOT NULL,
     created_at INTEGER NOT NULL
   ) STRICT;`,
+  `CREATE TABLE downloads (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    path TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('progressing', 'completed', 'cancelled', 'interrupted')),
+    received INTEGER NOT NULL,
+    total INTEGER NOT NULL,
+    started_at INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX downloads_date ON downloads(started_at);`,
 ];
 
 export function migrateDatabase(database: DatabaseSync, versions: readonly string[] = migrations): void {

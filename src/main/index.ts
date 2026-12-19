@@ -20,6 +20,7 @@ import { BrowserHistory } from './browser-history';
 import { Bookmarks } from './bookmarks';
 import { installDownloadDialog } from './download-dialog';
 import { Downloads } from './downloads';
+import { DownloadStore } from './download-store';
 
 registerShellScheme();
 
@@ -49,7 +50,7 @@ async function openWindow(): Promise<void> {
     return;
   }
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
-  const downloads = new Downloads((entries) => {
+  const downloads = new Downloads(new DownloadStore(database), (entries) => {
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:downloads-changed', entries);
   });
   const shortcuts = new BrowserShortcuts(window.webContents, settings);
