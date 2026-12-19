@@ -64,6 +64,14 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
     }
     return assistant.start(id, prompt);
   });
+  handle('papa:assistant-stop', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
+    assistant.stop(id);
+  });
+  handle('papa:assistant-retry', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
+    return assistant.retry(id);
+  });
   handle('papa:provider-status', 0, () => keys.status());
   handle('papa:save-provider-key', 2, async (provider, input) => {
     if (!isProvider(provider) || typeof input !== 'string' || input.length > 2048) throw new Error('Invalid provider key.');

@@ -23,6 +23,8 @@ const api: ShellApi = {
   createConversation: (provider) => ipcRenderer.invoke('papa:create-conversation', provider),
   getMessages: (id) => ipcRenderer.invoke('papa:messages', id),
   sendMessage: (id, prompt) => ipcRenderer.invoke('papa:assistant-send', id, prompt),
+  stopMessage: (id) => ipcRenderer.invoke('papa:assistant-stop', id),
+  retryMessage: (id) => ipcRenderer.invoke('papa:assistant-retry', id),
   onAssistantEvent: (listener) => {
     const handler = (_event: IpcRendererEvent, message: AssistantEvent) => listener(message);
     ipcRenderer.on('papa:assistant-event', handler);

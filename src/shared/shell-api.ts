@@ -28,6 +28,8 @@ export type ShellApi = {
   createConversation(provider: Provider): Promise<Conversation>;
   getMessages(id: string): Promise<AssistantMessage[]>;
   sendMessage(id: string, prompt: string): Promise<string | undefined>;
+  stopMessage(id: string): Promise<void>;
+  retryMessage(id: string): Promise<string | undefined>;
   onAssistantEvent(listener: (event: AssistantEvent) => void): () => void;
   history(query: string, offset: number): Promise<HistoryEntry[]>;
   removeVisit(id: number): Promise<void>;

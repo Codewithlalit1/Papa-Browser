@@ -66,4 +66,12 @@ export class Conversations {
     this.database.prepare("UPDATE messages SET text = ?, status = ?, error = ? WHERE id = ? AND role = 'assistant'")
       .run(text, status, error, id);
   }
+
+  retryLast(id: string): AssistantMessage | undefined {
+    const [user, reply] = this.messages(id, 2);
+    if (user?.role !== 'user' || user.hasImage || reply?.role !== 'assistant'
+      || !['failed', 'cancelled', 'interrupted'].includes(reply.status)) return;
+    this.saveReply(reply.id, '', 'streaming');
+    return { ...reply, status: 'streaming', text: '', error: null };
+  }
 }

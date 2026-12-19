@@ -4,6 +4,7 @@ import { PROVIDER_NAMES, type Provider } from '../shared/providers';
 import type { Conversations } from './conversations';
 import type { ProviderKeys } from './provider-keys';
 import type { ChatAdapter, ChatTurn } from './provider-adapter';
+import { ProviderError } from './provider-http';
 
 type Run = { requestId: string; controller: AbortController; reply?: AssistantMessage };
 const MAX_REPLY = 96000;
@@ -18,9 +19,9 @@ export class AssistantService {
     private readonly emit: (event: AssistantEvent) => void,
   ) {}
 
-  async start(id: string, prompt: string): Promise<string | undefined> {
+  async start(id: string, prompt: string, retry = false): Promise<string | undefined> {
     const text = prompt.trim();
-    if (!text || text.length > 16000) return 'Enter a message of up to 16,000 characters.';
+    if (!retry && (!text || text.length > 16000)) return 'Enter a message of up to 16,000 characters.';
     if (this.active.has(id)) return 'A response is already in progress.';
     const conversation = this.conversations.get(id);
     if (!conversation) return 'This conversation is unavailable.';
@@ -31,19 +32,26 @@ export class AssistantService {
     this.active.set(id, run);
     try {
       const key = await this.keys.read(conversation.provider);
+      if (run.controller.signal.aborted || this.active.get(id) !== run) return 'The request was stopped.';
       if (!key) {
         this.active.delete(id);
         return `Add the ${PROVIDER_NAMES[conversation.provider]} API key in Settings.`;
       }
-      if (run.controller.signal.aborted || this.active.get(id) !== run) return;
       const turns = this.context(id);
-      const { user, reply } = this.conversations.beginTurn(id, text);
+      const pair = retry ? undefined : this.conversations.beginTurn(id, text);
+      const reply = retry ? this.conversations.retryLast(id) : pair?.reply;
+      if (!reply) {
+        this.active.delete(id);
+        return 'There is no text reply to retry for this conversation.';
+      }
       run.reply = reply;
-      turns.push({ role: 'user', text });
-      this.publish(run, user);
+      if (pair) {
+        turns.push({ role: 'user', text });
+        this.publish(run, pair.user);
+      }
       this.publish(run, reply);
       void this.consume(id, run, adapter, key, turns).catch(() => {
-        this.active.delete(id);
+        if (this.active.get(id) === run) this.active.delete(id);
       });
     } catch {
       if (this.active.get(id) === run) this.active.delete(id);
@@ -51,12 +59,20 @@ export class AssistantService {
     }
   }
 
+  retry(id: string): Promise<string | undefined> {
+    return this.start(id, '', true);
+  }
+
+  stop(id: string, status: 'cancelled' | 'interrupted' = 'cancelled'): void {
+    const run = this.active.get(id);
+    if (!run) return;
+    this.active.delete(id);
+    run.controller.abort();
+    this.finish(run, status, status === 'cancelled' ? 'Reply stopped.' : 'The browser closed before the reply finished.');
+  }
+
   interruptAll(): void {
-    for (const [id, run] of this.active) {
-      if (run.reply) this.finish(run, 'interrupted', 'The browser closed before the reply finished.');
-      this.active.delete(id);
-      run.controller.abort();
-    }
+    for (const id of this.active.keys()) this.stop(id, 'interrupted');
   }
 
   private context(id: string): ChatTurn[] {
@@ -96,8 +112,12 @@ export class AssistantService {
         if (reply.text.trim()) this.finish(run, 'complete');
         else this.finish(run, 'failed', 'The provider returned an empty reply.');
       }
-    } catch {
-      if (this.active.get(id) === run) this.finish(run, 'failed', 'The provider request did not complete.');
+    } catch (error) {
+      if (this.active.get(id) !== run) return;
+      const text = error instanceof ProviderError ? error.message : signal.aborted ? 'The provider request timed out.'
+        : error instanceof TypeError ? 'Unable to connect to the provider. Check your network and try again.'
+          : 'The provider request did not complete.';
+      this.finish(run, 'failed', text);
     } finally {
       if (this.active.get(id) === run) this.active.delete(id);
     }

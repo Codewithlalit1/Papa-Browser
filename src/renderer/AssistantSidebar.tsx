@@ -10,6 +10,8 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [error, setError] = useState('');
   const current = conversations.find((item) => item.id === selected);
+  const visible = messages.filter((message) => message.conversationId === selected);
+  const last = visible.at(-1);
 
   useEffect(() => {
     let active = true;
@@ -82,7 +84,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
       </div>
       {error && <p role="alert" className="px-3 pt-3 text-sm text-red-700">{error}</p>}
       <div className="min-h-0 grow overflow-auto p-3">
-        {messages.filter((message) => message.conversationId === selected).map((message) => (
+        {visible.map((message) => (
           <div key={message.id} className={`mb-3 rounded-lg p-3 text-sm ${message.role === 'user' ? 'bg-stone-200' : 'bg-white'}`}>
             <p className="mb-1 text-xs font-semibold">{message.role === 'user' ? 'You' : current && PROVIDER_NAMES[current.provider]}</p>
             <p className="whitespace-pre-wrap break-words">{message.text || (message.status === 'streaming' && 'Generating…')}</p>
@@ -91,7 +93,9 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
         ))}
       </div>
       {current && <AssistantComposer key={current.id} conversation={current}
-        busy={messages.some((message) => message.conversationId === current.id && message.status === 'streaming')}
+        busy={visible.some((message) => message.status === 'streaming')}
+        canRetry={last?.role === 'assistant' && ['failed', 'cancelled', 'interrupted'].includes(last.status)
+          && visible.at(-2)?.hasImage !== true}
         onSent={() => { void window.papa.getConversations().then(setConversations); }} />}
     </aside>
   );
