@@ -1,17 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import type { BrowserSnapshot, BrowserTab, NavigationState } from '../shared/shell-api';
+import type { SavedSession } from './tab-session';
 
 function makeTab(): BrowserTab {
   return { id: randomUUID(), title: 'New tab', url: '', canGoBack: false, canGoForward: false, loading: false };
 }
 
 export class BrowserTabs {
-  private readonly tabs = [makeTab()];
-  private activeId = this.tabs[0]!.id;
+  private readonly tabs: BrowserTab[];
+  private activeId: string;
   private revision = 0;
   private readonly closed: Pick<BrowserTab, 'url' | 'title'>[] = [];
 
-  constructor(private readonly onChange: (snapshot: BrowserSnapshot) => void) {}
+  constructor(private readonly onChange: (snapshot: BrowserSnapshot) => void, saved?: SavedSession) {
+    this.tabs = saved?.tabs.length ? saved.tabs.map((tab) => ({ ...makeTab(), ...tab })) : [makeTab()];
+    this.activeId = saved?.activeId ?? this.tabs[0]!.id;
+  }
 
   snapshot(): BrowserSnapshot {
     return {

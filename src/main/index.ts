@@ -14,6 +14,7 @@ import { TabPages } from './tab-pages';
 import { installSitePermissions } from './site-permissions';
 import { SettingsStore } from './settings-store';
 import { TabSession } from './tab-session';
+import type { BrowserSnapshot } from '../shared/shell-api';
 
 registerShellScheme();
 
@@ -31,16 +32,20 @@ async function openWindow(): Promise<void> {
   const profile = openBrowsingProfile();
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
   const surface = new PageSurface(window);
+  function showActive(snapshot: BrowserSnapshot): void {
+    const active = snapshot.tabs.find((tab) => tab.id === snapshot.activeId);
+    pages.show(active?.error ? undefined : active?.id);
+    if (active?.url && !active.error && !pages.get(active.id)) void pages.navigate(active.id, active.url);
+  }
   const tabs = new BrowserTabs((snapshot) => {
     try {
       tabSession.save(snapshot);
     } catch {
       console.warn('Unable to save the current browser tabs.');
     }
-    const active = snapshot.tabs.find((tab) => tab.id === snapshot.activeId);
-    pages.show(active?.error ? undefined : active?.id);
+    showActive(snapshot);
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:tabs-changed', snapshot);
-  });
+  }, smokeTest ? undefined : tabSession.read());
   const pages = new TabPages(
     profile, surface, (id, url, title) => tabs.setLocation(id, url, title),
     (id, state) => tabs.setNavigationState(id, state),
@@ -50,11 +55,16 @@ async function openWindow(): Promise<void> {
   );
   tabSession.save(tabs.snapshot());
   window.once('close', () => pages.dispose());
+  app.on('second-instance', () => {
+    if (window.isMinimized()) window.restore();
+    window.focus();
+  });
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   registerShellIpc(window.webContents, surface, tabs, pages);
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await window.loadURL(SHELL_URL);
+  if (!smokeTest) showActive(tabs.snapshot());
   if (smokeTest) {
     await verifyDesktopSmoke(window, profile, surface, tabs, pages);
     pages.dispose();
@@ -72,9 +82,13 @@ async function openWindow(): Promise<void> {
   }
 }
 
-void app.whenReady().then(openWindow).catch((error: unknown) => {
-  console.error('Papa Browser failed to start.', error);
-  app.exit(1);
-});
+if (smokeTest || app.requestSingleInstanceLock()) {
+  void app.whenReady().then(openWindow).catch((error: unknown) => {
+    console.error('Papa Browser failed to start.', error);
+    app.exit(1);
+  });
+} else {
+  app.quit();
+}
 
 app.on('window-all-closed', () => app.quit());

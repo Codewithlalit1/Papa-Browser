@@ -43,7 +43,7 @@ export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs:
   });
   handle('papa:reopen-tab', 0, async () => {
     const tab = tabs.reopen();
-    if (tab?.url) await pages.navigate(tab.id, tab.url);
+    if (tab?.url && !pages.get(tab.id)) await pages.navigate(tab.id, tab.url);
   });
   handle('papa:open-default-browser', 0, async () => {
     const destination = websiteUrl(pages.get(tabs.active)?.webContents.getURL() ?? '');

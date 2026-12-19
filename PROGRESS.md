@@ -23,10 +23,11 @@
 - Milestone 17. Routed website popups into managed tabs, preserving Chromium opener behavior and guest isolation. Lint, type checks, 17 tests and the real desktop popup smoke check passed.
 - Milestone 18. Constrained site media permission to the active top-level HTTPS document and added an explicit default-browser action. Lint, type checks, 18 tests and the desktop smoke check passed.
 - Milestone 19. Persisted ordered tabs, committed URLs and active selection in SQLite. Lint, type checks, 19 tests and the desktop smoke check passed.
+- Milestone 20. Restored selected and background tabs from SQLite, with only the active page loading on startup. Lint, type checks, 20 tests including a cross-process storage check, and the desktop smoke check passed.
 
 ## Pending
 
-- Milestone 20. Restore the previous browser session lazily on startup.
+- Milestone 21. Verify persistent website cookies and add site-data clearing.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues
