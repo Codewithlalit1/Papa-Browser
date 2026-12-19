@@ -5,10 +5,11 @@
 - Reviewed the published Cheating Daddy source, documented the relevant architecture and limitations, and approved a 52-milestone plan.
 - Prepared the six planning documents before beginning application code.
 - Milestone 1. Pinned Forge, Electron 45.8.2 and TypeScript. `npm run build` and the hidden Windows desktop smoke test passed. The official runtime ZIP matched the checksum supplied by the Electron package.
+- Milestone 2. Added ESLint, TypeScript verification, Node tests and a Windows CI workflow. Lint, type checks, both tests and the desktop launch smoke check passed locally.
 
 ## Pending
 
-- Milestone 2. Add local verification commands and Windows CI.
+- Milestone 3. Render the React and Tailwind browser shell.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues
