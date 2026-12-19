@@ -1,0 +1,36 @@
+import { DatabaseSync } from 'node:sqlite';
+
+const migrations = [
+  `CREATE TABLE settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  ) STRICT;`,
+];
+
+export function migrateDatabase(database: DatabaseSync, versions: readonly string[] = migrations): void {
+  const row = database.prepare('PRAGMA user_version').get();
+  const previousVersion = Number(row?.user_version ?? 0);
+  if (previousVersion > versions.length) throw new Error('This data was created by a newer Papa Browser version.');
+  if (previousVersion === versions.length) return;
+
+  database.exec('BEGIN IMMEDIATE');
+  try {
+    for (const sql of versions.slice(previousVersion)) database.exec(sql);
+    database.exec(`PRAGMA user_version = ${versions.length}; COMMIT;`);
+  } catch (error) {
+    database.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+export function openBrowserDatabase(path: string): DatabaseSync {
+  const database = new DatabaseSync(path, { enableForeignKeyConstraints: true, allowExtension: false });
+  try {
+    database.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 3000;');
+    migrateDatabase(database);
+    return database;
+  } catch (error) {
+    database.close();
+    throw error;
+  }
+}
