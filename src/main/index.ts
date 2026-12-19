@@ -10,8 +10,13 @@ if (smokeTest) app.setPath('userData', mkdtempSync(join(tmpdir(), 'papa-browser-
 async function openWindow(): Promise<void> {
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
 
-  await window.loadURL('about:blank');
-  if (smokeTest) app.exit(0);
+  await window.loadFile(join(__dirname, '../renderer/index.html'));
+  if (smokeTest) {
+    const shellReady: unknown = await window.webContents.executeJavaScript(
+      "Boolean(document.querySelector('input[aria-label=\"Search Google or enter a URL\"]'))",
+    );
+    app.exit(shellReady ? 0 : 1);
+  }
 }
 
 void app.whenReady().then(openWindow).catch((error: unknown) => {
