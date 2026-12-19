@@ -12,6 +12,8 @@ import { PageSurface } from './page-surface';
 import { BrowserTabs } from './browser-tabs';
 import { TabPages } from './tab-pages';
 import { installSitePermissions } from './site-permissions';
+import { SettingsStore } from './settings-store';
+import { TabSession } from './tab-session';
 
 registerShellScheme();
 
@@ -23,12 +25,18 @@ async function openWindow(): Promise<void> {
   mkdirSync(userData, { recursive: true });
   const databasePath = join(userData, 'browser.sqlite');
   const database = openBrowserDatabase(databasePath);
+  const tabSession = new TabSession(new SettingsStore(database));
   app.once('will-quit', () => { if (database.isOpen) database.close(); });
   serveShell(session.fromPartition(SHELL_PARTITION));
   const profile = openBrowsingProfile();
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
   const surface = new PageSurface(window);
   const tabs = new BrowserTabs((snapshot) => {
+    try {
+      tabSession.save(snapshot);
+    } catch {
+      console.warn('Unable to save the current browser tabs.');
+    }
     const active = snapshot.tabs.find((tab) => tab.id === snapshot.activeId);
     pages.show(active?.error ? undefined : active?.id);
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:tabs-changed', snapshot);
@@ -40,6 +48,7 @@ async function openWindow(): Promise<void> {
     (activate) => tabs.open(activate),
     (id) => { tabs.close(id); },
   );
+  tabSession.save(tabs.snapshot());
   window.once('close', () => pages.dispose());
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   registerShellIpc(window.webContents, surface, tabs, pages);
