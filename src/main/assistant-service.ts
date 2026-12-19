@@ -29,7 +29,6 @@ export class AssistantService {
     if (this.active.has(id)) return 'A response is already in progress.';
     const conversation = this.conversations.get(id);
     if (!conversation) return 'This conversation is unavailable.';
-    if (image && conversation.provider !== 'openai') return 'Screenshot analysis is unavailable for this provider.';
     const adapter = this.providers[conversation.provider];
     if (!adapter) return 'This provider is unavailable.';
 

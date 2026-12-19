@@ -21,3 +21,17 @@ test('Gemini converts message roles and streams only visible answer text', async
   }
   assert.deepEqual(output, ['Answer']);
 });
+
+test('Gemini receives the screenshot as one inline image on the final user turn', async () => {
+  const fetcher = async (_url, init) => {
+    assert.deepEqual(JSON.parse(init.body).contents, [
+      { role: 'user', parts: [{ text: 'Earlier' }] },
+      { role: 'user', parts: [{ text: 'Summarize' }, { inlineData: { mimeType: 'image/jpeg', data: 'Zml4dHVyZQ==' } }] },
+    ]);
+    return new Response('data: {"candidates":[{"finishReason":"STOP"}]}\n\n');
+  };
+  const turns = [{ role: 'user', text: 'Earlier' }, { role: 'user', text: 'Summarize' }];
+  for await (const delta of streamGemini({
+    key: 'fixture', turns, image: 'data:image/jpeg;base64,Zml4dHVyZQ==', signal: new AbortController().signal,
+  }, fetcher)) assert.fail(delta);
+});

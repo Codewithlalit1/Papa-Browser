@@ -45,10 +45,11 @@
 - Milestone 39. Restored conversations, selected conversation, and partial replies after interruption, and added deletion. Lint, type checks, 31 tests and the desktop smoke check passed.
 - Milestone 40. Added in-memory active-tab capture with preview, discard and document-race validation. Lint, type checks, 32 tests and a real viewport capture smoke check passed.
 - Milestone 41. Added explicit screenshot submission to OpenAI and verified its image request format. Lint, type checks, 33 tests and the desktop smoke check passed.
+- Milestone 42. Added confirmed Gemini screenshot requests and recovered transient Chromium capture errors. Lint, type checks, 34 tests and the desktop screenshot smoke check passed.
 
 ## Pending
 
-- Milestone 42. Enable the same screenshot flow for Gemini.
+- Milestone 43. Add the explicit microphone recording lifecycle.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

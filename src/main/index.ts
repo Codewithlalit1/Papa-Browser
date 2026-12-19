@@ -34,6 +34,10 @@ const smokeTest = app.commandLine.hasSwitch('smoke-test');
 if (smokeTest) {
   app.setPath('userData', app.commandLine.getSwitchValue('smoke-profile')
     || mkdtempSync(join(tmpdir(), 'papa-browser-smoke-')));
+  setTimeout(() => {
+    console.error('Papa Browser smoke check exceeded 35 seconds.');
+    process.exit(1);
+  }, 35000).unref();
 }
 
 async function openWindow(): Promise<void> {

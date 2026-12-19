@@ -14,10 +14,12 @@ type GeminiEvent = {
 export async function* streamGemini(request: ChatRequest, fetcher: typeof fetch = fetch): AsyncGenerator<string> {
   const response = await postJson(fetcher, `${GEMINI_ENDPOINT}:streamGenerateContent?alt=sse`,
     { 'x-goog-api-key': request.key }, {
-      contents: request.turns.map(({ role, text }) => ({
-        role: role === 'assistant' ? 'model' : 'user',
-        parts: [{ text }],
-      })),
+      contents: request.turns.map(({ role, text }, index) => {
+        const image = request.image && role === 'user' && index === request.turns.length - 1
+          ? { inlineData: { mimeType: 'image/jpeg', data: request.image.slice('data:image/jpeg;base64,'.length) } }
+          : undefined;
+        return { role: role === 'assistant' ? 'model' : 'user', parts: image ? [{ text }, image] : [{ text }] };
+      }),
       generationConfig: { maxOutputTokens: 4096 },
     }, request.signal);
   for await (const event of streamEvents(response)) {

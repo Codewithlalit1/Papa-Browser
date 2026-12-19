@@ -161,6 +161,7 @@ export async function verifyDesktopSmoke(
     throw new Error('The managed popup did not keep the expected website context.');
   }
   await verifyDownload(profile, popup, new URL('/download', url).href);
+  popup.backgroundThrottling = false;
   const pageCapture: unknown = await window.webContents.executeJavaScript(`(async () => {
     const conversation = (await window.papa.getConversations())[0];
     const shot = await window.papa.capturePage(conversation.id);

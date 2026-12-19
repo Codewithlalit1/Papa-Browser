@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { setTimeout } from 'node:timers/promises';
 import type { WebContents } from 'electron';
 import type { CapturePreview } from '../shared/assistant';
 
@@ -18,12 +19,17 @@ export class PageCapture {
     const revision = ++this.revision;
     this.scope = conversation;
     this.attachment = undefined;
-    const image = await before.contents.capturePage();
+    const image = await before.contents.capturePage().catch(async () => {
+      // Chromium can briefly lack a composited frame when a tab becomes active.
+      await setTimeout(120);
+      return this.source()?.contents === before.contents
+        ? before.contents.capturePage().catch(() => undefined) : undefined;
+    });
     const after = this.source();
     if (revision !== this.revision || after?.contents !== before.contents || after.revision !== before.revision) {
       return { error: 'The page changed before capture finished. Please capture it again.' };
     }
-    if (image.isEmpty()) return { error: 'This page could not be captured.' };
+    if (!image || image.isEmpty()) return { error: 'This page could not be captured.' };
     const { width, height } = image.getSize();
     const scaled = Math.max(width, height) <= 1600 ? image : image.resize(
       width > height ? { width: 1600, quality: 'good' } : { height: 1600, quality: 'good' },
