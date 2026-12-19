@@ -1,4 +1,5 @@
 import type { BrowserWindowConstructorOptions } from 'electron';
+import { join } from 'node:path';
 import { SHELL_PARTITION } from './shell-protocol';
 
 export function browserWindowOptions(smokeTest: boolean): BrowserWindowConstructorOptions {
@@ -12,6 +13,7 @@ export function browserWindowOptions(smokeTest: boolean): BrowserWindowConstruct
       contextIsolation: true,
       nodeIntegration: false,
       partition: SHELL_PARTITION,
+      preload: join(__dirname, '../preload/index.js'),
     },
   };
 }
