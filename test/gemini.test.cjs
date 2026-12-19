@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { streamGemini, GEMINI_CHAT_MODEL } = require('../dist/main/gemini');
+const { streamGemini, transcribeGemini, GEMINI_CHAT_MODEL } = require('../dist/main/gemini');
+const { encodeMonoWav } = require('../dist/shared/wav');
 
 test('Gemini converts message roles and streams only visible answer text', async () => {
   const fetcher = async (url, init) => {
@@ -20,6 +21,21 @@ test('Gemini converts message roles and streams only visible answer text', async
     output.push(delta);
   }
   assert.deepEqual(output, ['Answer']);
+});
+
+test('Gemini transcription submits the WAV inline and returns the visible transcript', async () => {
+  const wav = encodeMonoWav([Float32Array.from([0, 0.2, -0.2])]);
+  const fetcher = async (url, init) => {
+    assert.match(url, /:generateContent$/);
+    assert.equal(init.headers['x-goog-api-key'], 'fixture');
+    const audio = JSON.parse(init.body).contents[0].parts[1].inlineData;
+    assert.equal(audio.mimeType, 'audio/wav');
+    assert.deepEqual(Buffer.from(audio.data, 'base64'), Buffer.from(wav));
+    return Response.json({ candidates: [{ content: { parts: [
+      { text: 'internal', thought: true }, { text: 'Editable transcript' },
+    ] } }] });
+  };
+  assert.equal(await transcribeGemini({ wav, key: 'fixture', signal: new AbortController().signal }, fetcher), 'Editable transcript');
 });
 
 test('Gemini receives the screenshot as one inline image on the final user turn', async () => {

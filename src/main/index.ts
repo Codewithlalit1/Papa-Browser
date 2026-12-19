@@ -25,7 +25,7 @@ import { ProviderKeys } from './provider-keys';
 import { Conversations } from './conversations';
 import { AssistantService } from './assistant-service';
 import { streamOpenAI, transcribeOpenAI } from './openai';
-import { streamGemini } from './gemini';
+import { streamGemini, transcribeGemini } from './gemini';
 import { PageCapture } from './page-capture';
 import { AssistantMicrophone } from './assistant-microphone';
 import { Transcription } from './transcription';
@@ -53,7 +53,7 @@ async function openWindow(): Promise<void> {
   const bookmarks = new Bookmarks(database);
   const keys = new ProviderKeys(database);
   const conversations = new Conversations(database);
-  const transcription = new Transcription(conversations, keys, { openai: transcribeOpenAI });
+  const transcription = new Transcription(conversations, keys, { openai: transcribeOpenAI, gemini: transcribeGemini });
   conversations.restoreInterrupted();
   const tabSession = new TabSession(settings);
   app.once('will-quit', () => { if (database.isOpen) database.close(); });
