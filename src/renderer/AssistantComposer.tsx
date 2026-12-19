@@ -12,7 +12,7 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
   const [preview, setPreview] = useState<Exclude<CapturePreview, { error: string }>>();
 
   const capture = useCallback(async () => {
-    if (busy || sending || capturing) return;
+    if (busy || sending || capturing || conversation.provider !== 'openai') return;
     setCapturing(true);
     setError('');
     setPreview(undefined);
@@ -22,7 +22,7 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
       else setPreview(result);
     } catch { setError('Unable to capture the active page.'); }
     finally { setCapturing(false); }
-  }, [busy, capturing, conversation.id, sending]);
+  }, [busy, capturing, conversation.id, conversation.provider, sending]);
 
   useEffect(() => window.papa.onShortcut((action) => {
     if (action === 'screenshot') void capture();
@@ -30,14 +30,18 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
   useEffect(() => () => { void window.papa.discardCapture(conversation.id); }, [conversation.id]);
 
   async function send(retry = false) {
-    if (busy || sending || (!retry && !draft.trim())) return;
+    if (busy || sending || capturing || (!retry && !draft.trim() && !preview)) return;
     setSending(true);
     setError('');
     try {
-      const result = retry ? await window.papa.retryMessage(conversation.id) : await window.papa.sendMessage(conversation.id, draft);
+      const result = retry ? await window.papa.retryMessage(conversation.id)
+        : await window.papa.sendMessage(conversation.id, draft, preview?.id);
       if (result) setError(result);
       else {
-        if (!retry) setDraft('');
+        if (!retry) {
+          setDraft('');
+          setPreview(undefined);
+        }
         onSent();
       }
     } catch { setError('Unable to send the message.'); }
@@ -58,17 +62,17 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
         className="min-h-20 w-full resize-y rounded-md border border-stone-300 bg-white px-3 py-2 text-sm"
         onChange={(event) => setDraft(event.target.value)} />
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <button type="button" disabled={busy || capturing || sending}
+        {conversation.provider === 'openai' && <button type="button" disabled={busy || capturing || sending}
           className="rounded-md border border-stone-300 px-2 py-1.5 text-sm disabled:opacity-50"
-          onClick={() => { void capture(); }}>{capturing ? 'Capturing…' : 'Capture page'}</button>
+          onClick={() => { void capture(); }}>{capturing ? 'Capturing…' : 'Capture page'}</button>}
         {busy || sending ? (
           <button type="button" className="rounded-md border border-stone-300 px-3 py-1.5 text-sm"
             onClick={() => { void window.papa.stopMessage(conversation.id); }}>Stop reply</button>
         ) : (
-          <button type="submit" disabled={!draft.trim() || Boolean(preview)}
+          <button type="submit" disabled={capturing || (!draft.trim() && !preview)}
             className="rounded-md bg-stone-900 px-3 py-1.5 text-sm text-white disabled:opacity-50">Send to {provider}</button>
         )}
-        {canRetry && !busy && !sending && (
+        {canRetry && !preview && !busy && !sending && (
           <button type="button" className="rounded-md border border-stone-300 px-3 py-1.5 text-sm"
             onClick={() => { void send(true); }}>Retry last reply</button>
         )}

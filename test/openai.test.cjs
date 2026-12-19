@@ -29,3 +29,21 @@ test('OpenAI streams a split UTF-8 response and skips unrelated events', async (
   }, fetcher)) output.push(delta);
   assert.deepEqual(output, ['café']);
 });
+
+test('OpenAI receives the explicitly selected screenshot on the final user turn only', async () => {
+  const image = 'data:image/jpeg;base64,Zml4dHVyZQ==';
+  const fetcher = async (_url, init) => {
+    assert.deepEqual(JSON.parse(init.body).input, [
+      { role: 'assistant', content: 'Earlier' },
+      { role: 'user', content: [
+        { type: 'input_text', text: 'Summarize' },
+        { type: 'input_image', image_url: image, detail: 'auto' },
+      ] },
+    ]);
+    return new Response('data: {"type":"response.completed"}\n\n');
+  };
+  const turns = [{ role: 'assistant', text: 'Earlier' }, { role: 'user', text: 'Summarize' }];
+  for await (const delta of streamOpenAI({ key: 'fixture', turns, image, signal: new AbortController().signal }, fetcher)) {
+    assert.fail(delta);
+  }
+});

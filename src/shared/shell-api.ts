@@ -30,7 +30,7 @@ export type ShellApi = {
   deleteConversation(id: string): Promise<string | undefined>;
   createConversation(provider: Provider): Promise<Conversation>;
   getMessages(id: string): Promise<AssistantMessage[]>;
-  sendMessage(id: string, prompt: string): Promise<string | undefined>;
+  sendMessage(id: string, prompt: string, attachment?: string): Promise<string | undefined>;
   stopMessage(id: string): Promise<void>;
   retryMessage(id: string): Promise<string | undefined>;
   onAssistantEvent(listener: (event: AssistantEvent) => void): () => void;

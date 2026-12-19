@@ -51,6 +51,7 @@ export class PageSurface {
   }
 
   private layout(): void {
+    if (this.window.isDestroyed()) return;
     const [width, height] = this.window.getContentSize();
     if (width !== undefined && height !== undefined) {
       this.view?.setBounds(clampPageBounds(this.bounds, width, height));

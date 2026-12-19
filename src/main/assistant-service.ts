@@ -19,12 +19,17 @@ export class AssistantService {
     private readonly emit: (event: AssistantEvent) => void,
   ) {}
 
-  async start(id: string, prompt: string, retry = false): Promise<string | undefined> {
-    const text = prompt.trim();
+  async start(id: string, prompt: string, image?: string): Promise<string | undefined> {
+    return this.startRequest(id, prompt, false, image);
+  }
+
+  private async startRequest(id: string, prompt: string, retry: boolean, image?: string): Promise<string | undefined> {
+    const text = prompt.trim() || (image ? 'Summarize the visible page and explain the important details.' : '');
     if (!retry && (!text || text.length > 16000)) return 'Enter a message of up to 16,000 characters.';
     if (this.active.has(id)) return 'A response is already in progress.';
     const conversation = this.conversations.get(id);
     if (!conversation) return 'This conversation is unavailable.';
+    if (image && conversation.provider !== 'openai') return 'Screenshot analysis is unavailable for this provider.';
     const adapter = this.providers[conversation.provider];
     if (!adapter) return 'This provider is unavailable.';
 
@@ -38,7 +43,7 @@ export class AssistantService {
         return `Add the ${PROVIDER_NAMES[conversation.provider]} API key in Settings.`;
       }
       const turns = this.context(id);
-      const pair = retry ? undefined : this.conversations.beginTurn(id, text);
+      const pair = retry ? undefined : this.conversations.beginTurn(id, text, Boolean(image));
       const reply = retry ? this.conversations.retryLast(id) : pair?.reply;
       if (!reply) {
         this.active.delete(id);
@@ -50,7 +55,7 @@ export class AssistantService {
         this.publish(run, pair.user);
       }
       this.publish(run, reply);
-      void this.consume(id, run, adapter, key, turns).catch(() => {
+      void this.consume(id, run, adapter, key, turns, image).catch(() => {
         if (this.active.get(id) === run) this.active.delete(id);
       });
     } catch {
@@ -60,7 +65,7 @@ export class AssistantService {
   }
 
   retry(id: string): Promise<string | undefined> {
-    return this.start(id, '', true);
+    return this.startRequest(id, '', true);
   }
 
   stop(id: string, status: 'cancelled' | 'interrupted' = 'cancelled'): void {
@@ -87,14 +92,14 @@ export class AssistantService {
     return turns;
   }
 
-  private async consume(id: string, run: Run, adapter: ChatAdapter, key: string, turns: ChatTurn[]): Promise<void> {
+  private async consume(id: string, run: Run, adapter: ChatAdapter, key: string, turns: ChatTurn[], image?: string): Promise<void> {
     const reply = run.reply;
     if (!reply) return;
     const signal = AbortSignal.any([run.controller.signal, AbortSignal.timeout(120000)]);
     let lastEvent = 0;
     let lastCheckpoint = 0;
     try {
-      for await (const delta of adapter({ key, turns, signal })) {
+      for await (const delta of adapter({ key, turns, signal, image })) {
         if (this.active.get(id) !== run) return;
         reply.text += delta.slice(0, MAX_REPLY - reply.text.length);
         const now = Date.now();

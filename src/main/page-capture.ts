@@ -41,4 +41,8 @@ export class PageCapture {
     this.scope = undefined;
     this.attachment = undefined;
   }
+
+  read(conversation: string, id: string): string | undefined {
+    if (this.attachment?.conversation === conversation && this.attachment.id === id) return this.attachment.dataUrl;
+  }
 }

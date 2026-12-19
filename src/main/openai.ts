@@ -7,7 +7,12 @@ export async function* streamOpenAI(request: ChatRequest, fetcher: typeof fetch 
   const response = await postJson(fetcher, 'https://api.openai.com/v1/responses',
     { Authorization: `Bearer ${request.key}` }, {
       model: OPENAI_CHAT_MODEL,
-      input: request.turns.map(({ role, text }) => ({ role, content: text })),
+      input: request.turns.map(({ role, text }, index) => ({
+        role,
+        content: request.image && index === request.turns.length - 1 && role === 'user'
+          ? [{ type: 'input_text', text }, { type: 'input_image', image_url: request.image, detail: 'auto' }]
+          : text,
+      })),
       stream: true,
       store: false,
       max_output_tokens: 4096,

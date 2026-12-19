@@ -80,11 +80,18 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
     return conversations.messages(id);
   });
-  handle('papa:assistant-send', 2, (id, prompt) => {
+  handle('papa:assistant-send', 3, async (id, prompt, attachment) => {
     if (typeof id !== 'string' || id.length > 64 || typeof prompt !== 'string' || prompt.length > 16000) {
       throw new Error('Invalid assistant request.');
     }
-    return assistant.start(id, prompt);
+    if (attachment !== undefined && (typeof attachment !== 'string' || attachment.length > 64)) {
+      throw new Error('Invalid page attachment.');
+    }
+    const image = typeof attachment === 'string' ? capture.read(id, attachment) : undefined;
+    if (attachment && !image) return 'This screenshot is no longer available. Capture the page again.';
+    const error = await assistant.start(id, prompt, image);
+    if (!error && image) capture.discard(id);
+    return error;
   });
   handle('papa:assistant-stop', 1, (id) => {
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
