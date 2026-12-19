@@ -9,6 +9,7 @@ export type ShellApi = {
   setPageBounds(bounds: PageBounds): Promise<void>;
   getTabs(): Promise<BrowserSnapshot>;
   openTab(): Promise<void>;
+  selectTab(id: string): Promise<void>;
   navigate(input: string): Promise<string | undefined>;
   navigation(action: NavigationAction): Promise<void>;
   onTabsChanged(listener: (snapshot: BrowserSnapshot) => void): () => void;

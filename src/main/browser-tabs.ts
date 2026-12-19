@@ -27,6 +27,12 @@ export class BrowserTabs {
     return this.activeId;
   }
 
+  select(id: string): void {
+    if (id === this.activeId || !this.tabs.some((tab) => tab.id === id)) return;
+    this.activeId = id;
+    this.changed();
+  }
+
   setLocation(id: string, url: string, title: string): void {
     const tab = this.tabs.find((item) => item.id === id);
     if (!tab || !url) return;

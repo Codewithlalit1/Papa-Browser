@@ -14,3 +14,14 @@ test('creating a browser tab selects it without altering previous snapshots', ()
   assert.equal(updated.activeId, updated.tabs[1].id);
   assert.deepEqual(reports, [updated]);
 });
+
+test('tab selection keeps tab order and ignores absent IDs', () => {
+  const tabs = new BrowserTabs(() => {});
+  const first = tabs.snapshot().activeId;
+  tabs.open();
+  const before = tabs.snapshot();
+  tabs.select(first);
+  tabs.select('absent');
+  assert.deepEqual(tabs.snapshot().tabs, before.tabs);
+  assert.equal(tabs.active, first);
+});

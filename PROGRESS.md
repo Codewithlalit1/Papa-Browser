@@ -17,10 +17,11 @@
 - Milestone 11. Implemented Google query resolution and HTTP(S) navigation through the address bar. Lint, type checks, 14 tests and a real address-bar navigation against a local website fixture passed.
 - Milestone 12. Bound navigation controls to the active Chromium history and loading state. Lint, type checks, 14 tests and the two-page Chromium history smoke check passed.
 - Milestone 13. Added page loading status, the HTTP security indicator and retryable failure UI. Lint, type checks, 14 tests and a deliberately failed main-frame desktop smoke check passed.
+- Milestone 14. Added tab selection with mouse and arrow keys. Lint, type checks, 15 tests and a desktop smoke check verified that switching preserves the original website view.
 
 ## Pending
 
-- Milestone 14. Switch tabs without discarding loaded pages.
+- Milestone 15. Reorder tabs with drag and keyboard input.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

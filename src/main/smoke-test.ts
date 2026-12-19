@@ -70,6 +70,13 @@ export async function verifyDesktopSmoke(
   if (navigationError || activePage?.webContents.getURL() !== url) {
     throw new Error('Address-bar navigation to the fixture failed.');
   }
+  const loadedTab = tabs.active;
+  const previousTab = tabs.snapshot().tabs[0]!.id;
+  await window.webContents.executeJavaScript(`window.papa.selectTab(${JSON.stringify(previousTab)})`);
+  await window.webContents.executeJavaScript(`window.papa.selectTab(${JSON.stringify(loadedTab)})`);
+  if (tabs.active !== loadedTab || pages.get(loadedTab) !== activePage || activePage.webContents.getURL() !== url) {
+    throw new Error('Switching tabs failed to preserve the existing page.');
+  }
   await window.webContents.executeJavaScript(`window.papa.navigate(${JSON.stringify(new URL('/second', url).href)})`);
   const back = once(activePage.webContents, 'did-navigate', { signal: AbortSignal.timeout(5000) });
   await window.webContents.executeJavaScript("window.papa.navigation('back')");

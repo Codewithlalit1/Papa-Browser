@@ -27,6 +27,10 @@ export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs:
   });
   handle('papa:get-tabs', 0, () => tabs.snapshot());
   handle('papa:open-tab', 0, () => tabs.open());
+  handle('papa:select-tab', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid tab ID.');
+    tabs.select(id);
+  });
   handle('papa:navigation', 1, (action) => {
     if (action !== 'back' && action !== 'forward' && action !== 'reload' && action !== 'stop' && action !== 'retry') {
       throw new Error('Invalid navigation action.');
