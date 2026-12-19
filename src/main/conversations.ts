@@ -2,17 +2,43 @@ import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { AssistantMessage, Conversation, MessageStatus } from '../shared/assistant';
 import type { Provider } from '../shared/providers';
+import { SettingsStore } from './settings-store';
 
 type MessageRow = Omit<AssistantMessage, 'hasImage'> & { hasImage: number };
 const MESSAGE_COLUMNS = 'id, conversation_id AS conversationId, role, text, status, error, has_image AS hasImage';
+const SELECTED_KEY = 'assistant.selected-conversation';
 
 export class Conversations {
-  constructor(private readonly database: DatabaseSync) {}
+  private readonly settings: SettingsStore;
+
+  constructor(private readonly database: DatabaseSync) {
+    this.settings = new SettingsStore(database);
+  }
+
+  restoreInterrupted(): void {
+    this.database.prepare("UPDATE messages SET status = 'interrupted', error = ? WHERE status = 'streaming'")
+      .run('The previous session ended before this reply finished.');
+  }
+
+  selected(): string | undefined {
+    const id = this.settings.get(SELECTED_KEY);
+    return id && this.get(id) ? id : this.list()[0]?.id;
+  }
+
+  select(id: string): void {
+    if (this.get(id)) this.settings.set(SELECTED_KEY, id);
+  }
+
+  remove(id: string): void {
+    this.database.prepare('DELETE FROM conversations WHERE id = ?').run(id);
+    if (this.settings.get(SELECTED_KEY) === id) this.settings.set(SELECTED_KEY, this.selected() ?? '');
+  }
 
   create(provider: Provider): Conversation {
     const item = { id: randomUUID(), provider, title: 'New conversation', updatedAt: Date.now() };
     this.database.prepare('INSERT INTO conversations VALUES (?, ?, ?, ?)')
       .run(item.id, item.provider, item.title, item.updatedAt);
+    this.select(item.id);
     return item;
   }
 

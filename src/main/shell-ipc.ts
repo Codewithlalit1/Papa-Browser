@@ -50,6 +50,17 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
   };
   registerBookmarks(handle, bookmarks, tabs);
   handle('papa:conversations', 0, () => conversations.list());
+  handle('papa:selected-conversation', 0, () => conversations.selected());
+  handle('papa:select-conversation', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
+    conversations.select(id);
+  });
+  handle('papa:delete-conversation', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
+    assistant.stop(id);
+    conversations.remove(id);
+    return conversations.selected();
+  });
   handle('papa:create-conversation', 1, (provider) => {
     if (!isProvider(provider)) throw new Error('Invalid AI provider.');
     return conversations.create(provider);

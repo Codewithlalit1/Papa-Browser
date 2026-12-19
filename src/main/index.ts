@@ -45,6 +45,7 @@ async function openWindow(): Promise<void> {
   const bookmarks = new Bookmarks(database);
   const keys = new ProviderKeys(database);
   const conversations = new Conversations(database);
+  conversations.restoreInterrupted();
   const tabSession = new TabSession(settings);
   app.once('will-quit', () => { if (database.isOpen) database.close(); });
   serveShell(session.fromPartition(SHELL_PARTITION));

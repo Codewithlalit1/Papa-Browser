@@ -22,3 +22,23 @@ test('conversation turns preserve their provider and ordering transactionally', 
     assert.equal(store.list().length, 2);
   } finally { database.close(); }
 });
+
+test('startup retains partial replies and deletion clears their messages and selection', () => {
+  const database = openBrowserDatabase(':memory:');
+  try {
+    const before = new Conversations(database);
+    const first = before.create('openai');
+    const second = before.create('gemini');
+    before.select(first.id);
+    const { reply } = before.beginTurn(first.id, 'Question');
+    before.saveReply(reply.id, 'Partial', 'streaming');
+    const reopened = new Conversations(database);
+    reopened.restoreInterrupted();
+    assert.equal(reopened.selected(), first.id);
+    assert.equal(reopened.messages(first.id).at(-1).status, 'interrupted');
+    assert.equal(reopened.messages(first.id).at(-1).text, 'Partial');
+    reopened.remove(first.id);
+    assert.deepEqual(reopened.messages(first.id), []);
+    assert.equal(reopened.selected(), second.id);
+  } finally { database.close(); }
+});

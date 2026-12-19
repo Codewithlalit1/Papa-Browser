@@ -25,6 +25,9 @@ export type ShellApi = {
   saveProviderKey(provider: Provider, key: string): Promise<ProviderStatus>;
   removeProviderKey(provider: Provider): Promise<ProviderStatus>;
   getConversations(): Promise<Conversation[]>;
+  getSelectedConversation(): Promise<string | undefined>;
+  selectConversation(id: string): Promise<void>;
+  deleteConversation(id: string): Promise<string | undefined>;
   createConversation(provider: Provider): Promise<Conversation>;
   getMessages(id: string): Promise<AssistantMessage[]>;
   sendMessage(id: string, prompt: string): Promise<string | undefined>;

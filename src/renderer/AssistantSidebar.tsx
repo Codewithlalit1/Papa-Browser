@@ -9,22 +9,26 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
   const [provider, setProvider] = useState<Provider>('openai');
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [error, setError] = useState('');
+  const [ready, setReady] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const current = conversations.find((item) => item.id === selected);
   const visible = messages.filter((message) => message.conversationId === selected);
   const last = visible.at(-1);
 
   useEffect(() => {
     let active = true;
-    void window.papa.getConversations().then((items) => {
+    void Promise.all([window.papa.getConversations(), window.papa.getSelectedConversation()]).then(([items, selection]) => {
       if (active) {
         setConversations(items);
-        setSelected(items[0]?.id);
+        setSelected(selection);
+        setReady(true);
       }
     }, () => { if (active) setError('Unable to read conversations.'); });
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
+    setConfirmDelete(false);
     setMessages([]);
     if (!selected) return;
     let active = true;
@@ -56,6 +60,15 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
     } catch { setError('Unable to create a conversation.'); }
   }
 
+  async function remove(id: string) {
+    try {
+      const next = await window.papa.deleteConversation(id);
+      setConversations((items) => items.filter((item) => item.id !== id));
+      setSelected(next);
+      setConfirmDelete(false);
+    } catch { setError('Unable to delete this conversation.'); }
+  }
+
   return (
     <aside aria-label="AI assistant"
       className="flex w-[min(26rem,42vw)] shrink-0 flex-col border-l border-stone-200 bg-stone-50">
@@ -69,18 +82,30 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
             onChange={(event) => { if (isProvider(event.target.value)) setProvider(event.target.value); }}>
             {PROVIDERS.map((item) => <option key={item} value={item}>{PROVIDER_NAMES[item]}</option>)}
           </select>
-          <button type="button" className="rounded bg-stone-900 px-2 py-1.5 text-sm text-white"
+          <button type="button" disabled={!ready} className="rounded bg-stone-900 px-2 py-1.5 text-sm text-white disabled:opacity-50"
             onClick={() => { void create(); }}>New conversation</button>
         </div>
         {conversations.length > 0 && (
           <select aria-label="Conversation" value={selected ?? ''}
             className="w-full rounded border border-stone-300 bg-white px-2 py-1.5 text-sm"
-            onChange={(event) => setSelected(event.target.value)}>
+            onChange={(event) => {
+              const id = event.target.value;
+              setSelected(id);
+              void window.papa.selectConversation(id).catch(() => setError('Unable to save the selected conversation.'));
+            }}>
             {conversations.map((item) => (
               <option key={item.id} value={item.id}>{item.title} · {PROVIDER_NAMES[item.provider]}</option>
             ))}
           </select>
         )}
+        {current && (confirmDelete ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className="rounded border border-red-300 px-2 py-1 text-xs text-red-800"
+              onClick={() => { void remove(current.id); }}>Delete this conversation</button>
+            <button type="button" className="rounded px-2 py-1 text-xs" onClick={() => setConfirmDelete(false)}>Cancel</button>
+          </div>
+        ) : <button type="button" className="rounded px-2 py-1 text-xs text-stone-600 hover:bg-stone-200"
+          onClick={() => setConfirmDelete(true)}>Delete conversation</button>)}
       </div>
       {error && <p role="alert" className="px-3 pt-3 text-sm text-red-700">{error}</p>}
       <div className="min-h-0 grow overflow-auto p-3">
