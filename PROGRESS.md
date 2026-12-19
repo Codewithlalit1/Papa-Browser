@@ -18,10 +18,11 @@
 - Milestone 12. Bound navigation controls to the active Chromium history and loading state. Lint, type checks, 14 tests and the two-page Chromium history smoke check passed.
 - Milestone 13. Added page loading status, the HTTP security indicator and retryable failure UI. Lint, type checks, 14 tests and a deliberately failed main-frame desktop smoke check passed.
 - Milestone 14. Added tab selection with mouse and arrow keys. Lint, type checks, 15 tests and a desktop smoke check verified that switching preserves the original website view.
+- Milestone 15. Added drag and keyboard tab reordering. Lint, type checks, 16 tests and the desktop smoke check passed.
 
 ## Pending
 
-- Milestone 15. Reorder tabs with drag and keyboard input.
+- Milestone 16. Close tabs and reopen their previous websites.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

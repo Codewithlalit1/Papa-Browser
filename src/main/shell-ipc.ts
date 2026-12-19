@@ -31,6 +31,12 @@ export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs:
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid tab ID.');
     tabs.select(id);
   });
+  handle('papa:reorder-tab', 2, (id, destination) => {
+    if (typeof id !== 'string' || id.length > 64 || typeof destination !== 'number') {
+      throw new Error('Invalid tab reorder request.');
+    }
+    tabs.reorder(id, destination);
+  });
   handle('papa:navigation', 1, (action) => {
     if (action !== 'back' && action !== 'forward' && action !== 'reload' && action !== 'stop' && action !== 'retry') {
       throw new Error('Invalid navigation action.');

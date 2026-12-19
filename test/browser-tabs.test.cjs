@@ -25,3 +25,17 @@ test('tab selection keeps tab order and ignores absent IDs', () => {
   assert.deepEqual(tabs.snapshot().tabs, before.tabs);
   assert.equal(tabs.active, first);
 });
+
+test('reordering preserves the active tab and rejects invalid positions', () => {
+  const tabs = new BrowserTabs(() => {});
+  tabs.open();
+  tabs.open();
+  const before = tabs.snapshot();
+  tabs.reorder(before.activeId, 0);
+  tabs.reorder(before.activeId, Infinity);
+  tabs.reorder(before.activeId, -1);
+  const after = tabs.snapshot();
+  assert.equal(after.activeId, before.activeId);
+  assert.deepEqual(after.tabs, [before.tabs[2], before.tabs[0], before.tabs[1]]);
+  assert.equal(after.revision, before.revision + 1);
+});

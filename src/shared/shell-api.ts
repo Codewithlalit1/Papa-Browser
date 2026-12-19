@@ -10,6 +10,7 @@ export type ShellApi = {
   getTabs(): Promise<BrowserSnapshot>;
   openTab(): Promise<void>;
   selectTab(id: string): Promise<void>;
+  reorderTab(id: string, destination: number): Promise<void>;
   navigate(input: string): Promise<string | undefined>;
   navigation(action: NavigationAction): Promise<void>;
   onTabsChanged(listener: (snapshot: BrowserSnapshot) => void): () => void;

@@ -33,6 +33,16 @@ export class BrowserTabs {
     this.changed();
   }
 
+  reorder(id: string, destination: number): void {
+    const source = this.tabs.findIndex((tab) => tab.id === id);
+    if (source < 0 || !Number.isInteger(destination) || destination < 0 || destination >= this.tabs.length
+      || source === destination) return;
+    const [tab] = this.tabs.splice(source, 1);
+    if (!tab) return;
+    this.tabs.splice(destination, 0, tab);
+    this.changed();
+  }
+
   setLocation(id: string, url: string, title: string): void {
     const tab = this.tabs.find((item) => item.id === id);
     if (!tab || !url) return;
