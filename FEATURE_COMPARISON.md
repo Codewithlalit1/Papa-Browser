@@ -1,0 +1,17 @@
+# Feature comparison
+
+This comparison uses a static inspection of the published Cheating Daddy `master` source, including the v0.8.0 package manifest. The reference is GPL-3.0. Papa Browser uses independently authored code, assets and prompts. [Reference repository](https://github.com/sohzm/cheating-daddy) · [Reference license](https://github.com/sohzm/cheating-daddy/blob/master/LICENSE)
+
+| Area | Cheating Daddy | Papa Browser |
+| --- | --- | --- |
+| Architecture | Electron JavaScript overlay with a local HTML and web-component UI, main-process IPC, and a Node-enabled renderer. | Trusted React shell with separately sandboxed Chromium website views and narrowly scoped IPC. |
+| AI | Gemini Live handles transcription and reconnect. BYOK also uses Groq's OpenAI-compatible endpoint. Cloud mode uses a WebSocket. The native local runtime starts Llama and Whisper servers. | Direct OpenAI and Gemini requests using separate keys. One sidebar interface covers streaming text and vision, cancellation, error reporting and recorded-audio transcription. |
+| Audio | Platform capture includes Windows loopback and a macOS native helper. Renderer audio includes `ScriptProcessor` and PCM chunking. | Explicit microphone recording, visible duration, bounded in-memory WAV, and a separate transcription submission. |
+| Screenshots | Canvas snapshots are encoded as JPEG and transferred over IPC. Manual capture depends on an existing display capture stream. | Direct active viewport capture with a preview and explicit submission to the selected provider. |
+| Sessions | JSON configuration, credentials, shortcut overrides and conversation history. A configuration version mismatch can reset storage. Live-session reconnect can restore AI context. | Persistent Chromium site data and SQLite-managed app, tab and conversation state. Provider keys use Windows-backed encryption. |
+| Shortcuts | Global shortcut registration, saved overrides, and overlay-focused actions. | Configurable app-focused actions for the browser and sidebar. |
+| Dependencies and packaging | Electron `^30.0.5`, `@google/genai`, `ws`, Electron Forge and Squirrel startup. The lint script is a placeholder. | Pinned Electron and npm tooling, TypeScript, React, Tailwind, built-in SQLite and tested Windows Forge packaging. |
+
+Reference sources. [Electron entry point](https://github.com/sohzm/cheating-daddy/blob/master/src/index.js) · [Window and shortcuts](https://github.com/sohzm/cheating-daddy/blob/master/src/utils/window.js) · [AI integrations](https://github.com/sohzm/cheating-daddy/blob/master/src/utils/gemini.js) · [Cloud transport](https://github.com/sohzm/cheating-daddy/blob/master/src/utils/cloud.js) · [Local AI](https://github.com/sohzm/cheating-daddy/blob/master/src/utils/localai.js) · [Capture and audio](https://github.com/sohzm/cheating-daddy/blob/master/src/utils/renderer.js) · [Persistence](https://github.com/sohzm/cheating-daddy/blob/master/src/storage.js) · [Manifest](https://github.com/sohzm/cheating-daddy/blob/master/package.json) · [Packaging](https://github.com/sohzm/cheating-daddy/blob/master/forge.config.js)
+
+The reference renderer's privileges, display-stream dependency, and JSON credential storage are unsuitable for hosting arbitrary sites inside Papa Browser. Papa Browser targets Windows first, and its AI features require a configured provider and network access. Website login support depends on the site's authentication policies, while the assistant captures only the active visible viewport and microphone after explicit action.
