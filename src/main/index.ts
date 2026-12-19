@@ -17,8 +17,9 @@ if (smokeTest) app.setPath('userData', mkdtempSync(join(tmpdir(), 'papa-browser-
 async function openWindow(): Promise<void> {
   const userData = app.getPath('userData');
   mkdirSync(userData, { recursive: true });
-  const database = openBrowserDatabase(join(userData, 'browser.sqlite'));
-  app.once('will-quit', () => database.close());
+  const databasePath = join(userData, 'browser.sqlite');
+  const database = openBrowserDatabase(databasePath);
+  app.once('will-quit', () => { if (database.isOpen) database.close(); });
   serveShell(session.fromPartition(SHELL_PARTITION));
   const profile = openBrowsingProfile();
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
@@ -28,7 +29,16 @@ async function openWindow(): Promise<void> {
   await window.loadURL(SHELL_URL);
   if (smokeTest) {
     await verifyDesktopSmoke(window, profile);
+    database.prepare('INSERT INTO settings VALUES (?, ?)').run('packaged-smoke', 'saved');
     database.close();
+    const reopened = openBrowserDatabase(databasePath);
+    try {
+      if (reopened.prepare('SELECT value FROM settings WHERE key = ?').get('packaged-smoke')?.value !== 'saved') {
+        throw new Error('The packaged application could not reopen its SQLite data.');
+      }
+    } finally {
+      reopened.close();
+    }
     app.exit(0);
   }
 }

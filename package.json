@@ -12,7 +12,11 @@
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json",
     "test": "npm run build && node --test \"test/*.test.cjs\"",
     "start": "npm run build && electron-forge start",
+    "package": "npm run build && electron-forge package --platform win32 --arch x64",
     "smoke": "npm run build && electron . --smoke-test"
+  },
+  "config": {
+    "forge": "./forge.config.cjs"
   },
   "devDependencies": {
     "@electron-forge/cli": "7.11.1",

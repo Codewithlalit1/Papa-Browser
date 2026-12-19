@@ -11,10 +11,11 @@
 - Milestone 5. Added the sandboxed preload and validated application-version IPC. Lint, type checks, five tests and a real shell-to-main IPC desktop smoke check passed.
 - Milestone 6. Added the persistent Chromium profile and locked-down website views. Lint, type checks, six tests and the local-site isolation smoke check passed.
 - Milestone 7. Initialized the application SQLite database in Electron and verified persistence and transaction rollback. Lint, type checks, eight tests and the desktop smoke check passed.
+- Milestone 8. Built and launched the early Windows x64 executable. The source and packaged smoke tests both loaded the shell and fixture and wrote and reopened SQLite data. Lint, type checks and eight tests passed.
 
 ## Pending
 
-- Milestone 8. Package and launch the x64 Windows build.
+- Milestone 9. Bind website views to the shell content region.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues
