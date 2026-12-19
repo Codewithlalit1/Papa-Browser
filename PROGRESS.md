@@ -55,14 +55,19 @@
 - Milestone 49. Built Papa Browser Setup.exe and verified its fresh Windows x64 install, Start menu shortcut and installed desktop smoke test. The runtime audit reported zero findings. The Squirrel build-only dependency tree reported six moderate findings without a compatible npm fix.
 - Milestone 50. Verified a real 0.1.0 to 0.1.1 Squirrel upgrade and subsequent uninstall. The installed update restored synthetic tabs, a bookmark, a conversation, a cookie and a Windows-encrypted provider key. Lint, type checks, 40 tests and desktop smoke checks passed.
 - Milestone 51. The installed 0.1.0 release loaded Google Search and the public ChatGPT page. Lint, type checks, 40 tests and the full installed smoke check passed. Authenticated ChatGPT and live provider checks require test account access or configured keys.
+- Milestone 52. Completed the README, architecture diagrams, Windows installation instructions, feature checklist and delivery verification. Lint, type checks, 40 tests and the desktop smoke check passed.
+
+## Windows release artifact
+
+- Installer at `out/make/squirrel.windows/x64/Papa Browser Setup.exe`.
+- SHA-256 `90025852444177335211EB884D49FE8C1201182702E52BBFAE788166DE2CFE4E`.
 
 ## Pending
 
-- Milestone 52. Publish the README and final delivery evidence.
-- Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
+- Verify authenticated ChatGPT sign-in and live text, image and transcription requests using authorized accounts or provider API keys.
 
 ## Known issues
 
 - The sandbox inherits Electron's Node-only launch mode. Windows desktop smoke checks run in a process with that environment variable removed and authorized desktop access.
-- The standard Electron downloader stalled in this environment. The official archive was retrieved and verified against the package checksum for local smoke testing.
-- npm reported audit findings in the development toolchain. Review runtime and build dependencies when adding the release verification gates.
+- The Windows installer is unsigned.
+- The runtime npm audit reported zero findings. Six moderate findings remain in the Squirrel build-only dependency tree without a compatible npm fix.
