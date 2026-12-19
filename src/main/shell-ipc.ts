@@ -9,6 +9,7 @@ import type { BrowserShortcuts } from './browser-shortcuts';
 import type { BrowserHistory } from './browser-history';
 import type { Bookmarks } from './bookmarks';
 import { registerBookmarks } from './bookmark-ipc';
+import type { Downloads } from './downloads';
 
 export type ShellHandler = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => void;
 
@@ -26,11 +27,12 @@ type ShellServices = {
   shortcuts: BrowserShortcuts;
   history: BrowserHistory;
   bookmarks: Bookmarks;
+  downloads: Downloads;
   showActive(): void;
 };
 
 export function registerShellIpc(shell: WebContents, services: ShellServices): void {
-  const { surface, tabs, pages, profile, shortcuts, history, bookmarks, showActive } = services;
+  const { surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, showActive } = services;
   const channels: string[] = [];
   const handle: ShellHandler = (channel, argc, call) => {
     channels.push(channel);
@@ -40,6 +42,15 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
     });
   };
   registerBookmarks(handle, bookmarks, tabs);
+  handle('papa:downloads', 0, () => downloads.list());
+  handle('papa:download-cancel', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid download ID.');
+    downloads.cancel(id);
+  });
+  handle('papa:download-reveal', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid download ID.');
+    return downloads.reveal(id);
+  });
   handle('papa:app-version', 0, () => app.getVersion());
   handle('papa:history-list', 2, (query, offset) => {
     if (typeof query !== 'string' || query.length > 512 || typeof offset !== 'number'

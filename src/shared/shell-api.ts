@@ -1,5 +1,5 @@
 import type { ShortcutAction, ShortcutMap, ShortcutResult } from './shortcuts';
-import type { Bookmark, HistoryEntry } from './library';
+import type { Bookmark, DownloadEntry, HistoryEntry } from './library';
 
 export type PageBounds = { x: number; y: number; width: number; height: number };
 export type NavigationState = { canGoBack: boolean; canGoForward: boolean; loading: boolean };
@@ -27,6 +27,10 @@ export type ShellApi = {
   toggleBookmark(): Promise<boolean>;
   editBookmark(previous: string, url: string, title: string): Promise<string | undefined>;
   removeBookmark(url: string): Promise<void>;
+  getDownloads(): Promise<DownloadEntry[]>;
+  cancelDownload(id: string): Promise<void>;
+  revealDownload(id: string): Promise<boolean>;
+  onDownloadsChanged(listener: (entries: DownloadEntry[]) => void): () => void;
   onShortcut(listener: (action: ShortcutAction) => void): () => void;
   getShortcuts(): Promise<ShortcutMap>;
   saveShortcuts(shortcuts: ShortcutMap): Promise<ShortcutResult>;

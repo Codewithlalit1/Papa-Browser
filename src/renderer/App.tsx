@@ -7,8 +7,9 @@ import { SettingsPanel } from './SettingsPanel';
 import { useShortcuts } from './useShortcuts';
 import { HistoryPanel } from './HistoryPanel';
 import { BookmarksPanel } from './BookmarksPanel';
+import { DownloadsPanel } from './DownloadsPanel';
 
-type Panel = 'settings' | 'history' | 'bookmarks';
+type Panel = 'settings' | 'history' | 'bookmarks' | 'downloads';
 
 export function App() {
   const address = useRef<HTMLInputElement>(null);
@@ -125,6 +126,9 @@ export function App() {
               void window.papa.openInDefaultBrowser().catch(() => setNavigationError('Unable to open your default browser.'));
             }}>↗</button>
           <button type="button" className="size-8 rounded-md hover:bg-stone-200"
+            aria-label="Downloads" title="Downloads" aria-pressed={panel === 'downloads'}
+            onClick={() => showPanel(panel === 'downloads' ? undefined : 'downloads')}>↓</button>
+          <button type="button" className="size-8 rounded-md hover:bg-stone-200"
             aria-label="Bookmarks" title="Bookmarks" aria-pressed={panel === 'bookmarks'}
             onClick={() => showPanel(panel === 'bookmarks' ? undefined : 'bookmarks')}>☷</button>
           <button type="button" className="size-8 rounded-md hover:bg-stone-200"
@@ -141,6 +145,7 @@ export function App() {
           ? <HistoryPanel onClose={() => showPanel()} onOpen={openFromLibrary} />
           : panel === 'bookmarks' ? <BookmarksPanel onClose={() => showPanel()} onOpen={openFromLibrary}
               revision={bookmarkRevision} onChange={refreshBookmarks} />
+          : panel === 'downloads' ? <DownloadsPanel onClose={() => showPanel()} />
           : active?.error
           ? <section className="max-w-md px-6">
               <h1 className="mb-2 text-xl font-semibold">Page unavailable</h1>

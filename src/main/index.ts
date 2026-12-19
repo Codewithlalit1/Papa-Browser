@@ -19,6 +19,7 @@ import { BrowserShortcuts } from './browser-shortcuts';
 import { BrowserHistory } from './browser-history';
 import { Bookmarks } from './bookmarks';
 import { installDownloadDialog } from './download-dialog';
+import { Downloads } from './downloads';
 
 registerShellScheme();
 
@@ -48,6 +49,9 @@ async function openWindow(): Promise<void> {
     return;
   }
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
+  const downloads = new Downloads((entries) => {
+    if (!window.webContents.isDestroyed()) window.webContents.send('papa:downloads-changed', entries);
+  });
   const shortcuts = new BrowserShortcuts(window.webContents, settings);
   shortcuts.attach(window.webContents);
   const surface = new PageSurface(window);
@@ -83,9 +87,9 @@ async function openWindow(): Promise<void> {
     window.focus();
   });
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
-  installDownloadDialog(profile, (contents) => pages.owns(contents));
+  installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
-    surface, tabs, pages, profile, shortcuts, history, bookmarks,
+    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads,
     showActive: () => showActive(tabs.snapshot()),
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());
@@ -93,7 +97,7 @@ async function openWindow(): Promise<void> {
   await window.loadURL(SHELL_URL);
   if (!smokeTest) showActive(tabs.snapshot());
   if (smokeTest) {
-    await verifyDesktopSmoke(window, profile, surface, tabs, pages);
+    await verifyDesktopSmoke(window, profile, surface, tabs, pages, downloads);
     pages.dispose();
     database.prepare('INSERT INTO settings VALUES (?, ?)').run('packaged-smoke', 'saved');
     database.close();

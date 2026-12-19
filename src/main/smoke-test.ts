@@ -7,6 +7,7 @@ import { clearSiteData, createBrowsingView } from './browsing-profile';
 import type { PageSurface } from './page-surface';
 import type { BrowserTabs } from './browser-tabs';
 import type { TabPages } from './tab-pages';
+import type { Downloads } from './downloads';
 
 export async function verifyProfileCookies(profile: Session, phase: 'seed' | 'verify'): Promise<void> {
   const url = 'https://cookie-fixture.invalid/';
@@ -43,7 +44,7 @@ async function verifyDownload(profile: Session, contents: WebContents, url: stri
 }
 
 export async function verifyDesktopSmoke(
-  window: BrowserWindow, profile: Session, surface: PageSurface, tabs: BrowserTabs, pages: TabPages,
+  window: BrowserWindow, profile: Session, surface: PageSurface, tabs: BrowserTabs, pages: TabPages, downloads: Downloads,
 ): Promise<void> {
   const shellReady: unknown = await window.webContents.executeJavaScript(
     `(async () => isSecureContext
@@ -147,6 +148,7 @@ export async function verifyDesktopSmoke(
     throw new Error('The managed popup did not keep the expected website context.');
   }
   await verifyDownload(profile, popup, new URL('/download', url).href);
+  if (downloads.list()[0]?.status !== 'completed') throw new Error('Completed download was absent from the download list.');
   await window.webContents.executeJavaScript(`window.papa.navigate(${JSON.stringify(new URL('/missing', url).href)})`);
   if (!tabs.snapshot().tabs.find((tab) => tab.id === tabs.active)?.error) {
     throw new Error('A failed main-frame load did not reach the active tab.');

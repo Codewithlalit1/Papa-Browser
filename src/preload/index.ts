@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import type { BrowserSnapshot, ShellApi } from '../shared/shell-api';
 import type { ShortcutAction } from '../shared/shortcuts';
+import type { DownloadEntry } from '../shared/library';
 
 const api: ShellApi = {
   appVersion: () => ipcRenderer.invoke('papa:app-version'),
@@ -22,6 +23,14 @@ const api: ShellApi = {
   toggleBookmark: () => ipcRenderer.invoke('papa:toggle-bookmark'),
   editBookmark: (previous, url, title) => ipcRenderer.invoke('papa:edit-bookmark', previous, url, title),
   removeBookmark: (url) => ipcRenderer.invoke('papa:remove-bookmark', url),
+  getDownloads: () => ipcRenderer.invoke('papa:downloads'),
+  cancelDownload: (id) => ipcRenderer.invoke('papa:download-cancel', id),
+  revealDownload: (id) => ipcRenderer.invoke('papa:download-reveal', id),
+  onDownloadsChanged: (listener) => {
+    const handler = (_event: IpcRendererEvent, entries: DownloadEntry[]) => listener(entries);
+    ipcRenderer.on('papa:downloads-changed', handler);
+    return () => ipcRenderer.removeListener('papa:downloads-changed', handler);
+  },
   getShortcuts: () => ipcRenderer.invoke('papa:get-shortcuts'),
   saveShortcuts: (shortcuts) => ipcRenderer.invoke('papa:save-shortcuts', shortcuts),
   resetShortcuts: () => ipcRenderer.invoke('papa:reset-shortcuts'),

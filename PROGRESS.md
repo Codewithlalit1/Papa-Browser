@@ -32,10 +32,11 @@
 - Milestone 26. Added normalized, unique SQLite bookmarks and edit/remove operations. Lint, type checks, 24 tests and the desktop smoke check passed.
 - Milestone 27. Added the address-bar bookmark action and management panel for opening, editing and removing bookmarks. Lint, type checks, 24 tests and the desktop smoke check passed.
 - Milestone 28. Configured native save dialogs for browser downloads. Lint, type checks, 24 tests and a desktop check that saved the expected fixture bytes to a selected local path passed.
+- Milestone 29. Added the downloads panel, progress updates, cancel and Explorer reveal. Lint, type checks, 24 tests and a completed desktop download check passed.
 
 ## Pending
 
-- Milestone 29. Show download progress and terminal actions.
+- Milestone 30. Persist finished and interrupted download records.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

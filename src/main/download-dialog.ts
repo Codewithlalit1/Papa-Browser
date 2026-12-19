@@ -1,4 +1,4 @@
-import { app, type Session, type WebContents } from 'electron';
+import { app, type DownloadItem, type Session, type WebContents } from 'electron';
 import { join, win32 } from 'node:path';
 
 export function downloadName(suggested: string): string {
@@ -7,7 +7,9 @@ export function downloadName(suggested: string): string {
   return clean || 'Download';
 }
 
-export function installDownloadDialog(profile: Session, ownsPage: (contents: WebContents) => boolean): void {
+export function installDownloadDialog(
+  profile: Session, ownsPage: (contents: WebContents) => boolean, onStart: (item: DownloadItem) => void,
+): void {
   profile.on('will-download', (event, item, contents) => {
     if (!ownsPage(contents)) {
       event.preventDefault();
@@ -17,5 +19,6 @@ export function installDownloadDialog(profile: Session, ownsPage: (contents: Web
       title: 'Save download',
       defaultPath: join(app.getPath('downloads'), downloadName(item.getFilename())),
     });
+    onStart(item);
   });
 }
