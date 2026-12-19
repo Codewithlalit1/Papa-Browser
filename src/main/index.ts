@@ -25,6 +25,7 @@ import { ProviderKeys } from './provider-keys';
 import { Conversations } from './conversations';
 import { AssistantService } from './assistant-service';
 import { streamOpenAI } from './openai';
+import { streamGemini } from './gemini';
 
 registerShellScheme();
 
@@ -56,7 +57,7 @@ async function openWindow(): Promise<void> {
     return;
   }
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
-  const assistant = new AssistantService(conversations, keys, { openai: streamOpenAI }, (event) => {
+  const assistant = new AssistantService(conversations, keys, { openai: streamOpenAI, gemini: streamGemini }, (event) => {
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:assistant-event', event);
   });
   const downloads = new Downloads(new DownloadStore(database), (entries) => {

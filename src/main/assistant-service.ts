@@ -33,7 +33,7 @@ export class AssistantService {
       const key = await this.keys.read(conversation.provider);
       if (!key) {
         this.active.delete(id);
-        return `Add an ${PROVIDER_NAMES[conversation.provider]} API key in Settings.`;
+        return `Add the ${PROVIDER_NAMES[conversation.provider]} API key in Settings.`;
       }
       if (run.controller.signal.aborted || this.active.get(id) !== run) return;
       const turns = this.context(id);

@@ -40,10 +40,11 @@
 - Milestone 34. Added the docked assistant, provider selection and conversation browser. Lint, type checks, 26 tests and a real conversation IPC smoke check passed.
 - Milestone 35. Added request-scoped assistant streams, conversation isolation and reply checkpoints. Lint, type checks, 27 tests including concurrent fixture streams, and the desktop smoke check passed.
 - Milestone 36. Connected the assistant composer to OpenAI Responses streaming. Lint, type checks, 28 tests including fragmented SSE, and the desktop smoke check passed. Live OpenAI access remains unverified.
+- Milestone 37. Added Gemini streams with provider-specific message roles and visible output handling. Lint, type checks, 29 tests and the desktop smoke check passed. Live Gemini access remains unverified.
 
 ## Pending
 
-- Milestone 37. Integrate Gemini streaming with the same sidebar.
+- Milestone 38. Add cancellation, retry and provider failure recovery.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

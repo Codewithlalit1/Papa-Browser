@@ -26,7 +26,7 @@ export async function* streamEvents(response: Response): AsyncGenerator<unknown>
     while (true) {
       const { value, done } = await reader.read();
       buffer += decoder.decode(value, { stream: !done });
-      if (done && buffer) buffer += '\n\n';
+      if (done && (buffer || eventLines.length)) buffer += '\n\n';
       let newline = buffer.indexOf('\n');
       while (newline >= 0) {
         const line = buffer.slice(0, newline).replace(/\r$/, '');
