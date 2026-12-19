@@ -161,6 +161,13 @@ export async function verifyDesktopSmoke(
     throw new Error('The managed popup did not keep the expected website context.');
   }
   await verifyDownload(profile, popup, new URL('/download', url).href);
+  const pageCapture: unknown = await window.webContents.executeJavaScript(`(async () => {
+    const conversation = (await window.papa.getConversations())[0];
+    const shot = await window.papa.capturePage(conversation.id);
+    await window.papa.discardCapture(conversation.id);
+    return typeof shot.dataUrl === 'string' && shot.dataUrl.startsWith('data:image/jpeg;base64,');
+  })()`);
+  if (pageCapture !== true) throw new Error('Active-tab viewport capture failed.');
   if (downloads.list()[0]?.status !== 'completed') throw new Error('Completed download was absent from the download list.');
   await window.webContents.executeJavaScript(`window.papa.navigate(${JSON.stringify(new URL('/missing', url).href)})`);
   if (!tabs.snapshot().tabs.find((tab) => tab.id === tabs.active)?.error) {

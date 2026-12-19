@@ -1,0 +1,44 @@
+import { randomUUID } from 'node:crypto';
+import type { WebContents } from 'electron';
+import type { CapturePreview } from '../shared/assistant';
+
+export type CaptureSource = { contents: WebContents; revision: number };
+type Attachment = { conversation: string; id: string; dataUrl: string };
+
+export class PageCapture {
+  private revision = 0;
+  private scope?: string;
+  private attachment?: Attachment;
+
+  constructor(private readonly source: () => CaptureSource | undefined) {}
+
+  async capture(conversation: string): Promise<CapturePreview> {
+    const before = this.source();
+    if (!before) return { error: 'Open a website in the active tab before capturing it.' };
+    const revision = ++this.revision;
+    this.scope = conversation;
+    this.attachment = undefined;
+    const image = await before.contents.capturePage();
+    const after = this.source();
+    if (revision !== this.revision || after?.contents !== before.contents || after.revision !== before.revision) {
+      return { error: 'The page changed before capture finished. Please capture it again.' };
+    }
+    if (image.isEmpty()) return { error: 'This page could not be captured.' };
+    const { width, height } = image.getSize();
+    const scaled = Math.max(width, height) <= 1600 ? image : image.resize(
+      width > height ? { width: 1600, quality: 'good' } : { height: 1600, quality: 'good' },
+    );
+    const jpeg = scaled.toJPEG(84);
+    if (jpeg.byteLength > 4_000_000) return { error: 'The page image is too large to attach.' };
+    const attachment = { conversation, id: randomUUID(), dataUrl: `data:image/jpeg;base64,${jpeg.toString('base64')}` };
+    this.attachment = attachment;
+    return { id: attachment.id, dataUrl: attachment.dataUrl };
+  }
+
+  discard(conversation: string): void {
+    if (this.scope !== conversation) return;
+    this.revision++;
+    this.scope = undefined;
+    this.attachment = undefined;
+  }
+}

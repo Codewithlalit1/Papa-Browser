@@ -41,6 +41,10 @@ export class PageSurface {
     this.view?.setVisible(visible);
   }
 
+  presents(view: WebContentsView): boolean {
+    return this.visible && this.view === view && !this.window.isMinimized();
+  }
+
   setBounds(bounds: PageBounds): void {
     this.bounds = bounds;
     this.layout();

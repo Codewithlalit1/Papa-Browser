@@ -12,3 +12,4 @@ export type AssistantMessage = {
   hasImage: boolean;
 };
 export type AssistantEvent = { requestId: string; message: AssistantMessage };
+export type CapturePreview = { id: string; dataUrl: string } | { error: string };

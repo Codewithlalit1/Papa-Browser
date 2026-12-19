@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import type { Conversation } from '../shared/assistant';
+import { useCallback, useEffect, useState } from 'react';
+import type { CapturePreview, Conversation } from '../shared/assistant';
 import { PROVIDER_NAMES } from '../shared/providers';
 
 export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
@@ -8,6 +8,26 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const [capturing, setCapturing] = useState(false);
+  const [preview, setPreview] = useState<Exclude<CapturePreview, { error: string }>>();
+
+  const capture = useCallback(async () => {
+    if (busy || sending || capturing) return;
+    setCapturing(true);
+    setError('');
+    setPreview(undefined);
+    try {
+      const result = await window.papa.capturePage(conversation.id);
+      if ('error' in result) setError(result.error);
+      else setPreview(result);
+    } catch { setError('Unable to capture the active page.'); }
+    finally { setCapturing(false); }
+  }, [busy, capturing, conversation.id, sending]);
+
+  useEffect(() => window.papa.onShortcut((action) => {
+    if (action === 'screenshot') void capture();
+  }), [capture]);
+  useEffect(() => () => { void window.papa.discardCapture(conversation.id); }, [conversation.id]);
 
   async function send(retry = false) {
     if (busy || sending || (!retry && !draft.trim())) return;
@@ -27,15 +47,25 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
   const provider = PROVIDER_NAMES[conversation.provider];
   return (
     <form className="border-t border-stone-200 p-3" onSubmit={(event) => { event.preventDefault(); void send(); }}>
+      {preview && (
+        <div className="mb-2 rounded border border-stone-200 bg-white p-2">
+          <img src={preview.dataUrl} alt="Screenshot of the active tab" className="max-h-28 w-full rounded object-contain" />
+          <button type="button" className="mt-1 rounded border border-stone-300 px-2 py-1 text-xs"
+            onClick={() => { setPreview(undefined); void window.papa.discardCapture(conversation.id); }}>Discard screenshot</button>
+        </div>
+      )}
       <textarea aria-label={`Message to ${provider}`} placeholder={`Message ${provider}`} value={draft} maxLength={16000}
         className="min-h-20 w-full resize-y rounded-md border border-stone-300 bg-white px-3 py-2 text-sm"
         onChange={(event) => setDraft(event.target.value)} />
       <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button type="button" disabled={busy || capturing || sending}
+          className="rounded-md border border-stone-300 px-2 py-1.5 text-sm disabled:opacity-50"
+          onClick={() => { void capture(); }}>{capturing ? 'Capturing…' : 'Capture page'}</button>
         {busy || sending ? (
           <button type="button" className="rounded-md border border-stone-300 px-3 py-1.5 text-sm"
             onClick={() => { void window.papa.stopMessage(conversation.id); }}>Stop reply</button>
         ) : (
-          <button type="submit" disabled={!draft.trim()}
+          <button type="submit" disabled={!draft.trim() || Boolean(preview)}
             className="rounded-md bg-stone-900 px-3 py-1.5 text-sm text-white disabled:opacity-50">Send to {provider}</button>
         )}
         {canRetry && !busy && !sending && (

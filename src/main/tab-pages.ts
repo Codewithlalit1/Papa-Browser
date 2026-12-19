@@ -3,10 +3,12 @@ import { createBrowsingView, guestPreferences } from './browsing-profile';
 import type { PageSurface } from './page-surface';
 import { websiteUrl } from './address';
 import type { NavigationAction, NavigationState } from '../shared/shell-api';
+import type { CaptureSource } from './page-capture';
 
 export class TabPages {
   private readonly pages = new Map<string, WebContentsView>();
   private readonly failedAddresses = new Map<string, string>();
+  private readonly documentRevisions = new Map<string, number>();
 
   constructor(
     private readonly profile: Session,
@@ -29,6 +31,13 @@ export class TabPages {
 
   owns(contents: WebContents): boolean {
     return [...this.pages.values()].some((page) => page.webContents === contents);
+  }
+
+  captureSource(id: string): CaptureSource | undefined {
+    const view = this.pages.get(id);
+    if (view && !view.webContents.isDestroyed() && this.surface.presents(view) && websiteUrl(view.webContents.getURL())) {
+      return { contents: view.webContents, revision: this.documentRevisions.get(id) ?? 0 };
+    }
   }
 
   async navigate(id: string, address: string): Promise<void> {
@@ -65,6 +74,7 @@ export class TabPages {
     const page = this.get(id);
     this.pages.delete(id);
     this.failedAddresses.delete(id);
+    this.documentRevisions.delete(id);
     if (page && !page.webContents.isDestroyed()) page.webContents.close();
   }
 
@@ -91,6 +101,7 @@ export class TabPages {
     contents.once('destroyed', () => {
       if (!this.pages.delete(id)) return;
       this.failedAddresses.delete(id);
+      this.documentRevisions.delete(id);
       this.onClosedTab(id);
     });
     const navigation = () => this.onNavigation(id, {
@@ -109,6 +120,7 @@ export class TabPages {
     contents.on('did-start-loading', navigation);
     contents.on('did-stop-loading', navigation);
     contents.on('did-start-navigation', (details) => {
+      if (details.isMainFrame) this.documentRevisions.set(id, (this.documentRevisions.get(id) ?? 0) + 1);
       if (details.isMainFrame && !details.isSameDocument) {
         this.failedAddresses.delete(id);
         this.onError(id);

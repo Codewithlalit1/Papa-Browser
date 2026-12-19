@@ -28,6 +28,8 @@ const api: ShellApi = {
   sendMessage: (id, prompt) => ipcRenderer.invoke('papa:assistant-send', id, prompt),
   stopMessage: (id) => ipcRenderer.invoke('papa:assistant-stop', id),
   retryMessage: (id) => ipcRenderer.invoke('papa:assistant-retry', id),
+  capturePage: (id) => ipcRenderer.invoke('papa:capture-page', id),
+  discardCapture: (id) => ipcRenderer.invoke('papa:discard-capture', id),
   onAssistantEvent: (listener) => {
     const handler = (_event: IpcRendererEvent, message: AssistantEvent) => listener(message);
     ipcRenderer.on('papa:assistant-event', handler);

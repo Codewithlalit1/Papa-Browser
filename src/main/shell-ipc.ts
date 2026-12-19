@@ -14,6 +14,7 @@ import type { ProviderKeys } from './provider-keys';
 import { isProvider } from '../shared/providers';
 import type { Conversations } from './conversations';
 import type { AssistantService } from './assistant-service';
+import type { PageCapture } from './page-capture';
 
 export type ShellHandler = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => void;
 
@@ -35,11 +36,12 @@ type ShellServices = {
   keys: ProviderKeys;
   conversations: Conversations;
   assistant: AssistantService;
+  capture: PageCapture;
   showActive(): void;
 };
 
 export function registerShellIpc(shell: WebContents, services: ShellServices): void {
-  const { surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations, assistant, showActive } = services;
+  const { surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations, assistant, capture, showActive } = services;
   const channels: string[] = [];
   const handle: ShellHandler = (channel, argc, call) => {
     channels.push(channel);
@@ -58,8 +60,17 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
   handle('papa:delete-conversation', 1, (id) => {
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
     assistant.stop(id);
+    capture.discard(id);
     conversations.remove(id);
     return conversations.selected();
+  });
+  handle('papa:capture-page', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64 || !conversations.get(id)) throw new Error('Invalid conversation ID.');
+    return capture.capture(id);
+  });
+  handle('papa:discard-capture', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
+    capture.discard(id);
   });
   handle('papa:create-conversation', 1, (provider) => {
     if (!isProvider(provider)) throw new Error('Invalid AI provider.');

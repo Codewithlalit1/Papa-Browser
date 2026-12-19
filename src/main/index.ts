@@ -26,6 +26,7 @@ import { Conversations } from './conversations';
 import { AssistantService } from './assistant-service';
 import { streamOpenAI } from './openai';
 import { streamGemini } from './gemini';
+import { PageCapture } from './page-capture';
 
 registerShellScheme();
 
@@ -92,6 +93,7 @@ async function openWindow(): Promise<void> {
       history.observe(contents);
     },
   );
+  const capture = new PageCapture(() => pages.captureSource(tabs.active));
   tabSession.save(tabs.snapshot());
   window.once('close', () => pages.dispose());
   window.once('close', () => assistant.interruptAll());
@@ -102,7 +104,7 @@ async function openWindow(): Promise<void> {
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
-    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations, assistant,
+    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations, assistant, capture,
     showActive: () => showActive(tabs.snapshot()),
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());

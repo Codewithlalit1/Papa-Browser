@@ -43,10 +43,11 @@
 - Milestone 37. Added Gemini streams with provider-specific message roles and visible output handling. Lint, type checks, 29 tests and the desktop smoke check passed. Live Gemini access remains unverified.
 - Milestone 38. Added assistant cancellation, in-place text retry and safe provider error reporting. Lint, type checks, 30 tests and the desktop smoke check passed.
 - Milestone 39. Restored conversations, selected conversation, and partial replies after interruption, and added deletion. Lint, type checks, 31 tests and the desktop smoke check passed.
+- Milestone 40. Added in-memory active-tab capture with preview, discard and document-race validation. Lint, type checks, 32 tests and a real viewport capture smoke check passed.
 
 ## Pending
 
-- Milestone 40. Capture and preview the active website viewport.
+- Milestone 41. Send a confirmed viewport image to OpenAI.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues
