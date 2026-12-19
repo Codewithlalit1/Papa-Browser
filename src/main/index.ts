@@ -23,6 +23,8 @@ import { Downloads } from './downloads';
 import { DownloadStore } from './download-store';
 import { ProviderKeys } from './provider-keys';
 import { Conversations } from './conversations';
+import { AssistantService } from './assistant-service';
+import { streamOpenAI } from './openai';
 
 registerShellScheme();
 
@@ -54,6 +56,9 @@ async function openWindow(): Promise<void> {
     return;
   }
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
+  const assistant = new AssistantService(conversations, keys, { openai: streamOpenAI }, (event) => {
+    if (!window.webContents.isDestroyed()) window.webContents.send('papa:assistant-event', event);
+  });
   const downloads = new Downloads(new DownloadStore(database), (entries) => {
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:downloads-changed', entries);
   });
@@ -87,6 +92,7 @@ async function openWindow(): Promise<void> {
   );
   tabSession.save(tabs.snapshot());
   window.once('close', () => pages.dispose());
+  window.once('close', () => assistant.interruptAll());
   app.on('second-instance', () => {
     if (window.isMinimized()) window.restore();
     window.focus();
@@ -94,7 +100,7 @@ async function openWindow(): Promise<void> {
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
-    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations,
+    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations, assistant,
     showActive: () => showActive(tabs.snapshot()),
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());

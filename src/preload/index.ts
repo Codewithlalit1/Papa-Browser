@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import type { BrowserSnapshot, ShellApi } from '../shared/shell-api';
 import type { ShortcutAction } from '../shared/shortcuts';
 import type { DownloadEntry } from '../shared/library';
+import type { AssistantEvent } from '../shared/assistant';
 
 const api: ShellApi = {
   appVersion: () => ipcRenderer.invoke('papa:app-version'),
@@ -21,6 +22,12 @@ const api: ShellApi = {
   getConversations: () => ipcRenderer.invoke('papa:conversations'),
   createConversation: (provider) => ipcRenderer.invoke('papa:create-conversation', provider),
   getMessages: (id) => ipcRenderer.invoke('papa:messages', id),
+  sendMessage: (id, prompt) => ipcRenderer.invoke('papa:assistant-send', id, prompt),
+  onAssistantEvent: (listener) => {
+    const handler = (_event: IpcRendererEvent, message: AssistantEvent) => listener(message);
+    ipcRenderer.on('papa:assistant-event', handler);
+    return () => ipcRenderer.removeListener('papa:assistant-event', handler);
+  },
   history: (query, offset) => ipcRenderer.invoke('papa:history-list', query, offset),
   removeVisit: (id) => ipcRenderer.invoke('papa:history-remove', id),
   clearHistory: () => ipcRenderer.invoke('papa:history-clear'),

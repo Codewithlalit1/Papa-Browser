@@ -13,6 +13,7 @@ import type { Downloads } from './downloads';
 import type { ProviderKeys } from './provider-keys';
 import { isProvider } from '../shared/providers';
 import type { Conversations } from './conversations';
+import type { AssistantService } from './assistant-service';
 
 export type ShellHandler = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => void;
 
@@ -33,11 +34,12 @@ type ShellServices = {
   downloads: Downloads;
   keys: ProviderKeys;
   conversations: Conversations;
+  assistant: AssistantService;
   showActive(): void;
 };
 
 export function registerShellIpc(shell: WebContents, services: ShellServices): void {
-  const { surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations, showActive } = services;
+  const { surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations, assistant, showActive } = services;
   const channels: string[] = [];
   const handle: ShellHandler = (channel, argc, call) => {
     channels.push(channel);
@@ -55,6 +57,12 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
   handle('papa:messages', 1, (id) => {
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
     return conversations.messages(id);
+  });
+  handle('papa:assistant-send', 2, (id, prompt) => {
+    if (typeof id !== 'string' || id.length > 64 || typeof prompt !== 'string' || prompt.length > 16000) {
+      throw new Error('Invalid assistant request.');
+    }
+    return assistant.start(id, prompt);
   });
   handle('papa:provider-status', 0, () => keys.status());
   handle('papa:save-provider-key', 2, async (provider, input) => {

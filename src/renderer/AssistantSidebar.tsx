@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { AssistantMessage, Conversation } from '../shared/assistant';
 import { isProvider, PROVIDER_NAMES, PROVIDERS, type Provider } from '../shared/providers';
+import { AssistantComposer } from './AssistantComposer';
 
 export function AssistantSidebar({ onClose }: { onClose: () => void }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selected, setSelected] = useState<string>();
   const [provider, setProvider] = useState<Provider>('openai');
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
-  const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const current = conversations.find((item) => item.id === selected);
 
@@ -24,14 +24,25 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     setMessages([]);
-    setDraft('');
     if (!selected) return;
     let active = true;
+    const updates = new Map<string, AssistantMessage>();
+    const release = window.papa.onAssistantEvent(({ message }) => {
+      if (message.conversationId !== selected) return;
+      updates.set(message.id, message);
+      setMessages((items) => items.some(({ id }) => id === message.id)
+        ? items.map((item) => item.id === message.id ? message : item) : [...items, message]);
+    });
     void window.papa.getMessages(selected).then(
-      (items) => { if (active) setMessages(items); },
+      (items) => {
+        if (!active) return;
+        const merged = new Map(items.map((item) => [item.id, item]));
+        for (const [id, item] of updates) merged.set(id, item);
+        setMessages([...merged.values()]);
+      },
       () => { if (active) setError('Unable to read messages.'); },
     );
-    return () => { active = false; };
+    return () => { active = false; release(); };
   }, [selected]);
 
   async function create() {
@@ -71,18 +82,17 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
       </div>
       {error && <p role="alert" className="px-3 pt-3 text-sm text-red-700">{error}</p>}
       <div className="min-h-0 grow overflow-auto p-3">
-        {messages.map((message) => (
+        {messages.filter((message) => message.conversationId === selected).map((message) => (
           <div key={message.id} className={`mb-3 rounded-lg p-3 text-sm ${message.role === 'user' ? 'bg-stone-200' : 'bg-white'}`}>
             <p className="mb-1 text-xs font-semibold">{message.role === 'user' ? 'You' : current && PROVIDER_NAMES[current.provider]}</p>
-            <p className="whitespace-pre-wrap break-words">{message.text}</p>
+            <p className="whitespace-pre-wrap break-words">{message.text || (message.status === 'streaming' && 'Generating…')}</p>
+            {message.error && <p role="status" className="mt-1 text-xs text-red-700">{message.error}</p>}
           </div>
         ))}
       </div>
-      {current && <div className="border-t border-stone-200 p-3">
-        <textarea aria-label={`Message to ${PROVIDER_NAMES[current.provider]}`} value={draft}
-          className="min-h-20 w-full resize-y rounded-md border border-stone-300 bg-white px-3 py-2 text-sm"
-          onChange={(event) => setDraft(event.target.value)} />
-      </div>}
+      {current && <AssistantComposer key={current.id} conversation={current}
+        busy={messages.some((message) => message.conversationId === current.id && message.status === 'streaming')}
+        onSent={() => { void window.papa.getConversations().then(setConversations); }} />}
     </aside>
   );
 }
