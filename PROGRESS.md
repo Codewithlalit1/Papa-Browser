@@ -20,10 +20,11 @@
 - Milestone 14. Added tab selection with mouse and arrow keys. Lint, type checks, 15 tests and a desktop smoke check verified that switching preserves the original website view.
 - Milestone 15. Added drag and keyboard tab reordering. Lint, type checks, 16 tests and the desktop smoke check passed.
 - Milestone 16. Added closing and reopening tabs, including selection of an adjacent tab and replacement of the final tab. Lint, type checks, 17 tests and the desktop smoke check passed.
+- Milestone 17. Routed website popups into managed tabs, preserving Chromium opener behavior and guest isolation. Lint, type checks, 17 tests and the real desktop popup smoke check passed.
 
 ## Pending
 
-- Milestone 17. Open website links and popups in managed tabs.
+- Milestone 18. Enforce site permissions and add explicit external browsing.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

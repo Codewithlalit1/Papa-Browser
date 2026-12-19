@@ -1,5 +1,5 @@
-import type { Session, WebContentsView } from 'electron';
-import { createBrowsingView } from './browsing-profile';
+import type { BrowserWindowConstructorOptions, Session, WebContentsView } from 'electron';
+import { createBrowsingView, guestPreferences } from './browsing-profile';
 import type { PageSurface } from './page-surface';
 import { websiteUrl } from './address';
 import type { NavigationAction, NavigationState } from '../shared/shell-api';
@@ -14,6 +14,8 @@ export class TabPages {
     private readonly onLocation: (id: string, url: string, title: string) => void,
     private readonly onNavigation: (id: string, state: NavigationState) => void,
     private readonly onError: (id: string, error?: string) => void,
+    private readonly onOpenTab: (activate: boolean) => string,
+    private readonly onClosedTab: (id: string) => void,
   ) {}
 
   show(id?: string): void {
@@ -51,9 +53,7 @@ export class TabPages {
 
   dispose(): void {
     this.surface.setView();
-    for (const page of this.pages.values()) page.webContents.close();
-    this.pages.clear();
-    this.failedAddresses.clear();
+    for (const id of [...this.pages.keys()]) this.close(id);
   }
 
   close(id: string): void {
@@ -63,17 +63,38 @@ export class TabPages {
     if (page && !page.webContents.isDestroyed()) page.webContents.close();
   }
 
-  private create(id: string): WebContentsView {
-    const page = createBrowsingView(this.profile);
+  private create(id: string, popup?: BrowserWindowConstructorOptions): WebContentsView {
+    const page = createBrowsingView(this.profile, popup);
     const contents = page.webContents;
     this.pages.set(id, page);
+    contents.setWindowOpenHandler((details) => {
+      if (details.url !== 'about:blank' && !websiteUrl(details.url)) return { action: 'deny' };
+      const activate = details.disposition !== 'background-tab';
+      return {
+        action: 'allow',
+        outlivesOpener: true,
+        overrideBrowserWindowOptions: { webPreferences: guestPreferences(this.profile) },
+        createWindow: (options) => {
+          const newId = this.onOpenTab(activate);
+          const child = this.create(newId, options);
+          if (activate) this.show(newId);
+          return child.webContents;
+        },
+      };
+    });
+    contents.once('destroyed', () => {
+      if (!this.pages.delete(id)) return;
+      this.failedAddresses.delete(id);
+      this.onClosedTab(id);
+    });
     const navigation = () => this.onNavigation(id, {
       loading: contents.isLoadingMainFrame(),
       canGoBack: contents.navigationHistory.canGoBack(),
       canGoForward: contents.navigationHistory.canGoForward(),
     });
     const report = () => {
-      this.onLocation(id, contents.getURL(), contents.getTitle());
+      const url = contents.getURL();
+      if (websiteUrl(url)) this.onLocation(id, url, contents.getTitle());
       navigation();
     };
     contents.on('did-navigate', report);

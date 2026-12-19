@@ -36,6 +36,8 @@ async function openWindow(): Promise<void> {
     profile, surface, (id, url, title) => tabs.setLocation(id, url, title),
     (id, state) => tabs.setNavigationState(id, state),
     (id, error) => tabs.setPageError(id, error),
+    (activate) => tabs.open(activate),
+    (id) => { tabs.close(id); },
   );
   window.once('close', () => pages.dispose());
   registerShellIpc(window.webContents, surface, tabs, pages);

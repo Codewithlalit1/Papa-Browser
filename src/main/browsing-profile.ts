@@ -1,4 +1,4 @@
-import { session, type Session, type WebPreferences, WebContentsView } from 'electron';
+import { session, type BrowserWindowConstructorOptions, type Session, type WebPreferences, WebContentsView } from 'electron';
 
 const BROWSING_PARTITION = 'persist:papa-browser';
 
@@ -22,8 +22,11 @@ export function guestPreferences(profile: Session): WebPreferences {
   };
 }
 
-export function createBrowsingView(profile: Session): WebContentsView {
-  const view = new WebContentsView({ webPreferences: guestPreferences(profile) });
+export function createBrowsingView(profile: Session, popup?: BrowserWindowConstructorOptions): WebContentsView {
+  const view = new WebContentsView({
+    ...popup,
+    webPreferences: { ...popup?.webPreferences, ...guestPreferences(profile), preload: undefined },
+  });
   view.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   return view;
 }

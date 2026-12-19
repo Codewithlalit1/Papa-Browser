@@ -84,6 +84,24 @@ export async function verifyDesktopSmoke(
   if (activePage.webContents.getURL() !== url || !activePage.webContents.navigationHistory.canGoForward()) {
     throw new Error('Chromium back and forward state did not match the visited pages.');
   }
+  const popupUrl = new URL('/popup', url).href;
+  await activePage.webContents.executeJavaScript(
+    `Boolean(window.open(${JSON.stringify(popupUrl)}, '_blank'))`,
+    true,
+  );
+  const popup = pages.get(tabs.active)?.webContents;
+  if (!popup || popup === activePage.webContents || popup.session !== profile) {
+    throw new Error('Website popup did not open in a managed browser tab.');
+  }
+  if (popup.getURL() !== popupUrl || popup.isLoading()) {
+    await once(popup, 'did-finish-load', { signal: AbortSignal.timeout(5000) });
+  }
+  const isolated: unknown = await popup.executeJavaScript(
+    "Boolean(window.opener) && typeof window.papa === 'undefined' && typeof require === 'undefined'",
+  );
+  if (popup.getURL() !== popupUrl || isolated !== true) {
+    throw new Error('The managed popup did not keep the expected website context.');
+  }
   await window.webContents.executeJavaScript(`window.papa.navigate(${JSON.stringify(new URL('/missing', url).href)})`);
   if (!tabs.snapshot().tabs.find((tab) => tab.id === tabs.active)?.error) {
     throw new Error('A failed main-frame load did not reach the active tab.');

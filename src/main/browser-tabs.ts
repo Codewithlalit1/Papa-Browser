@@ -20,11 +20,12 @@ export class BrowserTabs {
     };
   }
 
-  open(): void {
+  open(activate = true): string {
     const tab = makeTab();
     this.tabs.push(tab);
-    this.activeId = tab.id;
+    if (activate) this.activeId = tab.id;
     this.changed();
+    return tab.id;
   }
 
   get active(): string {

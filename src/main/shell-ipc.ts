@@ -26,7 +26,7 @@ export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs:
     surface.setBounds(bounds);
   });
   handle('papa:get-tabs', 0, () => tabs.snapshot());
-  handle('papa:open-tab', 0, () => tabs.open());
+  handle('papa:open-tab', 0, () => { tabs.open(); });
   handle('papa:select-tab', 1, (id) => {
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid tab ID.');
     tabs.select(id);
