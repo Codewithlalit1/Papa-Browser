@@ -10,6 +10,8 @@ import type { BrowserHistory } from './browser-history';
 import type { Bookmarks } from './bookmarks';
 import { registerBookmarks } from './bookmark-ipc';
 import type { Downloads } from './downloads';
+import type { ProviderKeys } from './provider-keys';
+import { isProvider } from '../shared/providers';
 
 export type ShellHandler = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => void;
 
@@ -28,11 +30,12 @@ type ShellServices = {
   history: BrowserHistory;
   bookmarks: Bookmarks;
   downloads: Downloads;
+  keys: ProviderKeys;
   showActive(): void;
 };
 
 export function registerShellIpc(shell: WebContents, services: ShellServices): void {
-  const { surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, showActive } = services;
+  const { surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, showActive } = services;
   const channels: string[] = [];
   const handle: ShellHandler = (channel, argc, call) => {
     channels.push(channel);
@@ -42,6 +45,17 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
     });
   };
   registerBookmarks(handle, bookmarks, tabs);
+  handle('papa:provider-status', 0, () => keys.status());
+  handle('papa:save-provider-key', 2, async (provider, input) => {
+    if (!isProvider(provider) || typeof input !== 'string' || input.length > 2048) throw new Error('Invalid provider key.');
+    await keys.save(provider, input);
+    return keys.status();
+  });
+  handle('papa:remove-provider-key', 1, (provider) => {
+    if (!isProvider(provider)) throw new Error('Invalid provider.');
+    keys.remove(provider);
+    return keys.status();
+  });
   handle('papa:downloads', 0, () => downloads.list());
   handle('papa:download-cancel', 1, (id) => {
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid download ID.');

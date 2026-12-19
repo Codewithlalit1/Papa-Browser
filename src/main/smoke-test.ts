@@ -53,6 +53,12 @@ export async function verifyDesktopSmoke(
       && typeof (await window.papa.appVersion()) === 'string')()`,
   );
   if (shellReady !== true) throw new Error('Browser shell did not load in its trusted context.');
+  const keyStatus: unknown = await window.webContents.executeJavaScript(`(async () => {
+    const saved = await window.papa.saveProviderKey('gemini', 'settings-ipc-fixture');
+    const removed = await window.papa.removeProviderKey('gemini');
+    return saved.gemini && !removed.gemini && Object.keys(saved).sort().join(',') === 'gemini,openai';
+  })()`);
+  if (keyStatus !== true) throw new Error('AI key settings IPC did not preserve the status-only contract.');
   const tabsReady: unknown = await window.webContents.executeJavaScript(
     `(async () => {
       const first = await window.papa.getTabs();

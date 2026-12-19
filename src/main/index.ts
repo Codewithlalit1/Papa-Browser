@@ -39,6 +39,7 @@ async function openWindow(): Promise<void> {
   const settings = new SettingsStore(database);
   const history = new BrowserHistory(database);
   const bookmarks = new Bookmarks(database);
+  const keys = new ProviderKeys(database);
   const tabSession = new TabSession(settings);
   app.once('will-quit', () => { if (database.isOpen) database.close(); });
   serveShell(session.fromPartition(SHELL_PARTITION));
@@ -91,7 +92,7 @@ async function openWindow(): Promise<void> {
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
-    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads,
+    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys,
     showActive: () => showActive(tabs.snapshot()),
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());
@@ -102,7 +103,7 @@ async function openWindow(): Promise<void> {
     await verifyDesktopSmoke(window, profile, surface, tabs, pages, downloads);
     pages.dispose();
     const testKey = 'windows-storage-fixture';
-    await new ProviderKeys(database).save('openai', testKey);
+    await keys.save('openai', testKey);
     database.prepare('INSERT OR REPLACE INTO settings VALUES (?, ?)').run('packaged-smoke', 'saved');
     database.close();
     const reopened = openBrowserDatabase(databasePath);

@@ -35,10 +35,11 @@
 - Milestone 29. Added the downloads panel, progress updates, cancel and Explorer reveal. Lint, type checks, 24 tests and a completed desktop download check passed.
 - Milestone 30. Persisted download metadata and marked unfinished downloads interrupted on restart. Lint, type checks, 25 tests and the desktop download smoke check passed.
 - Milestone 31. Added separate Windows-backed provider key records. Lint, type checks, 25 tests and a real secure-storage save, reopen, decrypt and remove smoke check passed.
+- Milestone 32. Added masked OpenAI and Gemini key settings with independent save, replace and remove actions. Lint, type checks, 25 tests and a status-only key IPC smoke check passed.
 
 ## Pending
 
-- Milestone 32. Add OpenAI and Gemini key settings.
+- Milestone 33. Add conversation and message persistence.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

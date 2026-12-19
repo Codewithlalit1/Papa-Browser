@@ -1,5 +1,6 @@
 import type { ShortcutAction, ShortcutMap, ShortcutResult } from './shortcuts';
 import type { Bookmark, DownloadEntry, HistoryEntry } from './library';
+import type { Provider, ProviderStatus } from './providers';
 
 export type PageBounds = { x: number; y: number; width: number; height: number };
 export type NavigationState = { canGoBack: boolean; canGoForward: boolean; loading: boolean };
@@ -19,6 +20,9 @@ export type ShellApi = {
   openInDefaultBrowser(): Promise<void>;
   setPageVisible(visible: boolean): Promise<void>;
   clearSiteData(): Promise<void>;
+  providerStatus(): Promise<ProviderStatus>;
+  saveProviderKey(provider: Provider, key: string): Promise<ProviderStatus>;
+  removeProviderKey(provider: Provider): Promise<ProviderStatus>;
   history(query: string, offset: number): Promise<HistoryEntry[]>;
   removeVisit(id: number): Promise<void>;
   clearHistory(): Promise<void>;

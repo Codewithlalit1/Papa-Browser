@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { Provider, ProviderStatus } from '../shared/providers';
 
 export class ProviderKeys {
-  private readonly revisions: ProviderStatusRevisions = { openai: 0, gemini: 0 };
+  private readonly revisions: Record<Provider, number> = { openai: 0, gemini: 0 };
 
   constructor(private readonly database: DatabaseSync) {}
 
@@ -20,7 +20,8 @@ export class ProviderKeys {
       throw new Error('Windows secure storage is unavailable.');
     }
     const encrypted = await safeStorage.encryptStringAsync(key);
-    if (revision === this.revisions[provider]) this.write(provider, encrypted);
+    if (revision !== this.revisions[provider]) throw new Error('This key update was superseded.');
+    this.write(provider, encrypted);
   }
 
   remove(provider: Provider): void {
@@ -49,5 +50,3 @@ export class ProviderKeys {
     `).run(provider, encrypted);
   }
 }
-
-type ProviderStatusRevisions = Record<Provider, number>;
