@@ -33,6 +33,7 @@ const api: ShellApi = {
   armMicrophone: () => ipcRenderer.invoke('papa:arm-microphone'),
   disarmMicrophone: (id) => ipcRenderer.invoke('papa:disarm-microphone', id),
   transcribeMicrophone: (id, wav) => ipcRenderer.invoke('papa:transcribe-microphone', id, wav),
+  stopTranscription: (id) => ipcRenderer.invoke('papa:stop-transcription', id),
   onAssistantEvent: (listener) => {
     const handler = (_event: IpcRendererEvent, message: AssistantEvent) => listener(message);
     ipcRenderer.on('papa:assistant-event', handler);

@@ -15,3 +15,15 @@ test('discarding an in-flight screenshot or navigating invalidates it', async ()
   pending.resolve({});
   for (const result of await Promise.all([first, second, third])) assert.match(result.error, /page changed/);
 });
+
+test('a captured image belongs to one conversation and can be discarded in memory', async () => {
+  const contents = { capturePage: async () => ({
+    isEmpty: () => false, getSize: () => ({ width: 40, height: 30 }), toJPEG: () => Buffer.from('fixture'),
+  }) };
+  const capture = new PageCapture(() => ({ contents, revision: 1 }));
+  const preview = await capture.capture('one');
+  assert.equal(capture.read('two', preview.id), undefined);
+  assert.equal(capture.read('one', preview.id), preview.dataUrl);
+  capture.discard('one');
+  assert.equal(capture.read('one', preview.id), undefined);
+});

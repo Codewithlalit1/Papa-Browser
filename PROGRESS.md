@@ -50,10 +50,11 @@
 - Milestone 44. Converted finished microphone recordings to bounded 16 kHz mono PCM WAV in memory. Lint, type checks, 36 tests and the desktop smoke check passed.
 - Milestone 45. Added OpenAI microphone transcription and editable composer output. Lint, type checks, 37 tests including multipart WAV verification, and the desktop smoke check passed.
 - Milestone 46. Added Gemini microphone transcription using explicit WAV submission and the same editable composer flow. Lint, type checks, 38 tests and the desktop smoke check passed.
+- Milestone 47. Verified the synthetic recording UI, in-memory screenshot discard, and zero provider requests for invalid or cancelled audio. Lint, type checks, 40 tests, and the desktop smoke check passed.
 
 ## Pending
 
-- Milestone 47. Verify explicit media submission and cleanup.
+- Milestone 48. Add packaged security checks and review dependencies.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

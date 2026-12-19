@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CapturePreview, Conversation } from '../shared/assistant';
 import { PROVIDER_NAMES } from '../shared/providers';
 import { useMicrophone } from './useMicrophone';
@@ -13,21 +13,36 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
   const [preview, setPreview] = useState<Exclude<CapturePreview, { error: string }>>();
   const microphone = useMicrophone();
   const [transcribing, setTranscribing] = useState(false);
+  const transcriptionAttempt = useRef(0);
+
+  function discardRecording() {
+    transcriptionAttempt.current++;
+    void window.papa.stopTranscription(conversation.id).catch(() => {});
+    setTranscribing(false);
+    microphone.discard();
+  }
 
   async function transcribe() {
     if (!microphone.clip || transcribing) return;
     setError('');
     setTranscribing(true);
+    const attempt = ++transcriptionAttempt.current;
     try {
       const result = await window.papa.transcribeMicrophone(conversation.id, microphone.clip);
+      if (attempt !== transcriptionAttempt.current) return;
       if ('error' in result) setError(result.error);
       else {
         setDraft((previous) => [previous.trim(), result.text].filter(Boolean).join('\n').slice(0, 16000));
         microphone.discard();
       }
-    } catch { setError('Unable to transcribe this recording.'); }
-    finally { setTranscribing(false); }
+    } catch { if (attempt === transcriptionAttempt.current) setError('Unable to transcribe this recording.'); }
+    finally { if (attempt === transcriptionAttempt.current) setTranscribing(false); }
   }
+
+  useEffect(() => () => {
+    transcriptionAttempt.current++;
+    void window.papa.stopTranscription(conversation.id).catch(() => {});
+  }, [conversation.id]);
 
   const capture = useCallback(async () => {
     if (busy || sending || capturing) return;
@@ -87,8 +102,8 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
           <button type="button" className="rounded-md border border-stone-300 px-2 py-1.5 text-sm"
             onClick={() => { void microphone.start(); }}>Record mic</button>
         ) : (
-          <button type="button" disabled={transcribing} className="rounded-md border border-stone-300 px-2 py-1.5 text-sm"
-            onClick={microphone.discard}>Discard recording</button>
+          <button type="button" className="rounded-md border border-stone-300 px-2 py-1.5 text-sm"
+            onClick={discardRecording}>{transcribing ? 'Cancel transcription' : 'Discard recording'}</button>
         )}
         {microphone.clip && <button type="button" disabled={transcribing}
           className="rounded-md border border-stone-300 px-2 py-1.5 text-sm disabled:opacity-50"

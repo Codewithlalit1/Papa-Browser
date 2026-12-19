@@ -65,6 +65,10 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
     return transcription.send(id, wav);
   });
+  handle('papa:stop-transcription', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
+    transcription.stop(id);
+  });
   handle('papa:conversations', 0, () => conversations.list());
   handle('papa:selected-conversation', 0, () => conversations.selected());
   handle('papa:select-conversation', 1, (id) => {

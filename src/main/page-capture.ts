@@ -19,12 +19,13 @@ export class PageCapture {
     const revision = ++this.revision;
     this.scope = conversation;
     this.attachment = undefined;
-    const image = await before.contents.capturePage().catch(async () => {
+    const captureImage = before.contents.capturePage().catch(async () => {
       // Chromium can briefly lack a composited frame when a tab becomes active.
       await setTimeout(120);
       return this.source()?.contents === before.contents
         ? before.contents.capturePage().catch(() => undefined) : undefined;
     });
+    const image = await Promise.race([captureImage, setTimeout(6000, undefined, { ref: false })]);
     const after = this.source();
     if (revision !== this.revision || after?.contents !== before.contents || after.revision !== before.revision) {
       return { error: 'The page changed before capture finished. Please capture it again.' };

@@ -81,6 +81,29 @@ export async function verifyDesktopSmoke(
     } finally { await window.papa.disarmMicrophone(lease); }
   })()`);
   if (microphoneReady !== true) throw new Error('Assistant microphone did not enforce per-recording permission.');
+  const recordedAndDiscarded: unknown = await window.webContents.executeJavaScript(`(async () => {
+    const button = (label) => Array.from(document.querySelectorAll('button'))
+      .find((element) => (element.getAttribute('aria-label') || element.textContent).trim().startsWith(label));
+    const wait = async (find) => {
+      for (let ticks = 0; ticks < 100; ticks++) {
+        const found = find();
+        if (found) return found;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      throw new Error('Microphone UI did not reach its expected state.');
+    };
+    button('Assistant').click();
+    (await wait(() => button('Record mic'))).click();
+    const stop = await wait(() => button('Stop microphone'));
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    stop.click();
+    (await wait(() => button('Transcribe with Gemini')));
+    button('Discard recording').click();
+    await wait(() => !button('Transcribe with Gemini'));
+    button('Close assistant').click();
+    return true;
+  })()`);
+  if (recordedAndDiscarded !== true) throw new Error('The microphone clip was not discarded.');
   const tabsReady: unknown = await window.webContents.executeJavaScript(
     `(async () => {
       const first = await window.papa.getTabs();

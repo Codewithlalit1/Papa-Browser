@@ -39,6 +39,7 @@ export type ShellApi = {
   armMicrophone(): Promise<string>;
   disarmMicrophone(id: string): Promise<void>;
   transcribeMicrophone(id: string, wav: ArrayBuffer): Promise<TranscriptResult>;
+  stopTranscription(id: string): Promise<void>;
   history(query: string, offset: number): Promise<HistoryEntry[]>;
   removeVisit(id: number): Promise<void>;
   clearHistory(): Promise<void>;
