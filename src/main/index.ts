@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { browserWindowOptions } from './window-options';
 import { registerShellScheme, serveShell, SHELL_PARTITION, SHELL_URL } from './shell-protocol';
 import { registerShellIpc } from './shell-ipc';
+import { openBrowsingProfile } from './browsing-profile';
+import { verifyDesktopSmoke } from './smoke-test';
 
 registerShellScheme();
 
@@ -13,19 +15,15 @@ if (smokeTest) app.setPath('userData', mkdtempSync(join(tmpdir(), 'papa-browser-
 
 async function openWindow(): Promise<void> {
   serveShell(session.fromPartition(SHELL_PARTITION));
+  const profile = openBrowsingProfile();
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
   registerShellIpc(window.webContents);
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await window.loadURL(SHELL_URL);
   if (smokeTest) {
-    const shellReady: unknown = await window.webContents.executeJavaScript(
-      `(async () => isSecureContext
-        && Boolean(document.querySelector('input[aria-label="Search Google or enter a URL"]'))
-        && typeof require === 'undefined'
-        && typeof (await window.papa.appVersion()) === 'string')()`,
-    );
-    app.exit(shellReady ? 0 : 1);
+    await verifyDesktopSmoke(window, profile);
+    app.exit(0);
   }
 }
 
