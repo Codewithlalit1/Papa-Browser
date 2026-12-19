@@ -28,10 +28,11 @@
 - Milestone 22. Registered app-focused keyboard commands on both shell and website web contents. Lint, type checks, 21 tests and the desktop smoke check passed.
 - Milestone 23. Added saved shortcut settings, normalization, conflict reporting and reset. Lint, type checks, 22 tests and the desktop smoke check passed.
 - Milestone 24. Added SQLite history recording for successful top-level visits, excluding reload duplicates and failed loads. Lint, type checks, 23 tests and the desktop smoke check passed.
+- Milestone 25. Added searchable, paginated history with reopen, per-visit removal and clear-all. Lint, type checks, 23 tests and the desktop smoke check passed.
 
 ## Pending
 
-- Milestone 25. Add the searchable history panel and deletion controls.
+- Milestone 26. Add durable bookmark records.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

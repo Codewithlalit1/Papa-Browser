@@ -6,6 +6,9 @@ import type { TabPages } from './tab-pages';
 import { resolveAddress, websiteUrl } from './address';
 import { clearSiteData } from './browsing-profile';
 import type { BrowserShortcuts } from './browser-shortcuts';
+import type { BrowserHistory } from './browser-history';
+
+export type ShellHandler = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => void;
 
 export function isTrustedShell(event: IpcMainInvokeEvent, shell: WebContents): boolean {
   return event.sender === shell
@@ -15,10 +18,10 @@ export function isTrustedShell(event: IpcMainInvokeEvent, shell: WebContents): b
 
 export function registerShellIpc(
   shell: WebContents, surface: PageSurface, tabs: BrowserTabs, pages: TabPages, profile: Session,
-  shortcuts: BrowserShortcuts, showActive: () => void,
+  shortcuts: BrowserShortcuts, history: BrowserHistory, showActive: () => void,
 ): void {
   const channels: string[] = [];
-  const handle = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => {
+  const handle: ShellHandler = (channel, argc, call) => {
     channels.push(channel);
     ipcMain.handle(channel, (event, ...args: unknown[]) => {
       if (!isTrustedShell(event, shell) || args.length !== argc) throw new Error('Invalid browser request.');
@@ -26,6 +29,16 @@ export function registerShellIpc(
     });
   };
   handle('papa:app-version', 0, () => app.getVersion());
+  handle('papa:history-list', 2, (query, offset) => {
+    if (typeof query !== 'string' || query.length > 512 || typeof offset !== 'number'
+      || !Number.isSafeInteger(offset) || offset < 0) throw new Error('Invalid history query.');
+    return history.list(query, offset);
+  });
+  handle('papa:history-remove', 1, (id) => {
+    if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 1) throw new Error('Invalid visit ID.');
+    history.remove(id);
+  });
+  handle('papa:history-clear', 0, () => history.clear());
   handle('papa:get-shortcuts', 0, () => shortcuts.get());
   handle('papa:save-shortcuts', 1, (values) => shortcuts.save(values));
   handle('papa:reset-shortcuts', 0, () => shortcuts.reset());

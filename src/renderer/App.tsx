@@ -5,6 +5,7 @@ import { NavigationControls } from './NavigationControls';
 import { TabStrip } from './TabStrip';
 import { SettingsPanel } from './SettingsPanel';
 import { useShortcuts } from './useShortcuts';
+import { HistoryPanel } from './HistoryPanel';
 
 export function App() {
   const address = useRef<HTMLInputElement>(null);
@@ -14,12 +15,16 @@ export function App() {
   const active = browser?.tabs.find((tab) => tab.id === browser.activeId);
   const [addressDraft, setAddressDraft] = useState<string | null>(null);
   const [navigationError, setNavigationError] = useState('');
-  const [settings, setSettings] = useState(false);
-  function showSettings(open: boolean) {
-    setSettings(open);
-    void window.papa.setPageVisible(!open);
+  const [panel, setPanel] = useState<'settings' | 'history'>();
+  const settings = panel === 'settings';
+  function showPanel(next?: 'settings' | 'history') {
+    setPanel(next);
+    void window.papa.setPageVisible(next === undefined);
   }
-  useShortcuts(browser, address, () => { if (settings) showSettings(false); }, () => {
+  function showSettings(open: boolean) {
+    showPanel(open ? 'settings' : undefined);
+  }
+  useShortcuts(browser, address, () => { if (panel) showPanel(); }, () => {
     setAddressDraft(null);
     setNavigationError('');
   });
@@ -33,12 +38,12 @@ export function App() {
     <div className="flex h-dvh flex-col">
       <header className="border-b border-stone-200 bg-stone-100 px-4 py-3">
         <TabStrip browser={browser} onCreate={() => {
-          if (settings) showSettings(false);
+          if (panel) showPanel();
           setAddressDraft(null);
           setNavigationError('');
           void window.papa.openTab().then(() => address.current?.focus());
         }} onSelect={async (id) => {
-          if (settings) showSettings(false);
+          if (panel) showPanel();
           setAddressDraft(null);
           setNavigationError('');
           await window.papa.selectTab(id);
@@ -62,7 +67,7 @@ export function App() {
             event.preventDefault();
             const value = address.current?.value ?? '';
             if (!value.trim()) return;
-            if (settings) showSettings(false);
+            if (panel) showPanel();
             setNavigationError('');
             void window.papa.navigate(value).then((error) => {
               if (error) setNavigationError(error);
@@ -91,13 +96,22 @@ export function App() {
               void window.papa.openInDefaultBrowser().catch(() => setNavigationError('Unable to open your default browser.'));
             }}>↗</button>
           <button type="button" className="size-8 rounded-md hover:bg-stone-200"
+            aria-label="History" title="History" aria-pressed={panel === 'history'}
+            onClick={() => showPanel(panel === 'history' ? undefined : 'history')}>◷</button>
+          <button type="button" className="size-8 rounded-md hover:bg-stone-200"
             aria-label="Settings" title="Settings" aria-pressed={settings} onClick={() => showSettings(!settings)}>⚙</button>
         </div>
         {navigationError && <p role="alert" className="mt-2 text-sm text-red-700">{navigationError}</p>}
       </header>
       {active?.loading && <progress aria-label="Loading page" className="h-1 w-full accent-emerald-700" />}
       <main id="page-region" ref={page} className="grid min-h-0 grow place-items-center overflow-auto bg-white" aria-label="Browser content">
-        {settings ? <SettingsPanel onClose={() => showSettings(false)} /> : active?.error
+        {settings ? <SettingsPanel onClose={() => showSettings(false)} /> : panel === 'history'
+          ? <HistoryPanel onClose={() => showPanel()} onOpen={async (url) => {
+              await window.papa.openTab();
+              await window.papa.navigate(url);
+              setAddressDraft(null);
+              showPanel();
+            }} /> : active?.error
           ? <section className="max-w-md px-6">
               <h1 className="mb-2 text-xl font-semibold">Page unavailable</h1>
               <p role="alert" className="mb-4 text-sm text-stone-600">{active.error}</p>

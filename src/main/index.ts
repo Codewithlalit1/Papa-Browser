@@ -80,7 +80,7 @@ async function openWindow(): Promise<void> {
     window.focus();
   });
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
-  registerShellIpc(window.webContents, surface, tabs, pages, profile, shortcuts, () => showActive(tabs.snapshot()));
+  registerShellIpc(window.webContents, surface, tabs, pages, profile, shortcuts, history, () => showActive(tabs.snapshot()));
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await window.loadURL(SHELL_URL);

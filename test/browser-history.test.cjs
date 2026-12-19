@@ -21,6 +21,10 @@ test('history tracks committed main-frame visits, excluding reloads and failures
     site.emit('did-navigate-in-page', {}, first + 'next', true);
     assert.deepEqual(history.list().map(({ url }) => url), [first + 'next', first]);
     assert.equal(history.list('example site')[0].title, 'Example site');
+    history.remove(history.list()[0].id);
+    assert.equal(history.list().length, 1);
+    history.clear();
+    assert.deepEqual(history.list(), []);
   } finally {
     database.close();
   }

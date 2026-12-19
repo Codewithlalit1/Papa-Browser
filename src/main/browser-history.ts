@@ -22,6 +22,14 @@ export class BrowserHistory {
     `).all(query, query, offset) as HistoryEntry[];
   }
 
+  remove(id: number): void {
+    this.database.prepare('DELETE FROM visits WHERE id = ?').run(id);
+  }
+
+  clear(): void {
+    this.database.exec('DELETE FROM visits');
+  }
+
   observe(contents: WebContents): void {
     let previous = '';
     let rowId: number | undefined;
