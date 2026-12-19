@@ -36,6 +36,8 @@ export type ShellApi = {
   onAssistantEvent(listener: (event: AssistantEvent) => void): () => void;
   capturePage(id: string): Promise<CapturePreview>;
   discardCapture(id: string): Promise<void>;
+  armMicrophone(): Promise<string>;
+  disarmMicrophone(id: string): Promise<void>;
   history(query: string, offset: number): Promise<HistoryEntry[]>;
   removeVisit(id: number): Promise<void>;
   clearHistory(): Promise<void>;

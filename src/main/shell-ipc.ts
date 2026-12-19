@@ -15,6 +15,7 @@ import { isProvider } from '../shared/providers';
 import type { Conversations } from './conversations';
 import type { AssistantService } from './assistant-service';
 import type { PageCapture } from './page-capture';
+import type { AssistantMicrophone } from './assistant-microphone';
 
 export type ShellHandler = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => void;
 
@@ -37,11 +38,13 @@ type ShellServices = {
   conversations: Conversations;
   assistant: AssistantService;
   capture: PageCapture;
+  microphone: AssistantMicrophone;
   showActive(): void;
 };
 
 export function registerShellIpc(shell: WebContents, services: ShellServices): void {
-  const { surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations, assistant, capture, showActive } = services;
+  const { surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations,
+    assistant, capture, microphone, showActive } = services;
   const channels: string[] = [];
   const handle: ShellHandler = (channel, argc, call) => {
     channels.push(channel);
@@ -51,6 +54,11 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
     });
   };
   registerBookmarks(handle, bookmarks, tabs);
+  handle('papa:arm-microphone', 0, () => microphone.arm());
+  handle('papa:disarm-microphone', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid microphone request.');
+    microphone.disarm(id);
+  });
   handle('papa:conversations', 0, () => conversations.list());
   handle('papa:selected-conversation', 0, () => conversations.selected());
   handle('papa:select-conversation', 1, (id) => {

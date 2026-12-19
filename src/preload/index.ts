@@ -30,6 +30,8 @@ const api: ShellApi = {
   retryMessage: (id) => ipcRenderer.invoke('papa:assistant-retry', id),
   capturePage: (id) => ipcRenderer.invoke('papa:capture-page', id),
   discardCapture: (id) => ipcRenderer.invoke('papa:discard-capture', id),
+  armMicrophone: () => ipcRenderer.invoke('papa:arm-microphone'),
+  disarmMicrophone: (id) => ipcRenderer.invoke('papa:disarm-microphone', id),
   onAssistantEvent: (listener) => {
     const handler = (_event: IpcRendererEvent, message: AssistantEvent) => listener(message);
     ipcRenderer.on('papa:assistant-event', handler);

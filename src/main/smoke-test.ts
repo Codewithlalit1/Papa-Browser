@@ -66,6 +66,21 @@ export async function verifyDesktopSmoke(
       && (await window.papa.getMessages(created.id)).length === 0;
   })()`);
   if (conversationReady !== true) throw new Error('Sidebar conversation operations failed.');
+  const microphoneReady: unknown = await window.webContents.executeJavaScript(`(async () => {
+    let denied = false;
+    try {
+      const unexpected = await navigator.mediaDevices.getUserMedia({ audio: true });
+      unexpected.getTracks().forEach((track) => track.stop());
+    } catch { denied = true; }
+    const lease = await window.papa.armMicrophone();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      const tracks = stream.getTracks();
+      tracks.forEach((track) => track.stop());
+      return denied && tracks.length === 1 && tracks[0].kind === 'audio' && tracks[0].readyState === 'ended';
+    } finally { await window.papa.disarmMicrophone(lease); }
+  })()`);
+  if (microphoneReady !== true) throw new Error('Assistant microphone did not enforce per-recording permission.');
   const tabsReady: unknown = await window.webContents.executeJavaScript(
     `(async () => {
       const first = await window.papa.getTabs();

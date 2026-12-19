@@ -27,11 +27,13 @@ import { AssistantService } from './assistant-service';
 import { streamOpenAI } from './openai';
 import { streamGemini } from './gemini';
 import { PageCapture } from './page-capture';
+import { AssistantMicrophone } from './assistant-microphone';
 
 registerShellScheme();
 
 const smokeTest = app.commandLine.hasSwitch('smoke-test');
 if (smokeTest) {
+  app.commandLine.appendSwitch('use-fake-device-for-media-stream');
   app.setPath('userData', app.commandLine.getSwitchValue('smoke-profile')
     || mkdtempSync(join(tmpdir(), 'papa-browser-smoke-')));
   setTimeout(() => {
@@ -53,7 +55,8 @@ async function openWindow(): Promise<void> {
   conversations.restoreInterrupted();
   const tabSession = new TabSession(settings);
   app.once('will-quit', () => { if (database.isOpen) database.close(); });
-  serveShell(session.fromPartition(SHELL_PARTITION));
+  const shellSession = session.fromPartition(SHELL_PARTITION);
+  serveShell(shellSession);
   const profile = openBrowsingProfile();
   const cookiePhase = app.commandLine.getSwitchValue('smoke-cookies');
   if (smokeTest && (cookiePhase === 'seed' || cookiePhase === 'verify')) {
@@ -63,6 +66,7 @@ async function openWindow(): Promise<void> {
     return;
   }
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
+  const microphone = new AssistantMicrophone(shellSession, window.webContents);
   const assistant = new AssistantService(conversations, keys, { openai: streamOpenAI, gemini: streamGemini }, (event) => {
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:assistant-event', event);
   });
@@ -108,7 +112,7 @@ async function openWindow(): Promise<void> {
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
-    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations, assistant, capture,
+    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations, assistant, capture, microphone,
     showActive: () => showActive(tabs.snapshot()),
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());

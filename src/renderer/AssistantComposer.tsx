@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CapturePreview, Conversation } from '../shared/assistant';
 import { PROVIDER_NAMES } from '../shared/providers';
+import { useMicrophone } from './useMicrophone';
 
 export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
   conversation: Conversation; busy: boolean; canRetry: boolean; onSent: () => void;
@@ -10,6 +11,7 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
   const [sending, setSending] = useState(false);
   const [capturing, setCapturing] = useState(false);
   const [preview, setPreview] = useState<Exclude<CapturePreview, { error: string }>>();
+  const microphone = useMicrophone();
 
   const capture = useCallback(async () => {
     if (busy || sending || capturing) return;
@@ -62,6 +64,16 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
         className="min-h-20 w-full resize-y rounded-md border border-stone-300 bg-white px-3 py-2 text-sm"
         onChange={(event) => setDraft(event.target.value)} />
       <div className="mt-2 flex flex-wrap items-center gap-2">
+        {microphone.phase === 'recording' ? (
+          <button type="button" className="rounded-md border border-red-300 bg-red-50 px-2 py-1.5 text-sm text-red-800"
+            onClick={microphone.stop}>Stop microphone · {microphone.seconds}s</button>
+        ) : microphone.phase === 'idle' && !microphone.clip ? (
+          <button type="button" className="rounded-md border border-stone-300 px-2 py-1.5 text-sm"
+            onClick={() => { void microphone.start(); }}>Record mic</button>
+        ) : (
+          <button type="button" className="rounded-md border border-stone-300 px-2 py-1.5 text-sm"
+            onClick={microphone.discard}>Discard recording</button>
+        )}
         <button type="button" disabled={busy || capturing || sending}
           className="rounded-md border border-stone-300 px-2 py-1.5 text-sm disabled:opacity-50"
           onClick={() => { void capture(); }}>{capturing ? 'Capturing…' : 'Capture page'}</button>
@@ -77,6 +89,9 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
             onClick={() => { void send(true); }}>Retry last reply</button>
         )}
       </div>
+      {microphone.phase === 'requesting' && <p role="status" className="mt-2 text-xs">Waiting for microphone access…</p>}
+      {microphone.clip && <p role="status" className="mt-2 text-xs">Microphone recording ready.</p>}
+      {microphone.error && <p role="alert" className="mt-2 text-sm text-red-700">{microphone.error}</p>}
       {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
     </form>
   );
