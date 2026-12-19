@@ -126,7 +126,7 @@ async function openWindow(): Promise<void> {
   await window.loadURL(SHELL_URL);
   if (!smokeTest) showActive(tabs.snapshot());
   if (smokeTest) {
-    await verifyDesktopSmoke(window, profile, surface, tabs, pages, downloads);
+    await verifyDesktopSmoke(window, { profile, surface, tabs, pages, downloads, conversations });
     pages.dispose();
     const testKey = 'windows-storage-fixture';
     await keys.save('openai', testKey);

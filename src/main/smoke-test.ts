@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { createServer as createTlsServer } from 'node:https';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -8,6 +9,31 @@ import type { PageSurface } from './page-surface';
 import type { BrowserTabs } from './browser-tabs';
 import type { TabPages } from './tab-pages';
 import type { Downloads } from './downloads';
+import type { Conversations } from './conversations';
+
+type SmokeServices = {
+  profile: Session;
+  surface: PageSurface;
+  tabs: BrowserTabs;
+  pages: TabPages;
+  downloads: Downloads;
+  conversations: Conversations;
+};
+
+async function verifyCertificateRejection(contents: WebContents, fixture: string): Promise<void> {
+  const pfx = await readFile(fixture);
+  await using server = createTlsServer({ pfx }, (_request, response) => { response.end('Local certificate fixture'); });
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('TLS fixture server has no port.');
+  const rejected = await contents.loadURL(`https://127.0.0.1:${address.port}/`).then(
+    () => false, (error: unknown) => String(error).includes('ERR_CERT_'),
+  );
+  if (!rejected) throw new Error('Chromium accepted an untrusted certificate.');
+}
 
 export async function verifyProfileCookies(profile: Session, phase: 'seed' | 'verify'): Promise<void> {
   const url = 'https://cookie-fixture.invalid/';
@@ -43,9 +69,8 @@ async function verifyDownload(profile: Session, contents: WebContents, url: stri
   }
 }
 
-export async function verifyDesktopSmoke(
-  window: BrowserWindow, profile: Session, surface: PageSurface, tabs: BrowserTabs, pages: TabPages, downloads: Downloads,
-): Promise<void> {
+export async function verifyDesktopSmoke(window: BrowserWindow, services: SmokeServices): Promise<void> {
+  const { profile, surface, tabs, pages, downloads, conversations } = services;
   const shellReady: unknown = await window.webContents.executeJavaScript(
     `(async () => isSecureContext
       && Boolean(document.querySelector('input[aria-label="Search Google or enter a URL"]'))
@@ -66,6 +91,10 @@ export async function verifyDesktopSmoke(
       && (await window.papa.getMessages(created.id)).length === 0;
   })()`);
   if (conversationReady !== true) throw new Error('Sidebar conversation operations failed.');
+  const conversationId = conversations.selected();
+  if (!conversationId) throw new Error('The test conversation was not selected.');
+  const { reply } = conversations.beginTurn(conversationId, 'Show formatting as text.');
+  conversations.saveReply(reply.id, '<em>Formatting fixture</em>', 'complete');
   const microphoneReady: unknown = await window.webContents.executeJavaScript(`(async () => {
     let denied = false;
     try {
@@ -93,6 +122,8 @@ export async function verifyDesktopSmoke(
       throw new Error('Microphone UI did not reach its expected state.');
     };
     button('Assistant').click();
+    await wait(() => Array.from(document.querySelectorAll('aside p'))
+      .some((paragraph) => paragraph.textContent === '<em>Formatting fixture</em>' && !paragraph.querySelector('em')));
     (await wait(() => button('Record mic'))).click();
     const stop = await wait(() => button('Stop microphone'));
     await new Promise((resolve) => setTimeout(resolve, 700));
@@ -198,6 +229,14 @@ export async function verifyDesktopSmoke(
   if (popup.getURL() !== popupUrl || isolated !== true) {
     throw new Error('The managed popup did not keep the expected website context.');
   }
+  const siteMediaDenied: unknown = await popup.executeJavaScript(`(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      return false;
+    } catch { return true; }
+  })()`);
+  if (siteMediaDenied !== true) throw new Error('An HTTP website received microphone access.');
   await verifyDownload(profile, popup, new URL('/download', url).href);
   popup.backgroundThrottling = false;
   const pageCapture: unknown = await window.webContents.executeJavaScript(`(async () => {
@@ -208,6 +247,8 @@ export async function verifyDesktopSmoke(
   })()`);
   if (pageCapture !== true) throw new Error('Active-tab viewport capture failed.');
   if (downloads.list()[0]?.status !== 'completed') throw new Error('Completed download was absent from the download list.');
+  const tlsFixture = app.commandLine.getSwitchValue('smoke-tls-pfx');
+  if (tlsFixture) await verifyCertificateRejection(popup, tlsFixture);
   await window.webContents.executeJavaScript(`window.papa.navigate(${JSON.stringify(new URL('/missing', url).href)})`);
   if (!tabs.snapshot().tabs.find((tab) => tab.id === tabs.active)?.error) {
     throw new Error('A failed main-frame load did not reach the active tab.');

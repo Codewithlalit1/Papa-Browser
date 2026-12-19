@@ -51,10 +51,11 @@
 - Milestone 45. Added OpenAI microphone transcription and editable composer output. Lint, type checks, 37 tests including multipart WAV verification, and the desktop smoke check passed.
 - Milestone 46. Added Gemini microphone transcription using explicit WAV submission and the same editable composer flow. Lint, type checks, 38 tests and the desktop smoke check passed.
 - Milestone 47. Verified the synthetic recording UI, in-memory screenshot discard, and zero provider requests for invalid or cancelled audio. Lint, type checks, 40 tests, and the desktop smoke check passed.
+- Milestone 48. Enabled packaged Electron fuses and verified website isolation, consent, inert assistant text and rejection of an untrusted TLS certificate in the Windows executable. Lint, type checks, 40 tests and packaged smoke checks passed. npm reported zero known vulnerabilities after the build dependency update.
 
 ## Pending
 
-- Milestone 48. Add packaged security checks and review dependencies.
+- Milestone 49. Generate the Windows x64 Squirrel installer.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues
