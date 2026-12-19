@@ -30,6 +30,22 @@ const migrations = [
     provider TEXT PRIMARY KEY CHECK(provider IN ('openai', 'gemini')),
     encrypted BLOB NOT NULL
   ) STRICT;`,
+  `CREATE TABLE conversations (
+    id TEXT PRIMARY KEY,
+    provider TEXT NOT NULL CHECK(provider IN ('openai', 'gemini')),
+    title TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  ) STRICT;
+  CREATE TABLE messages (
+    id TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    role TEXT NOT NULL CHECK(role IN ('user', 'assistant')),
+    status TEXT NOT NULL CHECK(status IN ('complete', 'streaming', 'cancelled', 'failed', 'interrupted')),
+    text TEXT NOT NULL,
+    error TEXT,
+    has_image INTEGER NOT NULL DEFAULT 0 CHECK(has_image IN (0, 1))
+  ) STRICT;
+  CREATE INDEX messages_conversation ON messages(conversation_id);`,
 ];
 
 export function migrateDatabase(database: DatabaseSync, versions: readonly string[] = migrations): void {

@@ -36,10 +36,11 @@
 - Milestone 30. Persisted download metadata and marked unfinished downloads interrupted on restart. Lint, type checks, 25 tests and the desktop download smoke check passed.
 - Milestone 31. Added separate Windows-backed provider key records. Lint, type checks, 25 tests and a real secure-storage save, reopen, decrypt and remove smoke check passed.
 - Milestone 32. Added masked OpenAI and Gemini key settings with independent save, replace and remove actions. Lint, type checks, 25 tests and a status-only key IPC smoke check passed.
+- Milestone 33. Added provider-bound conversations and transactional message turns in SQLite. Lint, type checks, 26 tests and the desktop smoke check passed.
 
 ## Pending
 
-- Milestone 33. Add conversation and message persistence.
+- Milestone 34. Build the AI sidebar and conversation controls.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues
