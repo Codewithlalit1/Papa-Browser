@@ -11,3 +11,4 @@ export type AssistantMessage = {
   error: string | null;
   hasImage: boolean;
 };
+export type AssistantEvent = { requestId: string; message: AssistantMessage };

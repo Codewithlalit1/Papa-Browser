@@ -1,0 +1,117 @@
+import { randomUUID } from 'node:crypto';
+import type { AssistantEvent, AssistantMessage, MessageStatus } from '../shared/assistant';
+import { PROVIDER_NAMES, type Provider } from '../shared/providers';
+import type { Conversations } from './conversations';
+import type { ProviderKeys } from './provider-keys';
+import type { ChatAdapter, ChatTurn } from './provider-adapter';
+
+type Run = { requestId: string; controller: AbortController; reply?: AssistantMessage };
+const MAX_REPLY = 96000;
+
+export class AssistantService {
+  private readonly active = new Map<string, Run>();
+
+  constructor(
+    private readonly conversations: Conversations,
+    private readonly keys: Pick<ProviderKeys, 'read'>,
+    private readonly providers: Partial<Record<Provider, ChatAdapter>>,
+    private readonly emit: (event: AssistantEvent) => void,
+  ) {}
+
+  async start(id: string, prompt: string): Promise<string | undefined> {
+    const text = prompt.trim();
+    if (!text || text.length > 16000) return 'Enter a message of up to 16,000 characters.';
+    if (this.active.has(id)) return 'A response is already in progress.';
+    const conversation = this.conversations.get(id);
+    if (!conversation) return 'This conversation is unavailable.';
+    const adapter = this.providers[conversation.provider];
+    if (!adapter) return 'This provider is unavailable.';
+
+    const run: Run = { requestId: randomUUID(), controller: new AbortController() };
+    this.active.set(id, run);
+    try {
+      const key = await this.keys.read(conversation.provider);
+      if (!key) {
+        this.active.delete(id);
+        return `Add an ${PROVIDER_NAMES[conversation.provider]} API key in Settings.`;
+      }
+      if (run.controller.signal.aborted || this.active.get(id) !== run) return;
+      const turns = this.context(id);
+      const { user, reply } = this.conversations.beginTurn(id, text);
+      run.reply = reply;
+      turns.push({ role: 'user', text });
+      this.publish(run, user);
+      this.publish(run, reply);
+      void this.consume(id, run, adapter, key, turns).catch(() => {
+        this.active.delete(id);
+      });
+    } catch {
+      if (this.active.get(id) === run) this.active.delete(id);
+      return 'Unable to start the assistant request. Check the provider key and try again.';
+    }
+  }
+
+  interruptAll(): void {
+    for (const [id, run] of this.active) {
+      if (run.reply) this.finish(run, 'interrupted', 'The browser closed before the reply finished.');
+      this.active.delete(id);
+      run.controller.abort();
+    }
+  }
+
+  private context(id: string): ChatTurn[] {
+    const turns: ChatTurn[] = [];
+    let remaining = 48000;
+    for (const message of this.conversations.messages(id, 24).reverse()) {
+      if (message.status !== 'complete') continue;
+      if (message.text.length > remaining) break;
+      turns.unshift({ role: message.role, text: message.text });
+      remaining -= message.text.length;
+    }
+    return turns;
+  }
+
+  private async consume(id: string, run: Run, adapter: ChatAdapter, key: string, turns: ChatTurn[]): Promise<void> {
+    const reply = run.reply;
+    if (!reply) return;
+    const signal = AbortSignal.any([run.controller.signal, AbortSignal.timeout(120000)]);
+    let lastEvent = 0;
+    let lastCheckpoint = 0;
+    try {
+      for await (const delta of adapter({ key, turns, signal })) {
+        if (this.active.get(id) !== run) return;
+        reply.text += delta.slice(0, MAX_REPLY - reply.text.length);
+        const now = Date.now();
+        if (now - lastCheckpoint > 500) {
+          lastCheckpoint = now;
+          this.conversations.saveReply(reply.id, reply.text, 'streaming');
+        }
+        if (now - lastEvent > 35) {
+          lastEvent = now;
+          this.publish(run, reply);
+        }
+        if (reply.text.length >= MAX_REPLY) break;
+      }
+      if (this.active.get(id) === run) {
+        if (reply.text.trim()) this.finish(run, 'complete');
+        else this.finish(run, 'failed', 'The provider returned an empty reply.');
+      }
+    } catch {
+      if (this.active.get(id) === run) this.finish(run, 'failed', 'The provider request did not complete.');
+    } finally {
+      if (this.active.get(id) === run) this.active.delete(id);
+    }
+  }
+
+  private finish(run: Run, status: MessageStatus, error: string | null = null): void {
+    if (!run.reply) return;
+    run.reply.status = status;
+    run.reply.error = error;
+    this.conversations.saveReply(run.reply.id, run.reply.text, status, error);
+    this.publish(run, run.reply);
+  }
+
+  private publish(run: Run, message: AssistantMessage): void {
+    this.emit({ requestId: run.requestId, message: { ...message } });
+  }
+}

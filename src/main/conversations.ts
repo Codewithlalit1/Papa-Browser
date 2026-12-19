@@ -27,13 +27,13 @@ export class Conversations {
       .get(id) as Conversation | undefined;
   }
 
-  messages(id: string): AssistantMessage[] {
+  messages(id: string, limit = 500): AssistantMessage[] {
     const rows = this.database.prepare(`
       SELECT ${MESSAGE_COLUMNS} FROM (
         SELECT rowid AS sequence, id, conversation_id, role, text, status, error, has_image
-        FROM messages WHERE conversation_id = ? ORDER BY rowid DESC LIMIT 500
+        FROM messages WHERE conversation_id = ? ORDER BY rowid DESC LIMIT ?
       ) ORDER BY sequence
-    `).all(id) as MessageRow[];
+    `).all(id, limit) as MessageRow[];
     return rows.map((row) => ({ ...row, hasImage: row.hasImage === 1 }));
   }
 

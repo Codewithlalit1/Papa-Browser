@@ -38,10 +38,11 @@
 - Milestone 32. Added masked OpenAI and Gemini key settings with independent save, replace and remove actions. Lint, type checks, 25 tests and a status-only key IPC smoke check passed.
 - Milestone 33. Added provider-bound conversations and transactional message turns in SQLite. Lint, type checks, 26 tests and the desktop smoke check passed.
 - Milestone 34. Added the docked assistant, provider selection and conversation browser. Lint, type checks, 26 tests and a real conversation IPC smoke check passed.
+- Milestone 35. Added request-scoped assistant streams, conversation isolation and reply checkpoints. Lint, type checks, 27 tests including concurrent fixture streams, and the desktop smoke check passed.
 
 ## Pending
 
-- Milestone 35. Add request-scoped streaming orchestration.
+- Milestone 36. Wire the sidebar to the OpenAI Responses stream.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues
