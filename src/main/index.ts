@@ -31,6 +31,7 @@ import { PageCapture } from './page-capture';
 import { AssistantMicrophone } from './assistant-microphone';
 import { Transcription } from './transcription';
 import { verifyUpgrade } from './upgrade-smoke';
+import { verifyPublicSites } from './public-site-smoke';
 
 registerShellScheme();
 if (process.platform === 'win32') app.setAppUserModelId('com.squirrel.PapaBrowser.PapaBrowser');
@@ -138,6 +139,13 @@ async function openWindow(): Promise<void> {
   await window.loadURL(SHELL_URL);
   if (!smokeTest) showActive(tabs.snapshot());
   if (smokeTest) {
+    if (app.commandLine.hasSwitch('smoke-public-sites')) {
+      await verifyPublicSites(window, tabs, pages);
+      pages.dispose();
+      database.close();
+      app.exit(0);
+      return;
+    }
     await verifyDesktopSmoke(window, { profile, surface, tabs, pages, downloads, conversations });
     pages.dispose();
     const testKey = 'windows-storage-fixture';

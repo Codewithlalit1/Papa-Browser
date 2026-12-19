@@ -22,7 +22,8 @@ export class PageCapture {
     const captureImage = before.contents.capturePage().catch(async () => {
       // Chromium can briefly lack a composited frame when a tab becomes active.
       await setTimeout(120);
-      return this.source()?.contents === before.contents
+      const current = this.source();
+      return revision === this.revision && current?.contents === before.contents && current.revision === before.revision
         ? before.contents.capturePage().catch(() => undefined) : undefined;
     });
     const image = await Promise.race([captureImage, setTimeout(6000, undefined, { ref: false })]);

@@ -54,10 +54,11 @@
 - Milestone 48. Enabled packaged Electron fuses and verified website isolation, consent, inert assistant text and rejection of an untrusted TLS certificate in the Windows executable. Lint, type checks, 40 tests and packaged smoke checks passed. npm reported zero known vulnerabilities after the build dependency update.
 - Milestone 49. Built Papa Browser Setup.exe and verified its fresh Windows x64 install, Start menu shortcut and installed desktop smoke test. The runtime audit reported zero findings. The Squirrel build-only dependency tree reported six moderate findings without a compatible npm fix.
 - Milestone 50. Verified a real 0.1.0 to 0.1.1 Squirrel upgrade and subsequent uninstall. The installed update restored synthetic tabs, a bookmark, a conversation, a cookie and a Windows-encrypted provider key. Lint, type checks, 40 tests and desktop smoke checks passed.
+- Milestone 51. The installed 0.1.0 release loaded Google Search and the public ChatGPT page. Lint, type checks, 40 tests and the full installed smoke check passed. Authenticated ChatGPT and live provider checks require test account access or configured keys.
 
 ## Pending
 
-- Milestone 51. Run live website checks in the installed release build.
+- Milestone 52. Publish the README and final delivery evidence.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues
