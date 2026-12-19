@@ -6,7 +6,7 @@ import { browserWindowOptions } from './window-options';
 import { registerShellScheme, serveShell, SHELL_PARTITION, SHELL_URL } from './shell-protocol';
 import { registerShellIpc } from './shell-ipc';
 import { openBrowsingProfile } from './browsing-profile';
-import { verifyDesktopSmoke } from './smoke-test';
+import { verifyDesktopSmoke, verifyProfileCookies } from './smoke-test';
 import { openBrowserDatabase } from './database';
 import { PageSurface } from './page-surface';
 import { BrowserTabs } from './browser-tabs';
@@ -19,7 +19,10 @@ import type { BrowserSnapshot } from '../shared/shell-api';
 registerShellScheme();
 
 const smokeTest = app.commandLine.hasSwitch('smoke-test');
-if (smokeTest) app.setPath('userData', mkdtempSync(join(tmpdir(), 'papa-browser-smoke-')));
+if (smokeTest) {
+  app.setPath('userData', app.commandLine.getSwitchValue('smoke-profile')
+    || mkdtempSync(join(tmpdir(), 'papa-browser-smoke-')));
+}
 
 async function openWindow(): Promise<void> {
   const userData = app.getPath('userData');
@@ -30,6 +33,13 @@ async function openWindow(): Promise<void> {
   app.once('will-quit', () => { if (database.isOpen) database.close(); });
   serveShell(session.fromPartition(SHELL_PARTITION));
   const profile = openBrowsingProfile();
+  const cookiePhase = app.commandLine.getSwitchValue('smoke-cookies');
+  if (smokeTest && (cookiePhase === 'seed' || cookiePhase === 'verify')) {
+    await verifyProfileCookies(profile, cookiePhase);
+    database.close();
+    app.exit(0);
+    return;
+  }
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
   const surface = new PageSurface(window);
   function showActive(snapshot: BrowserSnapshot): void {
@@ -60,7 +70,7 @@ async function openWindow(): Promise<void> {
     window.focus();
   });
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
-  registerShellIpc(window.webContents, surface, tabs, pages);
+  registerShellIpc(window.webContents, surface, tabs, pages, profile, () => showActive(tabs.snapshot()));
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await window.loadURL(SHELL_URL);

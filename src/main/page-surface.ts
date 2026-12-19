@@ -18,6 +18,7 @@ export function clampPageBounds(bounds: PageBounds, width: number, height: numbe
 
 export class PageSurface {
   private view: WebContentsView | undefined;
+  private visible = true;
   private bounds: PageBounds = { x: 0, y: 0, width: 0, height: 0 };
 
   constructor(private readonly window: BrowserWindow) {
@@ -29,7 +30,15 @@ export class PageSurface {
     if (this.view) this.window.contentView.removeChildView(this.view);
     this.view = view;
     this.layout();
-    if (view) this.window.contentView.addChildView(view);
+    if (view) {
+      view.setVisible(this.visible);
+      this.window.contentView.addChildView(view);
+    }
+  }
+
+  setVisible(visible: boolean): void {
+    this.visible = visible;
+    this.view?.setVisible(visible);
   }
 
   setBounds(bounds: PageBounds): void {

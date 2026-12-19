@@ -1,9 +1,10 @@
-import { app, ipcMain, shell as systemShell, type IpcMainInvokeEvent, type WebContents } from 'electron';
+import { app, ipcMain, shell as systemShell, type IpcMainInvokeEvent, type Session, type WebContents } from 'electron';
 import { SHELL_URL } from './shell-protocol';
 import { isPageBounds, type PageSurface } from './page-surface';
 import type { BrowserTabs } from './browser-tabs';
 import type { TabPages } from './tab-pages';
 import { resolveAddress, websiteUrl } from './address';
+import { clearSiteData } from './browsing-profile';
 
 export function isTrustedShell(event: IpcMainInvokeEvent, shell: WebContents): boolean {
   return event.sender === shell
@@ -11,7 +12,9 @@ export function isTrustedShell(event: IpcMainInvokeEvent, shell: WebContents): b
     && event.senderFrame?.url === SHELL_URL;
 }
 
-export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs: BrowserTabs, pages: TabPages): void {
+export function registerShellIpc(
+  shell: WebContents, surface: PageSurface, tabs: BrowserTabs, pages: TabPages, profile: Session, showActive: () => void,
+): void {
   const channels: string[] = [];
   const handle = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => {
     channels.push(channel);
@@ -48,6 +51,15 @@ export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs:
   handle('papa:open-default-browser', 0, async () => {
     const destination = websiteUrl(pages.get(tabs.active)?.webContents.getURL() ?? '');
     if (destination) await systemShell.openExternal(destination.href);
+  });
+  handle('papa:page-visible', 1, (visible) => {
+    if (typeof visible !== 'boolean') throw new Error('Invalid page visibility request.');
+    surface.setVisible(visible);
+    if (visible) showActive();
+  });
+  handle('papa:clear-site-data', 0, async () => {
+    pages.dispose();
+    await clearSiteData(profile);
   });
   handle('papa:navigation', 1, (action) => {
     if (action !== 'back' && action !== 'forward' && action !== 'reload' && action !== 'stop' && action !== 'retry') {

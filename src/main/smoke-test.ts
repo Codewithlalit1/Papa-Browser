@@ -1,10 +1,26 @@
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import type { BrowserWindow, Session } from 'electron';
-import { createBrowsingView } from './browsing-profile';
+import { clearSiteData, createBrowsingView } from './browsing-profile';
 import type { PageSurface } from './page-surface';
 import type { BrowserTabs } from './browser-tabs';
 import type { TabPages } from './tab-pages';
+
+export async function verifyProfileCookies(profile: Session, phase: 'seed' | 'verify'): Promise<void> {
+  const url = 'https://cookie-fixture.invalid/';
+  const name = 'session';
+  if (phase === 'seed') {
+    await profile.cookies.set({
+      url, name, value: 'fixture', secure: true, httpOnly: true, expirationDate: Date.now() / 1000 + 3600,
+    });
+    await profile.cookies.flushStore();
+    return;
+  }
+  const restored = await profile.cookies.get({ url, name });
+  if (restored[0]?.value !== 'fixture') throw new Error('Persistent site cookie missing after restart.');
+  await clearSiteData(profile);
+  if ((await profile.cookies.get({ url, name })).length) throw new Error('Site-data clearing left a cookie behind.');
+}
 
 export async function verifyDesktopSmoke(
   window: BrowserWindow, profile: Session, surface: PageSurface, tabs: BrowserTabs, pages: TabPages,

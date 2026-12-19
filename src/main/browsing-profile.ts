@@ -11,6 +11,12 @@ export function openBrowsingProfile(): Session {
   return profile;
 }
 
+export async function clearSiteData(profile: Session): Promise<void> {
+  await profile.clearStorageData();
+  await profile.clearCache();
+  await profile.cookies.flushStore();
+}
+
 export function guestPreferences(profile: Session): WebPreferences {
   return {
     session: profile,

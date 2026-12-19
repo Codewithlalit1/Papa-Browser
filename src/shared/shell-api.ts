@@ -14,6 +14,8 @@ export type ShellApi = {
   closeTab(id: string): Promise<void>;
   reopenTab(): Promise<void>;
   openInDefaultBrowser(): Promise<void>;
+  setPageVisible(visible: boolean): Promise<void>;
+  clearSiteData(): Promise<void>;
   navigate(input: string): Promise<string | undefined>;
   navigation(action: NavigationAction): Promise<void>;
   onTabsChanged(listener: (snapshot: BrowserSnapshot) => void): () => void;
