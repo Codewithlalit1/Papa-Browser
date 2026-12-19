@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MAX_RECORDING_SECONDS } from '../shared/wav';
+import { prepareRecording } from './prepareRecording';
 
-const LIMIT_SECONDS = 120;
 const LIMIT_BYTES = 8_000_000;
 type Phase = 'idle' | 'requesting' | 'recording' | 'finishing';
 type Recording = {
@@ -27,7 +28,7 @@ function release(recording: Recording): void {
 export function useMicrophone() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [seconds, setSeconds] = useState(0);
-  const [clip, setClip] = useState<Blob>();
+  const [clip, setClip] = useState<ArrayBuffer>();
   const [error, setError] = useState('');
   const active = useRef<Recording | undefined>(undefined);
   const attempt = useRef(0);
@@ -97,12 +98,26 @@ export function useMicrophone() {
       };
       recorder.onstop = () => {
         if (active.current !== recording) return;
-        active.current = undefined;
         closeTracks(recording.stream);
         window.clearInterval(recording.clock);
         window.clearTimeout(recording.deadline);
-        if (recording.keep && recording.bytes) setClip(new Blob(recording.chunks, { type: recorder.mimeType }));
-        setPhase('idle');
+        if (!recording.keep || !recording.bytes) {
+          active.current = undefined;
+          setPhase('idle');
+          return;
+        }
+        const captured = new Blob(recording.chunks, { type: recorder.mimeType });
+        recording.chunks = [];
+        void prepareRecording(captured).then((wav) => {
+          if (active.current === recording) setClip(wav);
+        }, () => {
+          if (active.current === recording) setError('Unable to prepare this microphone recording.');
+        }).finally(() => {
+          if (active.current === recording) {
+            active.current = undefined;
+            setPhase('idle');
+          }
+        });
       };
       const deviceError = () => {
         if (active.current !== recording) return;
@@ -112,8 +127,8 @@ export function useMicrophone() {
       recorder.onerror = deviceError;
       for (const track of stream.getAudioTracks()) track.addEventListener('ended', deviceError, { once: true });
       const started = performance.now();
-      recording.clock = window.setInterval(() => setSeconds(Math.min(LIMIT_SECONDS, Math.floor((performance.now() - started) / 1000))), 250);
-      recording.deadline = window.setTimeout(stop, LIMIT_SECONDS * 1000);
+      recording.clock = window.setInterval(() => setSeconds(Math.min(MAX_RECORDING_SECONDS, Math.floor((performance.now() - started) / 1000))), 250);
+      recording.deadline = window.setTimeout(stop, MAX_RECORDING_SECONDS * 1000);
       recorder.start(500);
       setPhase('recording');
     } catch {
