@@ -10,6 +10,7 @@ import { verifyDesktopSmoke } from './smoke-test';
 import { openBrowserDatabase } from './database';
 import { PageSurface } from './page-surface';
 import { BrowserTabs } from './browser-tabs';
+import { TabPages } from './tab-pages';
 
 registerShellScheme();
 
@@ -27,14 +28,18 @@ async function openWindow(): Promise<void> {
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
   const surface = new PageSurface(window);
   const tabs = new BrowserTabs((snapshot) => {
+    pages.show(snapshot.activeId);
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:tabs-changed', snapshot);
   });
-  registerShellIpc(window.webContents, surface, tabs);
+  const pages = new TabPages(profile, surface, (id, url, title) => tabs.setLocation(id, url, title));
+  window.once('close', () => pages.dispose());
+  registerShellIpc(window.webContents, surface, tabs, pages);
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await window.loadURL(SHELL_URL);
   if (smokeTest) {
-    await verifyDesktopSmoke(window, profile, surface);
+    await verifyDesktopSmoke(window, profile, surface, tabs, pages);
+    pages.dispose();
     database.prepare('INSERT INTO settings VALUES (?, ?)').run('packaged-smoke', 'saved');
     database.close();
     const reopened = openBrowserDatabase(databasePath);

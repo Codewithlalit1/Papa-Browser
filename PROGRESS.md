@@ -14,10 +14,11 @@
 - Milestone 8. Built and launched the early Windows x64 executable. The source and packaged smoke tests both loaded the shell and fixture and wrote and reopened SQLite data. Lint, type checks and eight tests passed.
 - Milestone 9. Bound the website view to the shell content rectangle. Lint, type checks, ten tests and the desktop layout smoke check passed.
 - Milestone 10. Added the live tab strip, new-tab page and address-bar focus. Lint, type checks, 11 tests and the desktop tab IPC check passed.
+- Milestone 11. Implemented Google query resolution and HTTP(S) navigation through the address bar. Lint, type checks, 14 tests and a real address-bar navigation against a local website fixture passed.
 
 ## Pending
 
-- Milestone 11. Implement URL navigation and Google search.
+- Milestone 12. Bind Chromium back, forward, reload and stop.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

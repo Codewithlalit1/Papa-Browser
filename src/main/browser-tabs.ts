@@ -23,6 +23,18 @@ export class BrowserTabs {
     this.changed();
   }
 
+  get active(): string {
+    return this.activeId;
+  }
+
+  setLocation(id: string, url: string, title: string): void {
+    const tab = this.tabs.find((item) => item.id === id);
+    if (!tab || !url) return;
+    tab.url = url;
+    tab.title = title || new URL(url).hostname || 'New tab';
+    this.changed();
+  }
+
   private changed(): void {
     this.revision++;
     this.onChange(this.snapshot());

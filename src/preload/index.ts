@@ -6,6 +6,7 @@ const api: ShellApi = {
   setPageBounds: (bounds) => ipcRenderer.invoke('papa:page-bounds', bounds),
   getTabs: () => ipcRenderer.invoke('papa:get-tabs'),
   openTab: () => ipcRenderer.invoke('papa:open-tab'),
+  navigate: (input) => ipcRenderer.invoke('papa:navigate', input),
   onTabsChanged: (listener) => {
     const onChange = (_event: IpcRendererEvent, snapshot: BrowserSnapshot) => listener(snapshot);
     ipcRenderer.on('papa:tabs-changed', onChange);

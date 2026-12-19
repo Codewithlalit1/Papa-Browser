@@ -2,6 +2,8 @@ import { app, ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electro
 import { SHELL_URL } from './shell-protocol';
 import { isPageBounds, type PageSurface } from './page-surface';
 import type { BrowserTabs } from './browser-tabs';
+import type { TabPages } from './tab-pages';
+import { resolveAddress } from './address';
 
 export function isTrustedShell(event: IpcMainInvokeEvent, shell: WebContents): boolean {
   return event.sender === shell
@@ -9,7 +11,7 @@ export function isTrustedShell(event: IpcMainInvokeEvent, shell: WebContents): b
     && event.senderFrame?.url === SHELL_URL;
 }
 
-export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs: BrowserTabs): void {
+export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs: BrowserTabs, pages: TabPages): void {
   const channels: string[] = [];
   const handle = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => {
     channels.push(channel);
@@ -25,6 +27,16 @@ export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs:
   });
   handle('papa:get-tabs', 0, () => tabs.snapshot());
   handle('papa:open-tab', 0, () => tabs.open());
+  handle('papa:navigate', 1, async (input) => {
+    if (typeof input !== 'string' || input.length > 8192) throw new Error('Invalid address.');
+    const destination = resolveAddress(input);
+    if (!destination) return 'Enter a website address or a search term.';
+    try {
+      await pages.navigate(tabs.active, destination);
+    } catch {
+      return 'Unable to load this page.';
+    }
+  });
   shell.once('destroyed', () => {
     for (const channel of channels) ipcMain.removeHandler(channel);
   });

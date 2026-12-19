@@ -2,8 +2,12 @@ import { createServer } from 'node:http';
 import type { BrowserWindow, Session } from 'electron';
 import { createBrowsingView } from './browsing-profile';
 import type { PageSurface } from './page-surface';
+import type { BrowserTabs } from './browser-tabs';
+import type { TabPages } from './tab-pages';
 
-export async function verifyDesktopSmoke(window: BrowserWindow, profile: Session, surface: PageSurface): Promise<void> {
+export async function verifyDesktopSmoke(
+  window: BrowserWindow, profile: Session, surface: PageSurface, tabs: BrowserTabs, pages: TabPages,
+): Promise<void> {
   const shellReady: unknown = await window.webContents.executeJavaScript(
     `(async () => isSecureContext
       && Boolean(document.querySelector('input[aria-label="Search Google or enter a URL"]'))
@@ -51,5 +55,14 @@ export async function verifyDesktopSmoke(window: BrowserWindow, profile: Session
   } finally {
     surface.setView();
     view.webContents.close();
+  }
+
+  const url = `http://127.0.0.1:${address.port}/`;
+  const navigationError: unknown = await window.webContents.executeJavaScript(
+    `window.papa.navigate(${JSON.stringify(url)})`,
+  );
+  const activePage = pages.get(tabs.active);
+  if (navigationError || activePage?.webContents.getURL() !== url) {
+    throw new Error('Address-bar navigation to the fixture failed.');
   }
 }

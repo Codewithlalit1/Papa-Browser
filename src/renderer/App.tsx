@@ -7,6 +7,9 @@ export function App() {
   const page = useRef<HTMLElement>(null);
   usePageBounds(page);
   const browser = useBrowserTabs();
+  const active = browser?.tabs.find((tab) => tab.id === browser.activeId);
+  const [addressDraft, setAddressDraft] = useState<string | null>(null);
+  const [navigationError, setNavigationError] = useState('');
   const [version, setVersion] = useState('');
   useEffect(() => address.current?.focus(), []);
   useEffect(() => {
@@ -24,24 +27,42 @@ export function App() {
             </div>
           ))}
           <button type="button" aria-label="New tab" className="rounded-md px-2 py-1 text-lg hover:bg-stone-200"
-            onClick={() => { void window.papa.openTab().then(() => address.current?.focus()); }}>+</button>
+            onClick={() => {
+              setAddressDraft(null);
+              setNavigationError('');
+              void window.papa.openTab().then(() => address.current?.focus());
+            }}>+</button>
         </div>
         <div className="mx-auto flex max-w-6xl items-center gap-4">
           <span className="whitespace-nowrap text-sm font-semibold" title={version ? `Version ${version}` : undefined}>
             Papa Browser
           </span>
-          <input
-            ref={address}
-            aria-label="Search Google or enter a URL"
-            className="min-w-0 grow rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm"
-            placeholder="Search Google or enter a URL"
-            spellCheck={false}
-            autoComplete="off"
-          />
+          <form className="min-w-0 grow" onSubmit={(event) => {
+            event.preventDefault();
+            const value = address.current?.value ?? '';
+            if (!value.trim()) return;
+            setNavigationError('');
+            void window.papa.navigate(value).then((error) => {
+              if (error) setNavigationError(error);
+              else setAddressDraft(null);
+            }).catch(() => setNavigationError('Unable to load this page.'));
+          }}>
+            <input
+              ref={address}
+              aria-label="Search Google or enter a URL"
+              className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm"
+              placeholder="Search Google or enter a URL"
+              spellCheck={false}
+              autoComplete="off"
+              value={addressDraft ?? active?.url ?? ''}
+              onChange={(event) => setAddressDraft(event.target.value)}
+            />
+          </form>
         </div>
+        {navigationError && <p role="alert" className="mt-2 text-sm text-red-700">{navigationError}</p>}
       </header>
       <main ref={page} className="grid grow place-items-center bg-white" aria-label="Browser content">
-        <h1 className="text-3xl font-semibold">New tab</h1>
+        {!active?.url && <h1 className="text-3xl font-semibold">New tab</h1>}
       </main>
     </div>
   );
