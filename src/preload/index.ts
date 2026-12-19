@@ -10,6 +10,7 @@ const api: ShellApi = {
   reorderTab: (id, destination) => ipcRenderer.invoke('papa:reorder-tab', id, destination),
   closeTab: (id) => ipcRenderer.invoke('papa:close-tab', id),
   reopenTab: () => ipcRenderer.invoke('papa:reopen-tab'),
+  openInDefaultBrowser: () => ipcRenderer.invoke('papa:open-default-browser'),
   navigate: (input) => ipcRenderer.invoke('papa:navigate', input),
   navigation: (action) => ipcRenderer.invoke('papa:navigation', action),
   onTabsChanged: (listener) => {

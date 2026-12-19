@@ -11,6 +11,7 @@ import { openBrowserDatabase } from './database';
 import { PageSurface } from './page-surface';
 import { BrowserTabs } from './browser-tabs';
 import { TabPages } from './tab-pages';
+import { installSitePermissions } from './site-permissions';
 
 registerShellScheme();
 
@@ -40,6 +41,7 @@ async function openWindow(): Promise<void> {
     (id) => { tabs.close(id); },
   );
   window.once('close', () => pages.dispose());
+  installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   registerShellIpc(window.webContents, surface, tabs, pages);
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));

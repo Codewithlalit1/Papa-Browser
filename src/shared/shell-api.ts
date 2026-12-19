@@ -13,6 +13,7 @@ export type ShellApi = {
   reorderTab(id: string, destination: number): Promise<void>;
   closeTab(id: string): Promise<void>;
   reopenTab(): Promise<void>;
+  openInDefaultBrowser(): Promise<void>;
   navigate(input: string): Promise<string | undefined>;
   navigation(action: NavigationAction): Promise<void>;
   onTabsChanged(listener: (snapshot: BrowserSnapshot) => void): () => void;

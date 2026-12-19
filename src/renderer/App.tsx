@@ -71,6 +71,11 @@ export function App() {
               />
             </div>
           </form>
+          <button type="button" className="size-8 rounded-md enabled:hover:bg-stone-200 disabled:text-stone-400"
+            aria-label="Open in default browser" title="Open in default browser" disabled={!active?.url}
+            onClick={() => {
+              void window.papa.openInDefaultBrowser().catch(() => setNavigationError('Unable to open your default browser.'));
+            }}>↗</button>
         </div>
         {navigationError && <p role="alert" className="mt-2 text-sm text-red-700">{navigationError}</p>}
       </header>

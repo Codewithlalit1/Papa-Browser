@@ -1,9 +1,9 @@
-import { app, ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electron';
+import { app, ipcMain, shell as systemShell, type IpcMainInvokeEvent, type WebContents } from 'electron';
 import { SHELL_URL } from './shell-protocol';
 import { isPageBounds, type PageSurface } from './page-surface';
 import type { BrowserTabs } from './browser-tabs';
 import type { TabPages } from './tab-pages';
-import { resolveAddress } from './address';
+import { resolveAddress, websiteUrl } from './address';
 
 export function isTrustedShell(event: IpcMainInvokeEvent, shell: WebContents): boolean {
   return event.sender === shell
@@ -44,6 +44,10 @@ export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs:
   handle('papa:reopen-tab', 0, async () => {
     const tab = tabs.reopen();
     if (tab?.url) await pages.navigate(tab.id, tab.url);
+  });
+  handle('papa:open-default-browser', 0, async () => {
+    const destination = websiteUrl(pages.get(tabs.active)?.webContents.getURL() ?? '');
+    if (destination) await systemShell.openExternal(destination.href);
   });
   handle('papa:navigation', 1, (action) => {
     if (action !== 'back' && action !== 'forward' && action !== 'reload' && action !== 'stop' && action !== 'retry') {
