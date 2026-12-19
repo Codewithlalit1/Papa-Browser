@@ -7,10 +7,11 @@
 - Milestone 1. Pinned Forge, Electron 45.8.2 and TypeScript. `npm run build` and the hidden Windows desktop smoke test passed. The official runtime ZIP matched the checksum supplied by the Electron package.
 - Milestone 2. Added ESLint, TypeScript verification, Node tests and a Windows CI workflow. Lint, type checks, both tests and the desktop launch smoke check passed locally.
 - Milestone 3. Added React and Tailwind browser chrome and an address-bar focus target. Lint, both TypeScript projects, two unit tests and the packaged-assets desktop smoke check passed.
+- Milestone 4. Served the shell and its assets on the isolated secure app origin with a restrictive CSP. Lint, type checks, four tests and the secure-origin desktop smoke check passed.
 
 ## Pending
 
-- Milestone 4. Serve the browser shell from the secure local app origin.
+- Milestone 5. Add trusted-shell IPC and the sandboxed preload.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues
