@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type { BrowserSnapshot, BrowserTab } from '../shared/shell-api';
+import type { BrowserSnapshot, BrowserTab, NavigationState } from '../shared/shell-api';
 
 function makeTab(): BrowserTab {
-  return { id: randomUUID(), title: 'New tab', url: '' };
+  return { id: randomUUID(), title: 'New tab', url: '', canGoBack: false, canGoForward: false, loading: false };
 }
 
 export class BrowserTabs {
@@ -32,6 +32,13 @@ export class BrowserTabs {
     if (!tab || !url) return;
     tab.url = url;
     tab.title = title || new URL(url).hostname || 'New tab';
+    this.changed();
+  }
+
+  setNavigationState(id: string, state: NavigationState): void {
+    const tab = this.tabs.find((item) => item.id === id);
+    if (!tab) return;
+    Object.assign(tab, state);
     this.changed();
   }
 

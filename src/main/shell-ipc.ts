@@ -27,6 +27,12 @@ export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs:
   });
   handle('papa:get-tabs', 0, () => tabs.snapshot());
   handle('papa:open-tab', 0, () => tabs.open());
+  handle('papa:navigation', 1, (action) => {
+    if (action !== 'back' && action !== 'forward' && action !== 'reload' && action !== 'stop') {
+      throw new Error('Invalid navigation action.');
+    }
+    pages.control(tabs.active, action);
+  });
   handle('papa:navigate', 1, async (input) => {
     if (typeof input !== 'string' || input.length > 8192) throw new Error('Invalid address.');
     const destination = resolveAddress(input);

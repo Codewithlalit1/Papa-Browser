@@ -1,5 +1,7 @@
 export type PageBounds = { x: number; y: number; width: number; height: number };
-export type BrowserTab = { id: string; title: string; url: string };
+export type NavigationState = { canGoBack: boolean; canGoForward: boolean; loading: boolean };
+export type NavigationAction = 'back' | 'forward' | 'reload' | 'stop';
+export type BrowserTab = NavigationState & { id: string; title: string; url: string };
 export type BrowserSnapshot = { tabs: BrowserTab[]; activeId: string; revision: number };
 
 export type ShellApi = {
@@ -8,5 +10,6 @@ export type ShellApi = {
   getTabs(): Promise<BrowserSnapshot>;
   openTab(): Promise<void>;
   navigate(input: string): Promise<string | undefined>;
+  navigation(action: NavigationAction): Promise<void>;
   onTabsChanged(listener: (snapshot: BrowserSnapshot) => void): () => void;
 };

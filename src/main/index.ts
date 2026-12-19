@@ -31,7 +31,10 @@ async function openWindow(): Promise<void> {
     pages.show(snapshot.activeId);
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:tabs-changed', snapshot);
   });
-  const pages = new TabPages(profile, surface, (id, url, title) => tabs.setLocation(id, url, title));
+  const pages = new TabPages(
+    profile, surface, (id, url, title) => tabs.setLocation(id, url, title),
+    (id, state) => tabs.setNavigationState(id, state),
+  );
   window.once('close', () => pages.dispose());
   registerShellIpc(window.webContents, surface, tabs, pages);
   window.webContents.on('will-navigate', (event) => event.preventDefault());

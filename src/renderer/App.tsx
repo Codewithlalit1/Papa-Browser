@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePageBounds } from './usePageBounds';
 import { useBrowserTabs } from './useBrowserTabs';
+import { NavigationControls } from './NavigationControls';
 
 export function App() {
   const address = useRef<HTMLInputElement>(null);
@@ -34,6 +35,7 @@ export function App() {
             }}>+</button>
         </div>
         <div className="mx-auto flex max-w-6xl items-center gap-4">
+          <NavigationControls tab={active} />
           <span className="whitespace-nowrap text-sm font-semibold" title={version ? `Version ${version}` : undefined}>
             Papa Browser
           </span>

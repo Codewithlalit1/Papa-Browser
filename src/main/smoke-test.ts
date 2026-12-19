@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { once } from 'node:events';
 import type { BrowserWindow, Session } from 'electron';
 import { createBrowsingView } from './browsing-profile';
 import type { PageSurface } from './page-surface';
@@ -64,5 +65,12 @@ export async function verifyDesktopSmoke(
   const activePage = pages.get(tabs.active);
   if (navigationError || activePage?.webContents.getURL() !== url) {
     throw new Error('Address-bar navigation to the fixture failed.');
+  }
+  await window.webContents.executeJavaScript(`window.papa.navigate(${JSON.stringify(new URL('/second', url).href)})`);
+  const back = once(activePage.webContents, 'did-navigate', { signal: AbortSignal.timeout(5000) });
+  await window.webContents.executeJavaScript("window.papa.navigation('back')");
+  await back;
+  if (activePage.webContents.getURL() !== url || !activePage.webContents.navigationHistory.canGoForward()) {
+    throw new Error('Chromium back and forward state did not match the visited pages.');
   }
 }
