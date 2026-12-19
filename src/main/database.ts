@@ -11,6 +11,11 @@ const migrations = [
     title TEXT NOT NULL,
     visited_at INTEGER NOT NULL
   ) STRICT;`,
+  `CREATE TABLE bookmarks (
+    url TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  ) STRICT;`,
 ];
 
 export function migrateDatabase(database: DatabaseSync, versions: readonly string[] = migrations): void {
