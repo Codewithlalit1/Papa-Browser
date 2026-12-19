@@ -34,10 +34,11 @@
 - Milestone 28. Configured native save dialogs for browser downloads. Lint, type checks, 24 tests and a desktop check that saved the expected fixture bytes to a selected local path passed.
 - Milestone 29. Added the downloads panel, progress updates, cancel and Explorer reveal. Lint, type checks, 24 tests and a completed desktop download check passed.
 - Milestone 30. Persisted download metadata and marked unfinished downloads interrupted on restart. Lint, type checks, 25 tests and the desktop download smoke check passed.
+- Milestone 31. Added separate Windows-backed provider key records. Lint, type checks, 25 tests and a real secure-storage save, reopen, decrypt and remove smoke check passed.
 
 ## Pending
 
-- Milestone 31. Store provider keys using Windows-backed encryption.
+- Milestone 32. Add OpenAI and Gemini key settings.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

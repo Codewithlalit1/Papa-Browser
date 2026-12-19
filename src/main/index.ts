@@ -21,6 +21,7 @@ import { Bookmarks } from './bookmarks';
 import { installDownloadDialog } from './download-dialog';
 import { Downloads } from './downloads';
 import { DownloadStore } from './download-store';
+import { ProviderKeys } from './provider-keys';
 
 registerShellScheme();
 
@@ -100,13 +101,23 @@ async function openWindow(): Promise<void> {
   if (smokeTest) {
     await verifyDesktopSmoke(window, profile, surface, tabs, pages, downloads);
     pages.dispose();
-    database.prepare('INSERT INTO settings VALUES (?, ?)').run('packaged-smoke', 'saved');
+    const testKey = 'windows-storage-fixture';
+    await new ProviderKeys(database).save('openai', testKey);
+    database.prepare('INSERT OR REPLACE INTO settings VALUES (?, ?)').run('packaged-smoke', 'saved');
     database.close();
     const reopened = openBrowserDatabase(databasePath);
     try {
       if (reopened.prepare('SELECT value FROM settings WHERE key = ?').get('packaged-smoke')?.value !== 'saved') {
         throw new Error('The packaged application could not reopen its SQLite data.');
       }
+      const keys = new ProviderKeys(reopened);
+      const encrypted = reopened.prepare('SELECT encrypted FROM provider_keys WHERE provider = ?').get('openai')?.encrypted;
+      if (!(encrypted instanceof Uint8Array) || Buffer.from(encrypted).includes(Buffer.from(testKey))
+        || await keys.read('openai') !== testKey || keys.status().gemini) {
+        throw new Error('Windows-backed provider key storage did not round-trip correctly.');
+      }
+      keys.remove('openai');
+      if (keys.status().openai) throw new Error('Provider key removal did not persist.');
     } finally {
       reopened.close();
     }

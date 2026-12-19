@@ -26,6 +26,10 @@ const migrations = [
     started_at INTEGER NOT NULL
   ) STRICT;
   CREATE INDEX downloads_date ON downloads(started_at);`,
+  `CREATE TABLE provider_keys (
+    provider TEXT PRIMARY KEY CHECK(provider IN ('openai', 'gemini')),
+    encrypted BLOB NOT NULL
+  ) STRICT;`,
 ];
 
 export function migrateDatabase(database: DatabaseSync, versions: readonly string[] = migrations): void {
