@@ -4,9 +4,18 @@ const { FusesPlugin } = require('@electron-forge/plugin-fuses');
 module.exports = {
   packagerConfig: {
     asar: true,
-    executableName: 'Papa Browser',
+    executableName: 'PapaBrowser',
     ignore: (file) => Boolean(file) && !/^\/(dist|node_modules|package\.json)(\/|$)/.test(file),
   },
+  makers: [{
+    name: '@electron-forge/maker-squirrel',
+    config: {
+      name: 'PapaBrowser',
+      exe: 'PapaBrowser.exe',
+      setupExe: 'Papa Browser Setup.exe',
+      noMsi: true,
+    },
+  }],
   plugins: [
     new FusesPlugin({
       version: FuseVersion.V1,

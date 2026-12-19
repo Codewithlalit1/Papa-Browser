@@ -52,10 +52,11 @@
 - Milestone 46. Added Gemini microphone transcription using explicit WAV submission and the same editable composer flow. Lint, type checks, 38 tests and the desktop smoke check passed.
 - Milestone 47. Verified the synthetic recording UI, in-memory screenshot discard, and zero provider requests for invalid or cancelled audio. Lint, type checks, 40 tests, and the desktop smoke check passed.
 - Milestone 48. Enabled packaged Electron fuses and verified website isolation, consent, inert assistant text and rejection of an untrusted TLS certificate in the Windows executable. Lint, type checks, 40 tests and packaged smoke checks passed. npm reported zero known vulnerabilities after the build dependency update.
+- Milestone 49. Built Papa Browser Setup.exe and verified its fresh Windows x64 install, Start menu shortcut and installed desktop smoke test. The runtime audit reported zero findings. The Squirrel build-only dependency tree reported six moderate findings without a compatible npm fix.
 
 ## Pending
 
-- Milestone 49. Generate the Windows x64 Squirrel installer.
+- Milestone 50. Verify an installed upgrade and uninstall with a test profile.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

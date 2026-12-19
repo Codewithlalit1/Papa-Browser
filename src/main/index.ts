@@ -1,4 +1,5 @@
 import { app, BrowserWindow, session } from 'electron';
+import squirrelStartup from 'electron-squirrel-startup';
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -31,6 +32,7 @@ import { AssistantMicrophone } from './assistant-microphone';
 import { Transcription } from './transcription';
 
 registerShellScheme();
+if (process.platform === 'win32') app.setAppUserModelId('com.squirrel.PapaBrowser.PapaBrowser');
 
 const smokeTest = app.commandLine.hasSwitch('smoke-test');
 if (smokeTest) {
@@ -152,7 +154,9 @@ async function openWindow(): Promise<void> {
   }
 }
 
-if (smokeTest || app.requestSingleInstanceLock()) {
+if (squirrelStartup) {
+  app.quit();
+} else if (smokeTest || app.requestSingleInstanceLock()) {
   void app.whenReady().then(openWindow).catch((error: unknown) => {
     console.error('Papa Browser failed to start.', error);
     app.exit(1);
