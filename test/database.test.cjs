@@ -23,12 +23,13 @@ test('SQLite initializes and reopens existing app data', async (t) => {
 test('failed SQLite migrations roll back all schema changes', () => {
   const database = openBrowserDatabase(':memory:');
   try {
+    const oldVersion = database.prepare('PRAGMA user_version').get().user_version;
     assert.throws(() => migrateDatabase(database, [
-      '',
+      ...Array(oldVersion).fill(''),
       'CREATE TABLE migration_fixture (name TEXT);',
       'INSERT INTO absent_table VALUES (1);',
     ]));
-    assert.equal(database.prepare('PRAGMA user_version').get().user_version, 1);
+    assert.equal(database.prepare('PRAGMA user_version').get().user_version, oldVersion);
     assert.equal(database.prepare('SELECT name FROM sqlite_schema WHERE name = ?').get('migration_fixture'), undefined);
   } finally {
     database.close();

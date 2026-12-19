@@ -16,6 +16,7 @@ import { SettingsStore } from './settings-store';
 import { TabSession } from './tab-session';
 import type { BrowserSnapshot } from '../shared/shell-api';
 import { BrowserShortcuts } from './browser-shortcuts';
+import { BrowserHistory } from './browser-history';
 
 registerShellScheme();
 
@@ -31,6 +32,7 @@ async function openWindow(): Promise<void> {
   const databasePath = join(userData, 'browser.sqlite');
   const database = openBrowserDatabase(databasePath);
   const settings = new SettingsStore(database);
+  const history = new BrowserHistory(database);
   const tabSession = new TabSession(settings);
   app.once('will-quit', () => { if (database.isOpen) database.close(); });
   serveShell(session.fromPartition(SHELL_PARTITION));
@@ -66,7 +68,10 @@ async function openWindow(): Promise<void> {
     (id, error) => tabs.setPageError(id, error),
     (activate) => tabs.open(activate),
     (id) => { tabs.close(id); },
-    (contents) => shortcuts.attach(contents),
+    (contents) => {
+      shortcuts.attach(contents);
+      history.observe(contents);
+    },
   );
   tabSession.save(tabs.snapshot());
   window.once('close', () => pages.dispose());
