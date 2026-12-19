@@ -30,6 +30,7 @@ import { streamGemini, transcribeGemini } from './gemini';
 import { PageCapture } from './page-capture';
 import { AssistantMicrophone } from './assistant-microphone';
 import { Transcription } from './transcription';
+import { verifyUpgrade } from './upgrade-smoke';
 
 registerShellScheme();
 if (process.platform === 'win32') app.setAppUserModelId('com.squirrel.PapaBrowser.PapaBrowser');
@@ -62,6 +63,15 @@ async function openWindow(): Promise<void> {
   const shellSession = session.fromPartition(SHELL_PARTITION);
   serveShell(shellSession);
   const profile = openBrowsingProfile();
+  const upgradePhase = app.commandLine.getSwitchValue('smoke-upgrade');
+  if (smokeTest && (upgradePhase === 'seed' || upgradePhase === 'verify')) {
+    const expectedVersion = app.commandLine.getSwitchValue('smoke-version');
+    if (app.getVersion() !== expectedVersion) throw new Error('The upgrade check launched an unexpected version.');
+    await verifyUpgrade(upgradePhase, profile, tabSession, bookmarks, conversations, keys);
+    database.close();
+    app.exit(0);
+    return;
+  }
   const cookiePhase = app.commandLine.getSwitchValue('smoke-cookies');
   if (smokeTest && (cookiePhase === 'seed' || cookiePhase === 'verify')) {
     await verifyProfileCookies(profile, cookiePhase);
