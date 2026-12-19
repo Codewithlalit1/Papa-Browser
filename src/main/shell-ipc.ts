@@ -7,6 +7,8 @@ import { resolveAddress, websiteUrl } from './address';
 import { clearSiteData } from './browsing-profile';
 import type { BrowserShortcuts } from './browser-shortcuts';
 import type { BrowserHistory } from './browser-history';
+import type { Bookmarks } from './bookmarks';
+import { registerBookmarks } from './bookmark-ipc';
 
 export type ShellHandler = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => void;
 
@@ -16,10 +18,19 @@ export function isTrustedShell(event: IpcMainInvokeEvent, shell: WebContents): b
     && event.senderFrame?.url === SHELL_URL;
 }
 
-export function registerShellIpc(
-  shell: WebContents, surface: PageSurface, tabs: BrowserTabs, pages: TabPages, profile: Session,
-  shortcuts: BrowserShortcuts, history: BrowserHistory, showActive: () => void,
-): void {
+type ShellServices = {
+  surface: PageSurface;
+  tabs: BrowserTabs;
+  pages: TabPages;
+  profile: Session;
+  shortcuts: BrowserShortcuts;
+  history: BrowserHistory;
+  bookmarks: Bookmarks;
+  showActive(): void;
+};
+
+export function registerShellIpc(shell: WebContents, services: ShellServices): void {
+  const { surface, tabs, pages, profile, shortcuts, history, bookmarks, showActive } = services;
   const channels: string[] = [];
   const handle: ShellHandler = (channel, argc, call) => {
     channels.push(channel);
@@ -28,6 +39,7 @@ export function registerShellIpc(
       return call(...args);
     });
   };
+  registerBookmarks(handle, bookmarks, tabs);
   handle('papa:app-version', 0, () => app.getVersion());
   handle('papa:history-list', 2, (query, offset) => {
     if (typeof query !== 'string' || query.length > 512 || typeof offset !== 'number'

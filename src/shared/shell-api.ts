@@ -1,5 +1,5 @@
 import type { ShortcutAction, ShortcutMap, ShortcutResult } from './shortcuts';
-import type { HistoryEntry } from './library';
+import type { Bookmark, HistoryEntry } from './library';
 
 export type PageBounds = { x: number; y: number; width: number; height: number };
 export type NavigationState = { canGoBack: boolean; canGoForward: boolean; loading: boolean };
@@ -22,6 +22,11 @@ export type ShellApi = {
   history(query: string, offset: number): Promise<HistoryEntry[]>;
   removeVisit(id: number): Promise<void>;
   clearHistory(): Promise<void>;
+  getBookmarks(): Promise<Bookmark[]>;
+  isBookmarked(url: string): Promise<boolean>;
+  toggleBookmark(): Promise<boolean>;
+  editBookmark(previous: string, url: string, title: string): Promise<string | undefined>;
+  removeBookmark(url: string): Promise<void>;
   onShortcut(listener: (action: ShortcutAction) => void): () => void;
   getShortcuts(): Promise<ShortcutMap>;
   saveShortcuts(shortcuts: ShortcutMap): Promise<ShortcutResult>;

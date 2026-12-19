@@ -17,6 +17,7 @@ import { TabSession } from './tab-session';
 import type { BrowserSnapshot } from '../shared/shell-api';
 import { BrowserShortcuts } from './browser-shortcuts';
 import { BrowserHistory } from './browser-history';
+import { Bookmarks } from './bookmarks';
 
 registerShellScheme();
 
@@ -33,6 +34,7 @@ async function openWindow(): Promise<void> {
   const database = openBrowserDatabase(databasePath);
   const settings = new SettingsStore(database);
   const history = new BrowserHistory(database);
+  const bookmarks = new Bookmarks(database);
   const tabSession = new TabSession(settings);
   app.once('will-quit', () => { if (database.isOpen) database.close(); });
   serveShell(session.fromPartition(SHELL_PARTITION));
@@ -80,7 +82,10 @@ async function openWindow(): Promise<void> {
     window.focus();
   });
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
-  registerShellIpc(window.webContents, surface, tabs, pages, profile, shortcuts, history, () => showActive(tabs.snapshot()));
+  registerShellIpc(window.webContents, {
+    surface, tabs, pages, profile, shortcuts, history, bookmarks,
+    showActive: () => showActive(tabs.snapshot()),
+  });
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await window.loadURL(SHELL_URL);

@@ -30,10 +30,11 @@
 - Milestone 24. Added SQLite history recording for successful top-level visits, excluding reload duplicates and failed loads. Lint, type checks, 23 tests and the desktop smoke check passed.
 - Milestone 25. Added searchable, paginated history with reopen, per-visit removal and clear-all. Lint, type checks, 23 tests and the desktop smoke check passed.
 - Milestone 26. Added normalized, unique SQLite bookmarks and edit/remove operations. Lint, type checks, 24 tests and the desktop smoke check passed.
+- Milestone 27. Added the address-bar bookmark action and management panel for opening, editing and removing bookmarks. Lint, type checks, 24 tests and the desktop smoke check passed.
 
 ## Pending
 
-- Milestone 27. Expose bookmark actions and the management panel.
+- Milestone 28. Integrate Chromium downloads with the native save dialog.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

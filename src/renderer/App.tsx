@@ -6,6 +6,9 @@ import { TabStrip } from './TabStrip';
 import { SettingsPanel } from './SettingsPanel';
 import { useShortcuts } from './useShortcuts';
 import { HistoryPanel } from './HistoryPanel';
+import { BookmarksPanel } from './BookmarksPanel';
+
+type Panel = 'settings' | 'history' | 'bookmarks';
 
 export function App() {
   const address = useRef<HTMLInputElement>(null);
@@ -15,14 +18,34 @@ export function App() {
   const active = browser?.tabs.find((tab) => tab.id === browser.activeId);
   const [addressDraft, setAddressDraft] = useState<string | null>(null);
   const [navigationError, setNavigationError] = useState('');
-  const [panel, setPanel] = useState<'settings' | 'history'>();
+  const [panel, setPanel] = useState<Panel>();
+  const [bookmarked, setBookmarked] = useState(false);
+  const [bookmarkRevision, setBookmarkRevision] = useState(0);
   const settings = panel === 'settings';
-  function showPanel(next?: 'settings' | 'history') {
+  function showPanel(next?: Panel) {
     setPanel(next);
     void window.papa.setPageVisible(next === undefined);
   }
   function showSettings(open: boolean) {
     showPanel(open ? 'settings' : undefined);
+  }
+  const activeUrl = active?.url;
+  useEffect(() => {
+    let activeRequest = true;
+    setBookmarked(false);
+    if (activeUrl) void window.papa.isBookmarked(activeUrl).then((value) => {
+      if (activeRequest) setBookmarked(value);
+    });
+    return () => { activeRequest = false; };
+  }, [activeUrl, bookmarkRevision]);
+  function refreshBookmarks() {
+    setBookmarkRevision((revision) => revision + 1);
+  }
+  async function openFromLibrary(url: string) {
+    await window.papa.openTab();
+    await window.papa.navigate(url);
+    setAddressDraft(null);
+    showPanel();
   }
   useShortcuts(browser, address, () => { if (panel) showPanel(); }, () => {
     setAddressDraft(null);
@@ -91,10 +114,19 @@ export function App() {
             </div>
           </form>
           <button type="button" className="size-8 rounded-md enabled:hover:bg-stone-200 disabled:text-stone-400"
+            aria-label={bookmarked ? 'Remove bookmark' : 'Save bookmark'} title={bookmarked ? 'Remove bookmark' : 'Save bookmark'}
+            aria-pressed={bookmarked} disabled={!active?.url}
+            onClick={() => {
+              void window.papa.toggleBookmark().then(refreshBookmarks, () => setNavigationError('Unable to update bookmarks.'));
+            }}>{bookmarked ? '★' : '☆'}</button>
+          <button type="button" className="size-8 rounded-md enabled:hover:bg-stone-200 disabled:text-stone-400"
             aria-label="Open in default browser" title="Open in default browser" disabled={!active?.url}
             onClick={() => {
               void window.papa.openInDefaultBrowser().catch(() => setNavigationError('Unable to open your default browser.'));
             }}>↗</button>
+          <button type="button" className="size-8 rounded-md hover:bg-stone-200"
+            aria-label="Bookmarks" title="Bookmarks" aria-pressed={panel === 'bookmarks'}
+            onClick={() => showPanel(panel === 'bookmarks' ? undefined : 'bookmarks')}>☷</button>
           <button type="button" className="size-8 rounded-md hover:bg-stone-200"
             aria-label="History" title="History" aria-pressed={panel === 'history'}
             onClick={() => showPanel(panel === 'history' ? undefined : 'history')}>◷</button>
@@ -106,12 +138,10 @@ export function App() {
       {active?.loading && <progress aria-label="Loading page" className="h-1 w-full accent-emerald-700" />}
       <main id="page-region" ref={page} className="grid min-h-0 grow place-items-center overflow-auto bg-white" aria-label="Browser content">
         {settings ? <SettingsPanel onClose={() => showSettings(false)} /> : panel === 'history'
-          ? <HistoryPanel onClose={() => showPanel()} onOpen={async (url) => {
-              await window.papa.openTab();
-              await window.papa.navigate(url);
-              setAddressDraft(null);
-              showPanel();
-            }} /> : active?.error
+          ? <HistoryPanel onClose={() => showPanel()} onOpen={openFromLibrary} />
+          : panel === 'bookmarks' ? <BookmarksPanel onClose={() => showPanel()} onOpen={openFromLibrary}
+              revision={bookmarkRevision} onChange={refreshBookmarks} />
+          : active?.error
           ? <section className="max-w-md px-6">
               <h1 className="mb-2 text-xl font-semibold">Page unavailable</h1>
               <p role="alert" className="mb-4 text-sm text-stone-600">{active.error}</p>
