@@ -1,8 +1,9 @@
 import { createServer } from 'node:http';
 import type { BrowserWindow, Session } from 'electron';
 import { createBrowsingView } from './browsing-profile';
+import type { PageSurface } from './page-surface';
 
-export async function verifyDesktopSmoke(window: BrowserWindow, profile: Session): Promise<void> {
+export async function verifyDesktopSmoke(window: BrowserWindow, profile: Session, surface: PageSurface): Promise<void> {
   const shellReady: unknown = await window.webContents.executeJavaScript(
     `(async () => isSecureContext
       && Boolean(document.querySelector('input[aria-label="Search Google or enter a URL"]'))
@@ -23,9 +24,13 @@ export async function verifyDesktopSmoke(window: BrowserWindow, profile: Session
   if (!address || typeof address === 'string') throw new Error('Test server has no HTTP address.');
 
   const view = createBrowsingView(profile);
-  window.contentView.addChildView(view);
-  view.setBounds({ x: 0, y: 50, width: 400, height: 300 });
+  surface.setView(view);
   try {
+    await window.webContents.executeJavaScript('window.papa.setPageBounds({ x: 0, y: 50, width: 400, height: 300 })');
+    const bounds = view.getBounds();
+    if (bounds.width !== 400 || bounds.height !== 300 || bounds.y !== 50) {
+      throw new Error('Website view did not match the requested content bounds.');
+    }
     await view.webContents.loadURL(`http://127.0.0.1:${address.port}/`);
     const siteReady: unknown = await view.webContents.executeJavaScript(
       `document.title === 'Papa Browser fixture'
@@ -35,7 +40,7 @@ export async function verifyDesktopSmoke(window: BrowserWindow, profile: Session
     );
     if (siteReady !== true || !profile.storagePath) throw new Error('Website isolation check failed.');
   } finally {
-    window.contentView.removeChildView(view);
+    surface.setView();
     view.webContents.close();
   }
 }

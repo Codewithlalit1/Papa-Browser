@@ -8,6 +8,7 @@ import { registerShellIpc } from './shell-ipc';
 import { openBrowsingProfile } from './browsing-profile';
 import { verifyDesktopSmoke } from './smoke-test';
 import { openBrowserDatabase } from './database';
+import { PageSurface } from './page-surface';
 
 registerShellScheme();
 
@@ -23,12 +24,13 @@ async function openWindow(): Promise<void> {
   serveShell(session.fromPartition(SHELL_PARTITION));
   const profile = openBrowsingProfile();
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
-  registerShellIpc(window.webContents);
+  const surface = new PageSurface(window);
+  registerShellIpc(window.webContents, surface);
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await window.loadURL(SHELL_URL);
   if (smokeTest) {
-    await verifyDesktopSmoke(window, profile);
+    await verifyDesktopSmoke(window, profile, surface);
     database.prepare('INSERT INTO settings VALUES (?, ?)').run('packaged-smoke', 'saved');
     database.close();
     const reopened = openBrowserDatabase(databasePath);

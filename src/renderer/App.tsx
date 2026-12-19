@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePageBounds } from './usePageBounds';
 
 export function App() {
   const address = useRef<HTMLInputElement>(null);
+  const page = useRef<HTMLElement>(null);
+  usePageBounds(page);
   const [version, setVersion] = useState('');
   useEffect(() => address.current?.focus(), []);
   useEffect(() => {
@@ -25,7 +28,7 @@ export function App() {
           />
         </div>
       </header>
-      <main className="grow bg-white" aria-label="Browser content" />
+      <main ref={page} className="grow bg-white" aria-label="Browser content" />
     </div>
   );
 }
