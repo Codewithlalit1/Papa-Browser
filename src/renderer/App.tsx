@@ -29,6 +29,16 @@ export function App() {
           setAddressDraft(null);
           setNavigationError('');
           await window.papa.selectTab(id);
+        }} onClose={async (id) => {
+          if (id === active?.id) {
+            setAddressDraft(null);
+            setNavigationError('');
+          }
+          await window.papa.closeTab(id);
+        }} onReopen={async () => {
+          setAddressDraft(null);
+          setNavigationError('');
+          await window.papa.reopenTab();
         }} />
         <div className="mx-auto flex max-w-6xl items-center gap-4">
           <NavigationControls tab={active} />

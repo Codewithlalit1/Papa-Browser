@@ -2,7 +2,7 @@ export type PageBounds = { x: number; y: number; width: number; height: number }
 export type NavigationState = { canGoBack: boolean; canGoForward: boolean; loading: boolean };
 export type NavigationAction = 'back' | 'forward' | 'reload' | 'stop' | 'retry';
 export type BrowserTab = NavigationState & { id: string; title: string; url: string; error?: string };
-export type BrowserSnapshot = { tabs: BrowserTab[]; activeId: string; revision: number };
+export type BrowserSnapshot = { tabs: BrowserTab[]; activeId: string; revision: number; canReopen: boolean };
 
 export type ShellApi = {
   appVersion(): Promise<string>;
@@ -11,6 +11,8 @@ export type ShellApi = {
   openTab(): Promise<void>;
   selectTab(id: string): Promise<void>;
   reorderTab(id: string, destination: number): Promise<void>;
+  closeTab(id: string): Promise<void>;
+  reopenTab(): Promise<void>;
   navigate(input: string): Promise<string | undefined>;
   navigation(action: NavigationAction): Promise<void>;
   onTabsChanged(listener: (snapshot: BrowserSnapshot) => void): () => void;

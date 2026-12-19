@@ -39,3 +39,22 @@ test('reordering preserves the active tab and rejects invalid positions', () => 
   assert.deepEqual(after.tabs, [before.tabs[2], before.tabs[0], before.tabs[1]]);
   assert.equal(after.revision, before.revision + 1);
 });
+
+test('closing selects the adjacent tab and reopening recreates the saved URL', () => {
+  const tabs = new BrowserTabs(() => {});
+  const first = tabs.active;
+  tabs.open();
+  const second = tabs.active;
+  tabs.setLocation(second, 'https://example.com/', 'Example');
+  assert.equal(tabs.close(second), true);
+  assert.equal(tabs.active, first);
+  assert.equal(tabs.snapshot().canReopen, true);
+  const reopened = tabs.reopen();
+  assert.equal(reopened.url, 'https://example.com/');
+  assert.notEqual(reopened.id, second);
+  assert.equal(tabs.active, reopened.id);
+  tabs.close(reopened.id);
+  tabs.close(first);
+  assert.equal(tabs.snapshot().tabs.length, 1);
+  assert.notEqual(tabs.active, first);
+});

@@ -19,10 +19,11 @@
 - Milestone 13. Added page loading status, the HTTP security indicator and retryable failure UI. Lint, type checks, 14 tests and a deliberately failed main-frame desktop smoke check passed.
 - Milestone 14. Added tab selection with mouse and arrow keys. Lint, type checks, 15 tests and a desktop smoke check verified that switching preserves the original website view.
 - Milestone 15. Added drag and keyboard tab reordering. Lint, type checks, 16 tests and the desktop smoke check passed.
+- Milestone 16. Added closing and reopening tabs, including selection of an adjacent tab and replacement of the final tab. Lint, type checks, 17 tests and the desktop smoke check passed.
 
 ## Pending
 
-- Milestone 16. Close tabs and reopen their previous websites.
+- Milestone 17. Open website links and popups in managed tabs.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

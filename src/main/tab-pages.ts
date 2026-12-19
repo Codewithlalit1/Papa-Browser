@@ -56,6 +56,13 @@ export class TabPages {
     this.failedAddresses.clear();
   }
 
+  close(id: string): void {
+    const page = this.get(id);
+    this.pages.delete(id);
+    this.failedAddresses.delete(id);
+    if (page && !page.webContents.isDestroyed()) page.webContents.close();
+  }
+
   private create(id: string): WebContentsView {
     const page = createBrowsingView(this.profile);
     const contents = page.webContents;

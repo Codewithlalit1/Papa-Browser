@@ -9,11 +9,15 @@ export class BrowserTabs {
   private readonly tabs = [makeTab()];
   private activeId = this.tabs[0]!.id;
   private revision = 0;
+  private readonly closed: Pick<BrowserTab, 'url' | 'title'>[] = [];
 
   constructor(private readonly onChange: (snapshot: BrowserSnapshot) => void) {}
 
   snapshot(): BrowserSnapshot {
-    return { tabs: this.tabs.map((tab) => ({ ...tab })), activeId: this.activeId, revision: this.revision };
+    return {
+      tabs: this.tabs.map((tab) => ({ ...tab })), activeId: this.activeId, revision: this.revision,
+      canReopen: this.closed.length > 0,
+    };
   }
 
   open(): void {
@@ -41,6 +45,29 @@ export class BrowserTabs {
     if (!tab) return;
     this.tabs.splice(destination, 0, tab);
     this.changed();
+  }
+
+  close(id: string): boolean {
+    const index = this.tabs.findIndex((tab) => tab.id === id);
+    if (index < 0) return false;
+    const removed = this.tabs.splice(index, 1)[0];
+    if (!removed) return false;
+    this.closed.push({ url: removed.url, title: removed.title });
+    if (this.closed.length > 20) this.closed.shift();
+    if (!this.tabs.length) this.tabs.push(makeTab());
+    if (this.activeId === id) this.activeId = this.tabs[Math.min(index, this.tabs.length - 1)]!.id;
+    this.changed();
+    return true;
+  }
+
+  reopen(): BrowserTab | undefined {
+    const previous = this.closed.pop();
+    if (!previous) return;
+    const tab = { ...makeTab(), ...previous };
+    this.tabs.push(tab);
+    this.activeId = tab.id;
+    this.changed();
+    return { ...tab };
   }
 
   setLocation(id: string, url: string, title: string): void {

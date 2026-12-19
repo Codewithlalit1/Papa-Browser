@@ -37,6 +37,14 @@ export function registerShellIpc(shell: WebContents, surface: PageSurface, tabs:
     }
     tabs.reorder(id, destination);
   });
+  handle('papa:close-tab', 1, (id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid tab ID.');
+    if (tabs.close(id)) pages.close(id);
+  });
+  handle('papa:reopen-tab', 0, async () => {
+    const tab = tabs.reopen();
+    if (tab?.url) await pages.navigate(tab.id, tab.url);
+  });
   handle('papa:navigation', 1, (action) => {
     if (action !== 'back' && action !== 'forward' && action !== 'reload' && action !== 'stop' && action !== 'retry') {
       throw new Error('Invalid navigation action.');
