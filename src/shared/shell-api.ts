@@ -1,6 +1,7 @@
 import type { ShortcutAction, ShortcutMap, ShortcutResult } from './shortcuts';
 import type { Bookmark, DownloadEntry, HistoryEntry } from './library';
 import type { Provider, ProviderStatus } from './providers';
+import type { AssistantMessage, Conversation } from './assistant';
 
 export type PageBounds = { x: number; y: number; width: number; height: number };
 export type NavigationState = { canGoBack: boolean; canGoForward: boolean; loading: boolean };
@@ -23,6 +24,9 @@ export type ShellApi = {
   providerStatus(): Promise<ProviderStatus>;
   saveProviderKey(provider: Provider, key: string): Promise<ProviderStatus>;
   removeProviderKey(provider: Provider): Promise<ProviderStatus>;
+  getConversations(): Promise<Conversation[]>;
+  createConversation(provider: Provider): Promise<Conversation>;
+  getMessages(id: string): Promise<AssistantMessage[]>;
   history(query: string, offset: number): Promise<HistoryEntry[]>;
   removeVisit(id: number): Promise<void>;
   clearHistory(): Promise<void>;

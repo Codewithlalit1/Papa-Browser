@@ -8,6 +8,7 @@ import { useShortcuts } from './useShortcuts';
 import { HistoryPanel } from './HistoryPanel';
 import { BookmarksPanel } from './BookmarksPanel';
 import { DownloadsPanel } from './DownloadsPanel';
+import { AssistantSidebar } from './AssistantSidebar';
 
 type Panel = 'settings' | 'history' | 'bookmarks' | 'downloads';
 
@@ -20,6 +21,7 @@ export function App() {
   const [addressDraft, setAddressDraft] = useState<string | null>(null);
   const [navigationError, setNavigationError] = useState('');
   const [panel, setPanel] = useState<Panel>();
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
   const [bookmarkRevision, setBookmarkRevision] = useState(0);
   const settings = panel === 'settings';
@@ -51,7 +53,7 @@ export function App() {
   useShortcuts(browser, address, () => { if (panel) showPanel(); }, () => {
     setAddressDraft(null);
     setNavigationError('');
-  });
+  }, () => setAssistantOpen((open) => !open));
   const [version, setVersion] = useState('');
   useEffect(() => address.current?.focus(), []);
   useEffect(() => {
@@ -136,11 +138,14 @@ export function App() {
             onClick={() => showPanel(panel === 'history' ? undefined : 'history')}>◷</button>
           <button type="button" className="size-8 rounded-md hover:bg-stone-200"
             aria-label="Settings" title="Settings" aria-pressed={settings} onClick={() => showSettings(!settings)}>⚙</button>
+          <button type="button" aria-pressed={assistantOpen} onClick={() => setAssistantOpen(!assistantOpen)}
+            className="shrink-0 rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm hover:bg-stone-200">Assistant</button>
         </div>
         {navigationError && <p role="alert" className="mt-2 text-sm text-red-700">{navigationError}</p>}
       </header>
       {active?.loading && <progress aria-label="Loading page" className="h-1 w-full accent-emerald-700" />}
-      <main id="page-region" ref={page} className="grid min-h-0 grow place-items-center overflow-auto bg-white" aria-label="Browser content">
+      <div className="flex min-h-0 grow">
+      <main id="page-region" ref={page} className="grid min-h-0 min-w-0 grow place-items-center overflow-auto bg-white" aria-label="Browser content">
         {settings ? <SettingsPanel onClose={() => showSettings(false)} /> : panel === 'history'
           ? <HistoryPanel onClose={() => showPanel()} onOpen={openFromLibrary} />
           : panel === 'bookmarks' ? <BookmarksPanel onClose={() => showPanel()} onOpen={openFromLibrary}
@@ -155,6 +160,8 @@ export function App() {
             </section>
           : !active?.url && <h1 className="text-3xl font-semibold">New tab</h1>}
       </main>
+      {assistantOpen && <AssistantSidebar onClose={() => setAssistantOpen(false)} />}
+      </div>
     </div>
   );
 }

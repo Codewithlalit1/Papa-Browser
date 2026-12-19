@@ -59,6 +59,13 @@ export async function verifyDesktopSmoke(
     return saved.gemini && !removed.gemini && Object.keys(saved).sort().join(',') === 'gemini,openai';
   })()`);
   if (keyStatus !== true) throw new Error('AI key settings IPC did not preserve the status-only contract.');
+  const conversationReady: unknown = await window.webContents.executeJavaScript(`(async () => {
+    const created = await window.papa.createConversation('gemini');
+    const list = await window.papa.getConversations();
+    return list.some((item) => item.id === created.id && item.provider === 'gemini')
+      && (await window.papa.getMessages(created.id)).length === 0;
+  })()`);
+  if (conversationReady !== true) throw new Error('Sidebar conversation operations failed.');
   const tabsReady: unknown = await window.webContents.executeJavaScript(
     `(async () => {
       const first = await window.papa.getTabs();

@@ -8,6 +8,7 @@ export const DEFAULT_SHORTCUTS = {
   back: 'Alt+ArrowLeft',
   forward: 'Alt+ArrowRight',
   reload: 'Ctrl+R',
+  assistant: 'Ctrl+Shift+Y',
 };
 
 export type ShortcutAction = keyof typeof DEFAULT_SHORTCUTS;
@@ -24,4 +25,5 @@ export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
   back: 'Go back',
   forward: 'Go forward',
   reload: 'Reload page',
+  assistant: 'Toggle assistant',
 };

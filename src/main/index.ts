@@ -22,6 +22,7 @@ import { installDownloadDialog } from './download-dialog';
 import { Downloads } from './downloads';
 import { DownloadStore } from './download-store';
 import { ProviderKeys } from './provider-keys';
+import { Conversations } from './conversations';
 
 registerShellScheme();
 
@@ -40,6 +41,7 @@ async function openWindow(): Promise<void> {
   const history = new BrowserHistory(database);
   const bookmarks = new Bookmarks(database);
   const keys = new ProviderKeys(database);
+  const conversations = new Conversations(database);
   const tabSession = new TabSession(settings);
   app.once('will-quit', () => { if (database.isOpen) database.close(); });
   serveShell(session.fromPartition(SHELL_PARTITION));
@@ -92,7 +94,7 @@ async function openWindow(): Promise<void> {
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
-    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys,
+    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations,
     showActive: () => showActive(tabs.snapshot()),
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());

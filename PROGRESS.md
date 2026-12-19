@@ -37,10 +37,11 @@
 - Milestone 31. Added separate Windows-backed provider key records. Lint, type checks, 25 tests and a real secure-storage save, reopen, decrypt and remove smoke check passed.
 - Milestone 32. Added masked OpenAI and Gemini key settings with independent save, replace and remove actions. Lint, type checks, 25 tests and a status-only key IPC smoke check passed.
 - Milestone 33. Added provider-bound conversations and transactional message turns in SQLite. Lint, type checks, 26 tests and the desktop smoke check passed.
+- Milestone 34. Added the docked assistant, provider selection and conversation browser. Lint, type checks, 26 tests and a real conversation IPC smoke check passed.
 
 ## Pending
 
-- Milestone 34. Build the AI sidebar and conversation controls.
+- Milestone 35. Add request-scoped streaming orchestration.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

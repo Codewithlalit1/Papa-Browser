@@ -29,6 +29,10 @@ export function validateShortcuts(input: unknown): ShortcutResult {
     const chord = normalizeChord(chords[action] ?? DEFAULT_SHORTCUTS[action]);
     if (chord === undefined) return { error: `Invalid shortcut for ${SHORTCUT_LABELS[action]}.` };
     const duplicate = used.get(chord);
+    if (duplicate && !Object.hasOwn(chords, action)) {
+      shortcuts[action] = '';
+      continue;
+    }
     if (duplicate) return { error: `${chord} is already assigned to ${SHORTCUT_LABELS[duplicate]}.` };
     if (chord) used.set(chord, action);
     shortcuts[action] = chord;

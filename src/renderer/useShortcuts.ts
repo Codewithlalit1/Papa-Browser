@@ -6,6 +6,7 @@ export function useShortcuts(
   address: RefObject<HTMLInputElement | null>,
   returnToPage: () => void,
   clearAddress: () => void,
+  toggleAssistant: () => void,
 ): void {
   useEffect(() => window.papa.onShortcut((action) => {
     switch (action) {
@@ -47,6 +48,9 @@ export function useShortcuts(
       case 'reload':
         void window.papa.navigation(action);
         break;
+      case 'assistant':
+        toggleAssistant();
+        break;
     }
-  }), [address, browser, returnToPage, clearAddress]);
+  }), [address, browser, returnToPage, clearAddress, toggleAssistant]);
 }

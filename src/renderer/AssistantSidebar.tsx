@@ -1,0 +1,88 @@
+import { useEffect, useState } from 'react';
+import type { AssistantMessage, Conversation } from '../shared/assistant';
+import { isProvider, PROVIDER_NAMES, PROVIDERS, type Provider } from '../shared/providers';
+
+export function AssistantSidebar({ onClose }: { onClose: () => void }) {
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [selected, setSelected] = useState<string>();
+  const [provider, setProvider] = useState<Provider>('openai');
+  const [messages, setMessages] = useState<AssistantMessage[]>([]);
+  const [draft, setDraft] = useState('');
+  const [error, setError] = useState('');
+  const current = conversations.find((item) => item.id === selected);
+
+  useEffect(() => {
+    let active = true;
+    void window.papa.getConversations().then((items) => {
+      if (active) {
+        setConversations(items);
+        setSelected(items[0]?.id);
+      }
+    }, () => { if (active) setError('Unable to read conversations.'); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    setMessages([]);
+    setDraft('');
+    if (!selected) return;
+    let active = true;
+    void window.papa.getMessages(selected).then(
+      (items) => { if (active) setMessages(items); },
+      () => { if (active) setError('Unable to read messages.'); },
+    );
+    return () => { active = false; };
+  }, [selected]);
+
+  async function create() {
+    setError('');
+    try {
+      const next = await window.papa.createConversation(provider);
+      setConversations((items) => [next, ...items]);
+      setSelected(next.id);
+    } catch { setError('Unable to create a conversation.'); }
+  }
+
+  return (
+    <aside aria-label="AI assistant"
+      className="flex w-[min(26rem,42vw)] shrink-0 flex-col border-l border-stone-200 bg-stone-50">
+      <div className="flex items-center justify-between border-b border-stone-200 px-4 py-3">
+        <h1 className="font-semibold">Assistant</h1>
+        <button type="button" className="size-7 rounded hover:bg-stone-200" aria-label="Close assistant" onClick={onClose}>×</button>
+      </div>
+      <div className="space-y-2 border-b border-stone-200 p-3">
+        <div className="flex gap-2">
+          <select aria-label="Provider for new conversation" value={provider} className="min-w-0 grow rounded border border-stone-300 bg-white px-2 text-sm"
+            onChange={(event) => { if (isProvider(event.target.value)) setProvider(event.target.value); }}>
+            {PROVIDERS.map((item) => <option key={item} value={item}>{PROVIDER_NAMES[item]}</option>)}
+          </select>
+          <button type="button" className="rounded bg-stone-900 px-2 py-1.5 text-sm text-white"
+            onClick={() => { void create(); }}>New conversation</button>
+        </div>
+        {conversations.length > 0 && (
+          <select aria-label="Conversation" value={selected ?? ''}
+            className="w-full rounded border border-stone-300 bg-white px-2 py-1.5 text-sm"
+            onChange={(event) => setSelected(event.target.value)}>
+            {conversations.map((item) => (
+              <option key={item.id} value={item.id}>{item.title} · {PROVIDER_NAMES[item.provider]}</option>
+            ))}
+          </select>
+        )}
+      </div>
+      {error && <p role="alert" className="px-3 pt-3 text-sm text-red-700">{error}</p>}
+      <div className="min-h-0 grow overflow-auto p-3">
+        {messages.map((message) => (
+          <div key={message.id} className={`mb-3 rounded-lg p-3 text-sm ${message.role === 'user' ? 'bg-stone-200' : 'bg-white'}`}>
+            <p className="mb-1 text-xs font-semibold">{message.role === 'user' ? 'You' : current && PROVIDER_NAMES[current.provider]}</p>
+            <p className="whitespace-pre-wrap break-words">{message.text}</p>
+          </div>
+        ))}
+      </div>
+      {current && <div className="border-t border-stone-200 p-3">
+        <textarea aria-label={`Message to ${PROVIDER_NAMES[current.provider]}`} value={draft}
+          className="min-h-20 w-full resize-y rounded-md border border-stone-300 bg-white px-3 py-2 text-sm"
+          onChange={(event) => setDraft(event.target.value)} />
+      </div>}
+    </aside>
+  );
+}
