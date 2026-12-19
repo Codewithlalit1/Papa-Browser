@@ -27,6 +27,10 @@ export class TabPages {
     return this.pages.get(id);
   }
 
+  owns(contents: WebContents): boolean {
+    return [...this.pages.values()].some((page) => page.webContents === contents);
+  }
+
   async navigate(id: string, address: string): Promise<void> {
     const page = this.get(id) ?? this.create(id);
     this.show(id);

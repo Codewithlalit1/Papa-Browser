@@ -1,6 +1,8 @@
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import type { BrowserWindow, Session } from 'electron';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { app, type BrowserWindow, type DownloadItem, type Session, type WebContents } from 'electron';
 import { clearSiteData, createBrowsingView } from './browsing-profile';
 import type { PageSurface } from './page-surface';
 import type { BrowserTabs } from './browser-tabs';
@@ -20,6 +22,24 @@ export async function verifyProfileCookies(profile: Session, phase: 'seed' | 've
   if (restored[0]?.value !== 'fixture') throw new Error('Persistent site cookie missing after restart.');
   await clearSiteData(profile);
   if ((await profile.cookies.get({ url, name })).length) throw new Error('Site-data clearing left a cookie behind.');
+}
+
+async function verifyDownload(profile: Session, contents: WebContents, url: string): Promise<void> {
+  const destination = join(app.getPath('userData'), 'papa-fixture.txt');
+  profile.once('will-download', (_event, item) => {
+    // The smoke test supplies the path that the user would choose in the native save dialog.
+    if (item.getSaveDialogOptions().title === 'Save download') item.setSavePath(destination);
+    else item.cancel();
+  });
+  const started = once(profile, 'will-download', { signal: AbortSignal.timeout(8000) });
+  contents.downloadURL(url);
+  const [, raw] = await started;
+  const item = raw as DownloadItem;
+  const outcome = item.getState() === 'progressing'
+    ? (await once(item, 'done', { signal: AbortSignal.timeout(8000) }))[1] : item.getState();
+  if (outcome !== 'completed' || await readFile(destination, 'utf8') !== 'Papa Browser fixture download') {
+    throw new Error('The browser did not save the fixture file to the selected destination.');
+  }
 }
 
 export async function verifyDesktopSmoke(
@@ -43,6 +63,14 @@ export async function verifyDesktopSmoke(
   if (tabsReady !== true) throw new Error('Opening a new tab failed.');
 
   await using server = createServer((request, response) => {
+    if (request.url === '/download') {
+      response.writeHead(200, {
+        'Content-Type': 'text/plain',
+        'Content-Disposition': 'attachment; filename="papa-fixture.txt"',
+      });
+      response.end('Papa Browser fixture download');
+      return;
+    }
     if (request.url === '/missing') {
       response.destroy();
       return;
@@ -118,6 +146,7 @@ export async function verifyDesktopSmoke(
   if (popup.getURL() !== popupUrl || isolated !== true) {
     throw new Error('The managed popup did not keep the expected website context.');
   }
+  await verifyDownload(profile, popup, new URL('/download', url).href);
   await window.webContents.executeJavaScript(`window.papa.navigate(${JSON.stringify(new URL('/missing', url).href)})`);
   if (!tabs.snapshot().tabs.find((tab) => tab.id === tabs.active)?.error) {
     throw new Error('A failed main-frame load did not reach the active tab.');

@@ -18,6 +18,7 @@ import type { BrowserSnapshot } from '../shared/shell-api';
 import { BrowserShortcuts } from './browser-shortcuts';
 import { BrowserHistory } from './browser-history';
 import { Bookmarks } from './bookmarks';
+import { installDownloadDialog } from './download-dialog';
 
 registerShellScheme();
 
@@ -82,6 +83,7 @@ async function openWindow(): Promise<void> {
     window.focus();
   });
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
+  installDownloadDialog(profile, (contents) => pages.owns(contents));
   registerShellIpc(window.webContents, {
     surface, tabs, pages, profile, shortcuts, history, bookmarks,
     showActive: () => showActive(tabs.snapshot()),
