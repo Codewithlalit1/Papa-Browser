@@ -15,6 +15,7 @@ import { installSitePermissions } from './site-permissions';
 import { SettingsStore } from './settings-store';
 import { TabSession } from './tab-session';
 import type { BrowserSnapshot } from '../shared/shell-api';
+import { BrowserShortcuts } from './browser-shortcuts';
 
 registerShellScheme();
 
@@ -41,6 +42,8 @@ async function openWindow(): Promise<void> {
     return;
   }
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
+  const shortcuts = new BrowserShortcuts(window.webContents);
+  shortcuts.attach(window.webContents);
   const surface = new PageSurface(window);
   function showActive(snapshot: BrowserSnapshot): void {
     const active = snapshot.tabs.find((tab) => tab.id === snapshot.activeId);
@@ -62,6 +65,7 @@ async function openWindow(): Promise<void> {
     (id, error) => tabs.setPageError(id, error),
     (activate) => tabs.open(activate),
     (id) => { tabs.close(id); },
+    (contents) => shortcuts.attach(contents),
   );
   tabSession.save(tabs.snapshot());
   window.once('close', () => pages.dispose());

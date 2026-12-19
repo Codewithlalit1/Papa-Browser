@@ -25,10 +25,11 @@
 - Milestone 19. Persisted ordered tabs, committed URLs and active selection in SQLite. Lint, type checks, 19 tests and the desktop smoke check passed.
 - Milestone 20. Restored selected and background tabs from SQLite, with only the active page loading on startup. Lint, type checks, 20 tests including a cross-process storage check, and the desktop smoke check passed.
 - Milestone 21. Added site-data clearing and verified a persistent login cookie across two separate Electron launches. Lint, type checks, 20 tests and both desktop smoke scenarios passed.
+- Milestone 22. Registered app-focused keyboard commands on both shell and website web contents. Lint, type checks, 21 tests and the desktop smoke check passed.
 
 ## Pending
 
-- Milestone 22. Dispatch browser shortcuts while the app has focus.
+- Milestone 23. Persist configurable keyboard shortcuts and validate conflicts.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

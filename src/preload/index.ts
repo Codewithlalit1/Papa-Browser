@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import type { BrowserSnapshot, ShellApi } from '../shared/shell-api';
+import type { ShortcutAction } from '../shared/shortcuts';
 
 const api: ShellApi = {
   appVersion: () => ipcRenderer.invoke('papa:app-version'),
@@ -13,6 +14,11 @@ const api: ShellApi = {
   openInDefaultBrowser: () => ipcRenderer.invoke('papa:open-default-browser'),
   setPageVisible: (visible) => ipcRenderer.invoke('papa:page-visible', visible),
   clearSiteData: () => ipcRenderer.invoke('papa:clear-site-data'),
+  onShortcut: (listener) => {
+    const handler = (_event: IpcRendererEvent, action: ShortcutAction) => listener(action);
+    ipcRenderer.on('papa:shortcut', handler);
+    return () => ipcRenderer.removeListener('papa:shortcut', handler);
+  },
   navigate: (input) => ipcRenderer.invoke('papa:navigate', input),
   navigation: (action) => ipcRenderer.invoke('papa:navigation', action),
   onTabsChanged: (listener) => {

@@ -1,4 +1,4 @@
-import type { BrowserWindowConstructorOptions, Session, WebContentsView } from 'electron';
+import type { BrowserWindowConstructorOptions, Session, WebContents, WebContentsView } from 'electron';
 import { createBrowsingView, guestPreferences } from './browsing-profile';
 import type { PageSurface } from './page-surface';
 import { websiteUrl } from './address';
@@ -16,6 +16,7 @@ export class TabPages {
     private readonly onError: (id: string, error?: string) => void,
     private readonly onOpenTab: (activate: boolean) => string,
     private readonly onClosedTab: (id: string) => void,
+    private readonly onCreatePage: (contents: WebContents) => void,
   ) {}
 
   show(id?: string): void {
@@ -66,6 +67,7 @@ export class TabPages {
   private create(id: string, popup?: BrowserWindowConstructorOptions): WebContentsView {
     const page = createBrowsingView(this.profile, popup);
     const contents = page.webContents;
+    this.onCreatePage(contents);
     this.pages.set(id, page);
     contents.setWindowOpenHandler((details) => {
       if (details.url !== 'about:blank' && !websiteUrl(details.url)) return { action: 'deny' };

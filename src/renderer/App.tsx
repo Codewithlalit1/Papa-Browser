@@ -4,6 +4,7 @@ import { useBrowserTabs } from './useBrowserTabs';
 import { NavigationControls } from './NavigationControls';
 import { TabStrip } from './TabStrip';
 import { SettingsPanel } from './SettingsPanel';
+import { useShortcuts } from './useShortcuts';
 
 export function App() {
   const address = useRef<HTMLInputElement>(null);
@@ -18,6 +19,10 @@ export function App() {
     setSettings(open);
     void window.papa.setPageVisible(!open);
   }
+  useShortcuts(browser, address, () => { if (settings) showSettings(false); }, () => {
+    setAddressDraft(null);
+    setNavigationError('');
+  });
   const [version, setVersion] = useState('');
   useEffect(() => address.current?.focus(), []);
   useEffect(() => {
