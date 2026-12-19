@@ -81,6 +81,7 @@ async function openWindow(): Promise<void> {
     return;
   }
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
+  if (process.platform === 'win32') window.setContentProtection(true);
   const microphone = new AssistantMicrophone(shellSession, window.webContents);
   const assistant = new AssistantService(conversations, keys, { openai: streamOpenAI, gemini: streamGemini }, (event) => {
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:assistant-event', event);

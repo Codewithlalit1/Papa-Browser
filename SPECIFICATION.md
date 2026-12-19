@@ -24,7 +24,9 @@ Submissions show text as it streams and allow cancellation or user-initiated ret
 
 Use a user action to capture the visible active-tab viewport. Preview it in the sidebar and send it with a prompt only after confirmation. Keep the attachment in RAM and clear it on discard, send completion or conversation dismissal. Never capture the desktop or another window through the assistant.
 
-Use a user action to request microphone access. Show a recording indicator and duration. Stop on user action, two-minute limit, device loss, sidebar dismissal or exit. The recording can be discarded or explicitly sent to the selected provider for transcription. The resulting text is editable in the composer before sending a chat request. Keep raw audio in memory. Exclude covert recording, proctoring bypass and screen-sharing evasion.
+Use a user action to request microphone access. Show a recording indicator and duration. Stop on user action, two-minute limit, device loss, sidebar dismissal or exit. The recording can be discarded or explicitly sent to the selected provider for transcription. The resulting text is editable in the composer before sending a chat request. Keep raw audio in memory. Exclude covert recording and proctoring bypass.
+
+Enable Windows capture protection for the Papa Browser window, including its assistant sidebar. Verify capture behavior in Google Meet and Zoom before treating it as supported for a particular sharing mode.
 
 ### Shortcut-based AI Listener
 
