@@ -16,6 +16,7 @@ import type { Conversations } from './conversations';
 import type { AssistantService } from './assistant-service';
 import type { PageCapture } from './page-capture';
 import type { AssistantMicrophone } from './assistant-microphone';
+import type { Transcription } from './transcription';
 
 export type ShellHandler = (channel: string, argc: number, call: (...args: unknown[]) => unknown) => void;
 
@@ -39,12 +40,13 @@ type ShellServices = {
   assistant: AssistantService;
   capture: PageCapture;
   microphone: AssistantMicrophone;
+  transcription: Transcription;
   showActive(): void;
 };
 
 export function registerShellIpc(shell: WebContents, services: ShellServices): void {
   const { surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations,
-    assistant, capture, microphone, showActive } = services;
+    assistant, capture, microphone, transcription, showActive } = services;
   const channels: string[] = [];
   const handle: ShellHandler = (channel, argc, call) => {
     channels.push(channel);
@@ -59,6 +61,10 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid microphone request.');
     microphone.disarm(id);
   });
+  handle('papa:transcribe-microphone', 2, (id, wav) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
+    return transcription.send(id, wav);
+  });
   handle('papa:conversations', 0, () => conversations.list());
   handle('papa:selected-conversation', 0, () => conversations.selected());
   handle('papa:select-conversation', 1, (id) => {
@@ -68,6 +74,7 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
   handle('papa:delete-conversation', 1, (id) => {
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');
     assistant.stop(id);
+    transcription.stop(id);
     capture.discard(id);
     conversations.remove(id);
     return conversations.selected();

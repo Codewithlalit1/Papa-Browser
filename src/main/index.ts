@@ -24,10 +24,11 @@ import { DownloadStore } from './download-store';
 import { ProviderKeys } from './provider-keys';
 import { Conversations } from './conversations';
 import { AssistantService } from './assistant-service';
-import { streamOpenAI } from './openai';
+import { streamOpenAI, transcribeOpenAI } from './openai';
 import { streamGemini } from './gemini';
 import { PageCapture } from './page-capture';
 import { AssistantMicrophone } from './assistant-microphone';
+import { Transcription } from './transcription';
 
 registerShellScheme();
 
@@ -52,6 +53,7 @@ async function openWindow(): Promise<void> {
   const bookmarks = new Bookmarks(database);
   const keys = new ProviderKeys(database);
   const conversations = new Conversations(database);
+  const transcription = new Transcription(conversations, keys, { openai: transcribeOpenAI });
   conversations.restoreInterrupted();
   const tabSession = new TabSession(settings);
   app.once('will-quit', () => { if (database.isOpen) database.close(); });
@@ -104,7 +106,10 @@ async function openWindow(): Promise<void> {
   const capture = new PageCapture(() => pages.captureSource(tabs.active));
   tabSession.save(tabs.snapshot());
   window.once('close', () => pages.dispose());
-  window.once('close', () => assistant.interruptAll());
+  window.once('close', () => {
+    assistant.interruptAll();
+    transcription.stopAll();
+  });
   app.on('second-instance', () => {
     if (window.isMinimized()) window.restore();
     window.focus();
@@ -112,7 +117,8 @@ async function openWindow(): Promise<void> {
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
-    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations, assistant, capture, microphone,
+    surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations,
+    assistant, capture, microphone, transcription,
     showActive: () => showActive(tabs.snapshot()),
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());

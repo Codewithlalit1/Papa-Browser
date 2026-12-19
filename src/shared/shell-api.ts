@@ -1,7 +1,7 @@
 import type { ShortcutAction, ShortcutMap, ShortcutResult } from './shortcuts';
 import type { Bookmark, DownloadEntry, HistoryEntry } from './library';
 import type { Provider, ProviderStatus } from './providers';
-import type { AssistantEvent, AssistantMessage, CapturePreview, Conversation } from './assistant';
+import type { AssistantEvent, AssistantMessage, CapturePreview, Conversation, TranscriptResult } from './assistant';
 
 export type PageBounds = { x: number; y: number; width: number; height: number };
 export type NavigationState = { canGoBack: boolean; canGoForward: boolean; loading: boolean };
@@ -38,6 +38,7 @@ export type ShellApi = {
   discardCapture(id: string): Promise<void>;
   armMicrophone(): Promise<string>;
   disarmMicrophone(id: string): Promise<void>;
+  transcribeMicrophone(id: string, wav: ArrayBuffer): Promise<TranscriptResult>;
   history(query: string, offset: number): Promise<HistoryEntry[]>;
   removeVisit(id: number): Promise<void>;
   clearHistory(): Promise<void>;

@@ -1,7 +1,23 @@
-import type { ChatRequest } from './provider-adapter';
-import { postJson, ProviderError, streamEvents } from './provider-http';
+import type { ChatRequest, SpeechRequest } from './provider-adapter';
+import { checkProviderResponse, postJson, ProviderError, streamEvents } from './provider-http';
 
 export const OPENAI_CHAT_MODEL = 'gpt-5.4-mini';
+export const OPENAI_SPEECH_MODEL = 'gpt-transcribe';
+
+export async function transcribeOpenAI(request: SpeechRequest, fetcher: typeof fetch = fetch): Promise<string> {
+  const body = new FormData();
+  body.set('model', OPENAI_SPEECH_MODEL);
+  body.set('file', new Blob([request.wav], { type: 'audio/wav' }), 'microphone.wav');
+  const response = await checkProviderResponse(await fetcher('https://api.openai.com/v1/audio/transcriptions', {
+    method: 'POST', headers: { Authorization: `Bearer ${request.key}` },
+    body, signal: request.signal, redirect: 'error',
+  }));
+  const result: unknown = await response.json();
+  if (!result || typeof result !== 'object' || !('text' in result) || typeof result.text !== 'string') {
+    throw new ProviderError('OpenAI returned an invalid transcript.');
+  }
+  return result.text;
+}
 
 export async function* streamOpenAI(request: ChatRequest, fetcher: typeof fetch = fetch): AsyncGenerator<string> {
   const response = await postJson(fetcher, 'https://api.openai.com/v1/responses',

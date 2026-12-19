@@ -7,6 +7,10 @@ export async function postJson(
     method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
     body: JSON.stringify(body), signal, redirect: 'error',
   });
+  return checkProviderResponse(response);
+}
+
+export async function checkProviderResponse(response: Response): Promise<Response> {
   if (response.ok) return response;
   await response.body?.cancel().catch(() => {});
   if (response.status === 401 || response.status === 403) throw new ProviderError('The provider rejected this API key or its permissions.');

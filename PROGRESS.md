@@ -48,10 +48,11 @@
 - Milestone 42. Added confirmed Gemini screenshot requests and recovered transient Chromium capture errors. Lint, type checks, 34 tests and the desktop screenshot smoke check passed.
 - Milestone 43. Added explicit microphone permission, recording indicator, stop, discard and device cleanup. Lint, type checks, 34 tests and a synthetic-device smoke check verified denial before permission and access after arming.
 - Milestone 44. Converted finished microphone recordings to bounded 16 kHz mono PCM WAV in memory. Lint, type checks, 36 tests and the desktop smoke check passed.
+- Milestone 45. Added OpenAI microphone transcription and editable composer output. Lint, type checks, 37 tests including multipart WAV verification, and the desktop smoke check passed.
 
 ## Pending
 
-- Milestone 45. Connect explicitly submitted recordings to OpenAI transcription.
+- Milestone 46. Add Gemini transcription to the same microphone flow.
 - Verify the Windows installer, ChatGPT sign-in, and both live AI providers as their milestones are reached.
 
 ## Known issues

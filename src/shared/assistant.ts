@@ -13,3 +13,4 @@ export type AssistantMessage = {
 };
 export type AssistantEvent = { requestId: string; message: AssistantMessage };
 export type CapturePreview = { id: string; dataUrl: string } | { error: string };
+export type TranscriptResult = { text: string } | { error: string };
