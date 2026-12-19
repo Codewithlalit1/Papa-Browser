@@ -6,16 +6,18 @@ import type { NavigationAction, NavigationState } from '../shared/shell-api';
 
 export class TabPages {
   private readonly pages = new Map<string, WebContentsView>();
+  private readonly failedAddresses = new Map<string, string>();
 
   constructor(
     private readonly profile: Session,
     private readonly surface: PageSurface,
     private readonly onLocation: (id: string, url: string, title: string) => void,
     private readonly onNavigation: (id: string, state: NavigationState) => void,
+    private readonly onError: (id: string, error?: string) => void,
   ) {}
 
-  show(id: string): void {
-    this.surface.setView(this.pages.get(id));
+  show(id?: string): void {
+    this.surface.setView(id ? this.pages.get(id) : undefined);
   }
 
   get(id: string): WebContentsView | undefined {
@@ -25,7 +27,9 @@ export class TabPages {
   async navigate(id: string, address: string): Promise<void> {
     const page = this.get(id) ?? this.create(id);
     this.show(id);
-    await page.webContents.loadURL(address);
+    await page.webContents.loadURL(address).catch(() => {
+      // Chromium reports the main-frame failure through did-fail-load.
+    });
   }
 
   control(id: string, action: NavigationAction): void {
@@ -37,6 +41,11 @@ export class TabPages {
       case 'forward': if (history.canGoForward()) history.goForward(); break;
       case 'reload': contents.reload(); break;
       case 'stop': contents.stop(); break;
+      case 'retry': {
+        const last = this.failedAddresses.get(id) ?? contents.getURL();
+        if (websiteUrl(last)) void this.navigate(id, last);
+        break;
+      }
     }
   }
 
@@ -44,6 +53,7 @@ export class TabPages {
     this.surface.setView();
     for (const page of this.pages.values()) page.webContents.close();
     this.pages.clear();
+    this.failedAddresses.clear();
   }
 
   private create(id: string): WebContentsView {
@@ -64,6 +74,20 @@ export class TabPages {
     contents.on('page-title-updated', report);
     contents.on('did-start-loading', navigation);
     contents.on('did-stop-loading', navigation);
+    contents.on('did-start-navigation', (details) => {
+      if (details.isMainFrame && !details.isSameDocument) {
+        this.failedAddresses.delete(id);
+        this.onError(id);
+      }
+    });
+    contents.on('did-fail-load', (_event, code, _description, url, mainFrame) => {
+      if (!mainFrame || code === -3) return;
+      this.failedAddresses.set(id, url);
+      this.onError(id, 'The site could not be reached. Check the address and try again.');
+    });
+    contents.on('render-process-gone', () => {
+      this.onError(id, 'The page stopped responding.');
+    });
     contents.on('will-navigate', (event, url) => { if (!websiteUrl(url)) event.preventDefault(); });
     contents.on('will-redirect', (event, url) => { if (!websiteUrl(url)) event.preventDefault(); });
     return page;

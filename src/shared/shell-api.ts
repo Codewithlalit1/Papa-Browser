@@ -1,7 +1,7 @@
 export type PageBounds = { x: number; y: number; width: number; height: number };
 export type NavigationState = { canGoBack: boolean; canGoForward: boolean; loading: boolean };
-export type NavigationAction = 'back' | 'forward' | 'reload' | 'stop';
-export type BrowserTab = NavigationState & { id: string; title: string; url: string };
+export type NavigationAction = 'back' | 'forward' | 'reload' | 'stop' | 'retry';
+export type BrowserTab = NavigationState & { id: string; title: string; url: string; error?: string };
 export type BrowserSnapshot = { tabs: BrowserTab[]; activeId: string; revision: number };
 
 export type ShellApi = {

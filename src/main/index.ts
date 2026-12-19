@@ -28,12 +28,14 @@ async function openWindow(): Promise<void> {
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
   const surface = new PageSurface(window);
   const tabs = new BrowserTabs((snapshot) => {
-    pages.show(snapshot.activeId);
+    const active = snapshot.tabs.find((tab) => tab.id === snapshot.activeId);
+    pages.show(active?.error ? undefined : active?.id);
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:tabs-changed', snapshot);
   });
   const pages = new TabPages(
     profile, surface, (id, url, title) => tabs.setLocation(id, url, title),
     (id, state) => tabs.setNavigationState(id, state),
+    (id, error) => tabs.setPageError(id, error),
   );
   window.once('close', () => pages.dispose());
   registerShellIpc(window.webContents, surface, tabs, pages);

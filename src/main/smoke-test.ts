@@ -26,7 +26,11 @@ export async function verifyDesktopSmoke(
   );
   if (tabsReady !== true) throw new Error('Opening a new tab failed.');
 
-  await using server = createServer((_req, response) => {
+  await using server = createServer((request, response) => {
+    if (request.url === '/missing') {
+      response.destroy();
+      return;
+    }
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     response.end('<!doctype html><title>Papa Browser fixture</title>');
   });
@@ -72,5 +76,9 @@ export async function verifyDesktopSmoke(
   await back;
   if (activePage.webContents.getURL() !== url || !activePage.webContents.navigationHistory.canGoForward()) {
     throw new Error('Chromium back and forward state did not match the visited pages.');
+  }
+  await window.webContents.executeJavaScript(`window.papa.navigate(${JSON.stringify(new URL('/missing', url).href)})`);
+  if (!tabs.snapshot().tabs.find((tab) => tab.id === tabs.active)?.error) {
+    throw new Error('A failed main-frame load did not reach the active tab.');
   }
 }

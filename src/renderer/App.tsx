@@ -49,7 +49,11 @@ export function App() {
               else setAddressDraft(null);
             }).catch(() => setNavigationError('Unable to load this page.'));
           }}>
-            <input
+            <div className="flex items-center gap-2">
+              {active?.url.startsWith('http:') && (
+                <span className="shrink-0 text-xs font-medium text-amber-800">Not secure</span>
+              )}
+              <input
               ref={address}
               aria-label="Search Google or enter a URL"
               className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm"
@@ -58,13 +62,22 @@ export function App() {
               autoComplete="off"
               value={addressDraft ?? active?.url ?? ''}
               onChange={(event) => setAddressDraft(event.target.value)}
-            />
+              />
+            </div>
           </form>
         </div>
         {navigationError && <p role="alert" className="mt-2 text-sm text-red-700">{navigationError}</p>}
       </header>
+      {active?.loading && <progress aria-label="Loading page" className="h-1 w-full accent-emerald-700" />}
       <main ref={page} className="grid grow place-items-center bg-white" aria-label="Browser content">
-        {!active?.url && <h1 className="text-3xl font-semibold">New tab</h1>}
+        {active?.error
+          ? <section className="max-w-md px-6">
+              <h1 className="mb-2 text-xl font-semibold">Page unavailable</h1>
+              <p role="alert" className="mb-4 text-sm text-stone-600">{active.error}</p>
+              <button type="button" onClick={() => { void window.papa.navigation('retry'); }}
+                className="rounded-md bg-stone-900 px-3 py-2 text-sm text-white">Try again</button>
+            </section>
+          : !active?.url && <h1 className="text-3xl font-semibold">New tab</h1>}
       </main>
     </div>
   );

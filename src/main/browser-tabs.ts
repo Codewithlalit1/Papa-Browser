@@ -42,6 +42,13 @@ export class BrowserTabs {
     this.changed();
   }
 
+  setPageError(id: string, error?: string): void {
+    const tab = this.tabs.find((item) => item.id === id);
+    if (!tab || tab.error === error) return;
+    tab.error = error;
+    this.changed();
+  }
+
   private changed(): void {
     this.revision++;
     this.onChange(this.snapshot());
