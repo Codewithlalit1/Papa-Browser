@@ -91,8 +91,9 @@ export async function verifyDesktopSmoke(window: BrowserWindow, services: SmokeS
     for (let ticks = 0; ticks < 100; ticks++) {
       const keys = ['openai', 'gemini'].every((provider) =>
         document.querySelector('input[type="password"]#key-' + provider));
-      const shortcuts = Array.from(document.querySelectorAll('input'))
-        .some((input) => input.value === 'Ctrl+Enter');
+      const bindings = await window.papa.getShortcuts();
+      const shortcuts = Object.entries(bindings).every(([action, chord]) =>
+        document.querySelector('input[name="' + action + '"]')?.value === chord);
       if (keys && shortcuts) {
         button('Back to browser').click();
         return true;

@@ -66,6 +66,7 @@
 - Added a persistent Windows taskbar toggle in Appearance. Existing settings default to showing the taskbar button. Lint, type checks, all 41 tests and the Windows smoke checks for setting changes and opacity shortcuts passed.
 - Hardened Page Up and Page Down shortcut matching and show opacity feedback at both limits. Added customizable Alt+Page Up and Alt+Page Down for scrolling the active website. Lint, type checks, all 41 tests and the Windows smoke test using Chromium key events passed.
 - Changed the opacity and website scrolling defaults to letter keys. Saved Page-key defaults migrate automatically and remain secondary bindings when available. Lint, type checks, all 42 tests, and source and packaged Windows shortcut smoke checks passed.
+- Grouped the in-app shortcut list into window controls, browsing, and assistant and screenshots. The Windows smoke check verifies that every editable binding shown in the app matches its current configured value. Lint, type checks, and all 42 tests passed.
 
 ## Windows release artifact
 
