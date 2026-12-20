@@ -3,6 +3,7 @@ import type { BrowserSnapshot, ShellApi } from '../shared/shell-api';
 import type { ShortcutAction } from '../shared/shortcuts';
 import type { DownloadEntry } from '../shared/library';
 import type { AssistantEvent } from '../shared/assistant';
+import type { Appearance } from '../shared/appearance';
 
 const api: ShellApi = {
   appVersion: () => ipcRenderer.invoke('papa:app-version'),
@@ -32,6 +33,11 @@ const api: ShellApi = {
   copyPage: (id) => ipcRenderer.invoke('papa:copy-page', id),
   getAppearance: () => ipcRenderer.invoke('papa:appearance'),
   saveAppearance: (appearance) => ipcRenderer.invoke('papa:save-appearance', appearance),
+  onAppearanceChanged: (listener) => {
+    const handler = (_event: IpcRendererEvent, appearance: Appearance) => listener(appearance);
+    ipcRenderer.on('papa:appearance-changed', handler);
+    return () => ipcRenderer.removeListener('papa:appearance-changed', handler);
+  },
   discardCapture: (id) => ipcRenderer.invoke('papa:discard-capture', id),
   armMicrophone: () => ipcRenderer.invoke('papa:arm-microphone'),
   disarmMicrophone: (id) => ipcRenderer.invoke('papa:disarm-microphone', id),

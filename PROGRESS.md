@@ -60,6 +60,7 @@
 - Added the Windows-wide Ctrl+backslash visibility shortcut and Start menu recovery for hidden windows. Lint, type checks, 41 tests and the window hide/restore smoke check passed. Windows rejected hotkey registration while Cheating Daddy was running, so physical key delivery remains to be verified with the shortcut free.
 - Made Ctrl+Shift+U copy the active website screenshot as a PNG from the browser, with an attachment preview when the assistant has a conversation ready. Lint, type checks, 41 tests and the standard Windows smoke check passed. The optional clipboard smoke check stopped before capture because the Windows clipboard contained existing data.
 - Changed Ctrl+Shift+U to prompt for another desktop window and added persistent theme, window opacity and assistant response font size settings. Lint, type checks, 41 tests and the Windows smoke check passed, including the live opacity check.
+- Added customizable Ctrl+Shift+Page Up and Ctrl+Shift+Page Down bindings. They adjust saved opacity by five percentage points. Lint, type checks, 41 tests and the Windows smoke check for both bindings passed.
 
 ## Windows release artifact
 

@@ -20,6 +20,8 @@ export const DEFAULT_SHORTCUTS = {
   'scroll-response-up': 'Ctrl+Shift+ArrowUp',
   'scroll-response-down': 'Ctrl+Shift+ArrowDown',
   'delete-conversation': 'Ctrl+Shift+E',
+  'increase-opacity': 'Ctrl+Shift+PageUp',
+  'decrease-opacity': 'Ctrl+Shift+PageDown',
 };
 
 export type ShortcutAction = keyof typeof DEFAULT_SHORTCUTS;
@@ -48,4 +50,6 @@ export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
   'scroll-response-up': 'Scroll AI responses up',
   'scroll-response-down': 'Scroll AI responses down',
   'delete-conversation': 'Confirm deletion of current conversation',
+  'increase-opacity': 'Increase window opacity',
+  'decrease-opacity': 'Decrease window opacity',
 };

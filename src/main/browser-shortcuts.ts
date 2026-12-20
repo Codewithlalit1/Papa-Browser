@@ -12,7 +12,7 @@ function normalizeChord(value: unknown): string | undefined {
   if (!value.trim()) return '';
   const tokens = value.toUpperCase().split('+').map((token) => token.trim());
   const last = tokens.pop();
-  const named = ['Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape', 'Enter', '[', ']'];
+  const named = ['Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Escape', 'Enter', '[', ']'];
   const namedKey = named.find((key) => key.toUpperCase() === last);
   const key = namedKey ?? (last && /^(?:[A-Z0-9]|F(?:[1-9]|1[0-2]))$/.test(last) ? last : undefined);
   if (!key || new Set(tokens).size !== tokens.length

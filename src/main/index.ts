@@ -17,6 +17,7 @@ import { SettingsStore } from './settings-store';
 import { TabSession } from './tab-session';
 import type { BrowserSnapshot } from '../shared/shell-api';
 import { BrowserShortcuts } from './browser-shortcuts';
+import { createAppearanceSettings } from './appearance-settings';
 import { moveWindowShortcut, registerVisibilityShortcut, revealBrowserWindow, toggleBrowserVisibility } from './window-shortcuts';
 import { BrowserHistory } from './browser-history';
 import { Bookmarks } from './bookmarks';
@@ -90,7 +91,9 @@ async function openWindow(): Promise<void> {
   const downloads = new Downloads(new DownloadStore(database), (entries) => {
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:downloads-changed', entries);
   });
-  const shortcuts = new BrowserShortcuts(window.webContents, settings, (action) => moveWindowShortcut(window, action));
+  const appearance = createAppearanceSettings(window, settings);
+  const shortcuts = new BrowserShortcuts(window.webContents, settings,
+    (action) => appearance.handleShortcut(action) || moveWindowShortcut(window, action));
   shortcuts.attach(window.webContents);
   const surface = new PageSurface(window);
   function showActive(snapshot: BrowserSnapshot): void {
@@ -130,7 +133,7 @@ async function openWindow(): Promise<void> {
   installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
     surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations,
-    assistant, capture, microphone, transcription, settings,
+    assistant, capture, microphone, transcription, appearance,
     showActive: () => showActive(tabs.snapshot()),
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());

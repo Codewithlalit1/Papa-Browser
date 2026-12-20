@@ -44,6 +44,7 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Toggle assistant | Ctrl+Shift+Y |
 | Choose another window and copy its screenshot | Ctrl+Shift+U |
 | Hide or restore the browser window on Windows | `Ctrl+\` |
+| Increase or decrease window opacity by 5 percentage points | Ctrl+Shift+Page Up or Ctrl+Shift+Page Down |
 | Move the restored browser window | Ctrl+Arrow keys |
 | Submit the current assistant draft | Ctrl+Enter |
 | Go to the previous or next AI response | Ctrl+[ or Ctrl+] |

@@ -76,6 +76,7 @@ export function App() {
   useEffect(() => {
     void window.papa.appVersion().then(setVersion).catch(() => setVersion(''));
     void window.papa.getAppearance().then(setAppearance, () => setNavigationError('Unable to load appearance settings.'));
+    return window.papa.onAppearanceChanged(setAppearance);
   }, []);
   useEffect(() => {
     const system = matchMedia('(prefers-color-scheme: dark)');

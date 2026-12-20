@@ -112,6 +112,12 @@ export async function verifyDesktopSmoke(window: BrowserWindow, services: SmokeS
   if (appearanceReady !== true || Math.abs(window.getOpacity() - 0.75) > 0.01) {
     throw new Error('Appearance settings did not persist or apply to the window.');
   }
+  for (const [key, expected] of [['PageDown', 0.70], ['PageUp', 0.75]] as const) {
+    window.webContents.emit('before-input-event', { preventDefault() {} }, {
+      type: 'keyDown', key, control: true, shift: true, alt: false, meta: false, isAutoRepeat: false,
+    });
+    if (Math.abs(window.getOpacity() - expected) > 0.01) throw new Error(`The ${key} opacity shortcut failed.`);
+  }
   await window.webContents.executeJavaScript("window.papa.saveAppearance({ theme: 'system', opacity: 100, responseFontSize: 14 })");
   const conversationReady: unknown = await window.webContents.executeJavaScript(`(async () => {
     const created = await window.papa.createConversation('gemini');

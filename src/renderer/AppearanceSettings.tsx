@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { DEFAULT_APPEARANCE, THEMES, type Appearance } from '../shared/appearance';
+import { useEffect, useState } from 'react';
+import { DEFAULT_APPEARANCE, MAX_OPACITY, MIN_OPACITY, THEMES, type Appearance } from '../shared/appearance';
 
 export function AppearanceSettings({ value, onSave }: { value: Appearance; onSave: (value: Appearance) => void }) {
   const [draft, setDraft] = useState(value);
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
+  useEffect(() => setDraft((previous) => ({ ...previous, opacity: value.opacity })), [value.opacity]);
 
   async function save(next: Appearance) {
     setSaving(true);
@@ -38,7 +39,7 @@ export function AppearanceSettings({ value, onSave }: { value: Appearance; onSav
       </label>
       <label className="flex items-center justify-between gap-3 text-sm">
         Window opacity ({draft.opacity}%)
-        <input type="range" min={25} max={100} value={draft.opacity} disabled={saving}
+        <input type="range" min={MIN_OPACITY} max={MAX_OPACITY} value={draft.opacity} disabled={saving}
           onChange={(event) => setDraft({ ...draft, opacity: event.target.valueAsNumber })} />
       </label>
       <label className="flex items-center justify-between gap-3 text-sm">

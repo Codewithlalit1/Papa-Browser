@@ -1,7 +1,6 @@
 import { app, BrowserWindow, clipboard, ClipboardItem, ipcMain, nativeImage, shell as systemShell, type IpcMainInvokeEvent, type Session, type WebContents } from 'electron';
 import { chooseWindowImage } from './window-capture';
-import { registerAppearance } from './appearance-settings';
-import type { SettingsStore } from './settings-store';
+import type { createAppearanceSettings } from './appearance-settings';
 import { SHELL_URL } from './shell-protocol';
 import { isPageBounds, type PageSurface } from './page-surface';
 import type { BrowserTabs } from './browser-tabs';
@@ -44,7 +43,7 @@ type ShellServices = {
   capture: PageCapture;
   microphone: AssistantMicrophone;
   transcription: Transcription;
-  settings: SettingsStore;
+  appearance: ReturnType<typeof createAppearanceSettings>;
   showActive(): void;
 };
 
@@ -59,9 +58,8 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
       return call(...args);
     });
   };
-  const browserWindow = BrowserWindow.fromWebContents(shell);
-  if (!browserWindow) throw new Error('Browser window is unavailable.');
-  registerAppearance(browserWindow, services.settings, handle);
+  handle('papa:appearance', 0, services.appearance.get);
+  handle('papa:save-appearance', 1, services.appearance.save);
   registerBookmarks(handle, bookmarks, tabs);
   handle('papa:arm-microphone', 0, () => microphone.arm());
   handle('papa:disarm-microphone', 1, (id) => {
