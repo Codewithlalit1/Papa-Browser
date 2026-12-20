@@ -20,10 +20,10 @@ export const DEFAULT_SHORTCUTS = {
   'scroll-response-up': 'Ctrl+Shift+ArrowUp',
   'scroll-response-down': 'Ctrl+Shift+ArrowDown',
   'delete-conversation': 'Ctrl+Shift+E',
-  'increase-opacity': 'Ctrl+Shift+PageUp',
-  'decrease-opacity': 'Ctrl+Shift+PageDown',
-  'scroll-page-up': 'Alt+PageUp',
-  'scroll-page-down': 'Alt+PageDown',
+  'increase-opacity': 'Ctrl+Shift+K',
+  'decrease-opacity': 'Ctrl+Shift+J',
+  'scroll-page-up': 'Alt+K',
+  'scroll-page-down': 'Alt+J',
 };
 
 export type ShortcutAction = keyof typeof DEFAULT_SHORTCUTS;

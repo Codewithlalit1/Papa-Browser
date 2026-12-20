@@ -26,12 +26,27 @@ test('shortcuts match the exact configured Windows key chord', () => {
   assert.equal(key({ key: 'PageDown', control: true, shift: true }), 'decrease-opacity');
   assert.equal(key({ key: 'PageUp', alt: true }), 'scroll-page-up');
   assert.equal(key({ key: 'PageDown', alt: true }), 'scroll-page-down');
+  assert.equal(key({ key: 'K', control: true, shift: true }), 'increase-opacity');
+  assert.equal(key({ key: 'j', alt: true }), 'scroll-page-down');
 });
 
 test('older custom bindings take priority over new defaults', () => {
   const { shortcuts } = validateShortcuts({ 'new-tab': 'Ctrl+Enter' }, true);
   assert.equal(shortcuts['new-tab'], 'Ctrl+Enter');
   assert.equal(shortcuts['send-prompt'], '');
+});
+
+test('saved Page-key defaults migrate while custom and disabled bindings remain intact', () => {
+  const { shortcuts } = validateShortcuts({
+    'increase-opacity': 'Ctrl+Shift+PageUp',
+    'decrease-opacity': '',
+    'scroll-page-up': 'Alt+F8',
+    'scroll-page-down': 'Alt+PageDown',
+  }, true);
+  assert.equal(shortcuts['increase-opacity'], 'Ctrl+Shift+K');
+  assert.equal(shortcuts['decrease-opacity'], '');
+  assert.equal(shortcuts['scroll-page-up'], 'Alt+F8');
+  assert.equal(shortcuts['scroll-page-down'], 'Alt+J');
 });
 
 test('validates conflicts, normalizes custom combinations, and persists resets', () => {

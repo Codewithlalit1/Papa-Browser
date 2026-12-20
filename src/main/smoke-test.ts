@@ -112,7 +112,7 @@ export async function verifyDesktopSmoke(window: BrowserWindow, services: SmokeS
   if (appearanceReady !== true || Math.abs(window.getOpacity() - 0.75) > 0.01) {
     throw new Error('Appearance settings did not persist or apply to the window.');
   }
-  for (const [key, expected] of [['PageDown', 0.70], ['PageUp', 0.75]] as const) {
+  for (const [key, expected] of [['J', 0.70], ['K', 0.75]] as const) {
     window.webContents.emit('before-input-event', { preventDefault() {} }, {
       type: 'keyDown', key, control: true, shift: true, alt: false, meta: false, isAutoRepeat: false,
     });
@@ -293,25 +293,25 @@ export async function verifyDesktopSmoke(window: BrowserWindow, services: SmokeS
     window.focus();
     contents.focus();
     await contents.executeJavaScript("document.body.style.minHeight = '400vh';");
-    contents.sendInputEvent({ type: 'keyDown', keyCode: 'PageDown', modifiers: ['alt'] });
-    contents.sendInputEvent({ type: 'keyUp', keyCode: 'PageDown', modifiers: ['alt'] });
+    contents.sendInputEvent({ type: 'keyDown', keyCode: 'J', modifiers: ['alt'] });
+    contents.sendInputEvent({ type: 'keyUp', keyCode: 'J', modifiers: ['alt'] });
     await contents.executeJavaScript(`(async () => {
       for (let ticks = 0; ticks < 80; ticks++) {
         if (window.scrollY > 0) return;
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
-      throw new Error('Alt+Page Down did not scroll the website.');
+      throw new Error('Alt+J did not scroll the website.');
     })()`);
-    contents.sendInputEvent({ type: 'keyDown', keyCode: 'PageUp', modifiers: ['alt'] });
-    contents.sendInputEvent({ type: 'keyUp', keyCode: 'PageUp', modifiers: ['alt'] });
+    contents.sendInputEvent({ type: 'keyDown', keyCode: 'K', modifiers: ['alt'] });
+    contents.sendInputEvent({ type: 'keyUp', keyCode: 'K', modifiers: ['alt'] });
     await contents.executeJavaScript(`(async () => {
       for (let ticks = 0; ticks < 80; ticks++) {
         if (window.scrollY === 0) return;
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
-      throw new Error('Alt+Page Up did not scroll back to the top.');
+      throw new Error('Alt+K did not scroll back to the top.');
     })()`);
-    for (const [keyCode, opacity] of [['PageDown', 0.95], ['PageUp', 1]] as const) {
+    for (const [keyCode, opacity] of [['J', 0.95], ['K', 1]] as const) {
       contents.sendInputEvent({ type: 'keyDown', keyCode, modifiers: ['control', 'shift'] });
       contents.sendInputEvent({ type: 'keyUp', keyCode, modifiers: ['control', 'shift'] });
       for (let ticks = 0; ticks < 40 && Math.abs(window.getOpacity() - opacity) > 0.01; ticks++) {

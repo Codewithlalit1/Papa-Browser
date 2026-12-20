@@ -65,12 +65,13 @@
 - Kept the browser on top while Ctrl+M is active and restored its previous stacking state on exit. Lint, type checks, all 41 tests and the Windows smoke check for focus loss and stacking restoration passed.
 - Added a persistent Windows taskbar toggle in Appearance. Existing settings default to showing the taskbar button. Lint, type checks, all 41 tests and the Windows smoke checks for setting changes and opacity shortcuts passed.
 - Hardened Page Up and Page Down shortcut matching and show opacity feedback at both limits. Added customizable Alt+Page Up and Alt+Page Down for scrolling the active website. Lint, type checks, all 41 tests and the Windows smoke test using Chromium key events passed.
+- Changed the opacity and website scrolling defaults to letter keys. Saved Page-key defaults migrate automatically and remain secondary bindings when available. Lint, type checks, all 42 tests, and source and packaged Windows shortcut smoke checks passed.
 
 ## Windows release artifact
 
 - Installer at `out/make/squirrel.windows/x64/Papa Browser Setup.exe`.
-- SHA-256 `B2A318C7F4A28EAF056ED4C1B619C44D156777C88C8020C1D82D7431BF1FB181`.
-- Rebuilt with Windows capture protection in commit `f6967cb`. Lint, type checks, 40 tests, and the packaged smoke check passed. Capture behavior in live Google Meet and Zoom sessions still needs verification.
+- SHA-256 `A75BEEBC4BF55F55B24209EDFBFA4D44E0DB6B534812799FCFA788178E5D42E3`.
+- Rebuilt with the letter-key shortcuts. The packaged executable passed the Windows shortcut smoke check. The installer was built without installing over the existing Windows installation.
 
 ## Pending
 

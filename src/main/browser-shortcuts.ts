@@ -6,6 +6,12 @@ type KeyInput = Pick<Input, 'type' | 'key' | 'control' | 'alt' | 'shift' | 'meta
   & Partial<Pick<Input, 'code'>>;
 const KEY = 'browser.shortcuts';
 const modifiers = ['Ctrl', 'Alt', 'Shift'];
+const formerPageDefaults: Partial<ShortcutMap> = {
+  'increase-opacity': 'Ctrl+Shift+PageUp',
+  'decrease-opacity': 'Ctrl+Shift+PageDown',
+  'scroll-page-up': 'Alt+PageUp',
+  'scroll-page-down': 'Alt+PageDown',
+};
 
 function normalizeChord(value: unknown): string | undefined {
   if (typeof value !== 'string' || value.length > 48) return;
@@ -23,7 +29,12 @@ function normalizeChord(value: unknown): string | undefined {
 
 export function validateShortcuts(input: unknown, migrate = false): ShortcutResult {
   if (!input || typeof input !== 'object') return { error: 'Invalid shortcut settings.' };
-  const chords = input as Partial<ShortcutMap>;
+  const chords = { ...input } as Partial<ShortcutMap>;
+  if (migrate) {
+    for (const action of Object.keys(formerPageDefaults) as ShortcutAction[]) {
+      if (chords[action] === formerPageDefaults[action]) delete chords[action];
+    }
+  }
   const shortcuts = { ...DEFAULT_SHORTCUTS };
   const used = new Map<string, ShortcutAction>();
   const actions = Object.keys(DEFAULT_SHORTCUTS) as ShortcutAction[];
@@ -50,7 +61,9 @@ export function shortcutAction(input: KeyInput, shortcuts: ShortcutMap): Shortcu
   const pageKey = input.code === 'PageUp' || input.code === 'PageDown' ? input.code : undefined;
   const key = pageKey ?? punctuation ?? (input.key.length === 1 ? input.key.toUpperCase() : input.key);
   const chord = [input.control && 'Ctrl', input.alt && 'Alt', input.shift && 'Shift', key].filter(Boolean).join('+');
-  return (Object.keys(shortcuts) as ShortcutAction[]).find((action) => shortcuts[action] === chord);
+  const actions = Object.keys(shortcuts) as ShortcutAction[];
+  return actions.find((action) => shortcuts[action] === chord)
+    ?? actions.find((action) => shortcuts[action] === DEFAULT_SHORTCUTS[action] && formerPageDefaults[action] === chord);
 }
 
 export class BrowserShortcuts {

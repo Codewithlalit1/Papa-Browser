@@ -45,8 +45,8 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Choose another window and copy its screenshot | Ctrl+Shift+U |
 | Hide or restore the browser window on Windows | `Ctrl+\` |
 | Toggle whether clicks go to the window underneath on Windows | Ctrl+M |
-| Increase or decrease window opacity by 5 percentage points | Ctrl+Shift+Page Up or Ctrl+Shift+Page Down |
-| Scroll the active website up or down by one page | Alt+Page Up or Alt+Page Down |
+| Increase or decrease window opacity by 5 percentage points | Ctrl+Shift+K or Ctrl+Shift+J |
+| Scroll the active website up or down by one page | Alt+K or Alt+J |
 | Move the restored browser window | Ctrl+Arrow keys |
 | Submit the current assistant draft | Ctrl+Enter |
 | Go to the previous or next AI response | Ctrl+[ or Ctrl+] |
@@ -54,6 +54,8 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Open confirmation to delete the selected conversation | Ctrl+Shift+E |
 
 Use **AI settings** to edit app-focused bindings or reset them. Assistant commands require an open sidebar and a selected conversation.
+
+The earlier Page Up and Page Down combinations still work as secondary bindings when the corresponding action uses its default shortcut and the key combination is free.
 
 The screenshot shortcut opens a window picker and copies the selected window as a PNG. An open assistant conversation can preview it before sending. **Capture page** in the assistant still captures the active tab.
 
