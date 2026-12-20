@@ -36,8 +36,8 @@ export function createAppearanceSettings(window: BrowserWindow, settings: Settin
     const opacity = Math.min(MAX_OPACITY, Math.max(MIN_OPACITY, appearance.opacity + step));
     if (opacity !== appearance.opacity) {
       save({ ...appearance, opacity });
-      window.webContents.send('papa:appearance-changed', appearance);
     }
+    window.webContents.send('papa:appearance-changed', appearance);
     return true;
   }
 

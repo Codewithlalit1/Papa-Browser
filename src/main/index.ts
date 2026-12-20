@@ -93,8 +93,13 @@ async function openWindow(): Promise<void> {
     if (!window.webContents.isDestroyed()) window.webContents.send('papa:downloads-changed', entries);
   });
   const appearance = createAppearanceSettings(window, settings);
-  const shortcuts = new BrowserShortcuts(window.webContents, settings,
-    (action) => appearance.handleShortcut(action) || moveWindowShortcut(window, action));
+  const shortcuts = new BrowserShortcuts(window.webContents, settings, (action) => {
+    if (action === 'scroll-page-up' || action === 'scroll-page-down') {
+      pages.scrollPage(tabs.active, action === 'scroll-page-up' ? 'PageUp' : 'PageDown');
+      return true;
+    }
+    return appearance.handleShortcut(action) || moveWindowShortcut(window, action);
+  });
   shortcuts.attach(window.webContents);
   const surface = new PageSurface(window);
   function showActive(snapshot: BrowserSnapshot): void {

@@ -46,6 +46,7 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Hide or restore the browser window on Windows | `Ctrl+\` |
 | Toggle whether clicks go to the window underneath on Windows | Ctrl+M |
 | Increase or decrease window opacity by 5 percentage points | Ctrl+Shift+Page Up or Ctrl+Shift+Page Down |
+| Scroll the active website up or down by one page | Alt+Page Up or Alt+Page Down |
 | Move the restored browser window | Ctrl+Arrow keys |
 | Submit the current assistant draft | Ctrl+Enter |
 | Go to the previous or next AI response | Ctrl+[ or Ctrl+] |

@@ -47,7 +47,8 @@ export function validateShortcuts(input: unknown, migrate = false): ShortcutResu
 export function shortcutAction(input: KeyInput, shortcuts: ShortcutMap): ShortcutAction | undefined {
   if (input.type !== 'keyDown' || input.meta || input.isAutoRepeat) return;
   const punctuation = input.code === 'BracketLeft' ? '[' : input.code === 'BracketRight' ? ']' : undefined;
-  const key = punctuation ?? (input.key.length === 1 ? input.key.toUpperCase() : input.key);
+  const pageKey = input.code === 'PageUp' || input.code === 'PageDown' ? input.code : undefined;
+  const key = pageKey ?? punctuation ?? (input.key.length === 1 ? input.key.toUpperCase() : input.key);
   const chord = [input.control && 'Ctrl', input.alt && 'Alt', input.shift && 'Shift', key].filter(Boolean).join('+');
   return (Object.keys(shortcuts) as ShortcutAction[]).find((action) => shortcuts[action] === chord);
 }

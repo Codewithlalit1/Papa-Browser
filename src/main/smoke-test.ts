@@ -287,6 +287,40 @@ export async function verifyDesktopSmoke(window: BrowserWindow, services: SmokeS
   })()`);
   if (pageCapture !== true) throw new Error('Active-tab viewport capture failed.');
   if (downloads.list()[0]?.status !== 'completed') throw new Error('Completed download was absent from the download list.');
+  if (app.commandLine.hasSwitch('smoke-page-shortcuts')) {
+    const contents = popup;
+    window.show();
+    window.focus();
+    contents.focus();
+    await contents.executeJavaScript("document.body.style.minHeight = '400vh';");
+    contents.sendInputEvent({ type: 'keyDown', keyCode: 'PageDown', modifiers: ['alt'] });
+    contents.sendInputEvent({ type: 'keyUp', keyCode: 'PageDown', modifiers: ['alt'] });
+    await contents.executeJavaScript(`(async () => {
+      for (let ticks = 0; ticks < 80; ticks++) {
+        if (window.scrollY > 0) return;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      throw new Error('Alt+Page Down did not scroll the website.');
+    })()`);
+    contents.sendInputEvent({ type: 'keyDown', keyCode: 'PageUp', modifiers: ['alt'] });
+    contents.sendInputEvent({ type: 'keyUp', keyCode: 'PageUp', modifiers: ['alt'] });
+    await contents.executeJavaScript(`(async () => {
+      for (let ticks = 0; ticks < 80; ticks++) {
+        if (window.scrollY === 0) return;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      throw new Error('Alt+Page Up did not scroll back to the top.');
+    })()`);
+    for (const [keyCode, opacity] of [['PageDown', 0.95], ['PageUp', 1]] as const) {
+      contents.sendInputEvent({ type: 'keyDown', keyCode, modifiers: ['control', 'shift'] });
+      contents.sendInputEvent({ type: 'keyUp', keyCode, modifiers: ['control', 'shift'] });
+      for (let ticks = 0; ticks < 40 && Math.abs(window.getOpacity() - opacity) > 0.01; ticks++) {
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      if (Math.abs(window.getOpacity() - opacity) > 0.01) throw new Error(`Opacity did not change with Ctrl+Shift+${keyCode}.`);
+    }
+    window.hide();
+  }
   const tlsFixture = app.commandLine.getSwitchValue('smoke-tls-pfx');
   if (tlsFixture) await verifyCertificateRejection(popup, tlsFixture);
   await window.webContents.executeJavaScript(`window.papa.navigate(${JSON.stringify(new URL('/missing', url).href)})`);

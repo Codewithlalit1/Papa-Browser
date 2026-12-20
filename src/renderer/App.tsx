@@ -25,6 +25,7 @@ export function App() {
   const [panel, setPanel] = useState<Panel>();
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [appearance, setAppearance] = useState<Appearance>();
+  const [opacityNotice, setOpacityNotice] = useState<number>();
   const captureForAssistant = useRef<(() => boolean) | null>(null);
   const copyingPage = useRef(false);
   const [captureStatus, setCaptureStatus] = useState('');
@@ -76,7 +77,17 @@ export function App() {
   useEffect(() => {
     void window.papa.appVersion().then(setVersion).catch(() => setVersion(''));
     void window.papa.getAppearance().then(setAppearance, () => setNavigationError('Unable to load appearance settings.'));
-    return window.papa.onAppearanceChanged(setAppearance);
+    let timer: number | undefined;
+    const release = window.papa.onAppearanceChanged((next) => {
+      setAppearance(next);
+      setOpacityNotice(next.opacity);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setOpacityNotice(undefined), 2200);
+    });
+    return () => {
+      release();
+      window.clearTimeout(timer);
+    };
   }, []);
   useEffect(() => {
     const system = matchMedia('(prefers-color-scheme: dark)');
@@ -172,6 +183,7 @@ export function App() {
           <button type="button" aria-pressed={panel === 'assistant-settings'}
             onClick={() => showPanel(panel === 'assistant-settings' ? undefined : 'assistant-settings')}
             className="shrink-0 rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm hover:bg-stone-200">AI settings</button>
+          {opacityNotice !== undefined && <span role="status" className="shrink-0 text-xs">Opacity {opacityNotice}%</span>}
         </div>
         {navigationError && <p role="alert" className="mt-2 text-sm text-red-700">{navigationError}</p>}
         {captureStatus && <p role="status" className="mt-2 text-sm">{captureStatus}</p>}

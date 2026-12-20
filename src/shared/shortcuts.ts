@@ -22,6 +22,8 @@ export const DEFAULT_SHORTCUTS = {
   'delete-conversation': 'Ctrl+Shift+E',
   'increase-opacity': 'Ctrl+Shift+PageUp',
   'decrease-opacity': 'Ctrl+Shift+PageDown',
+  'scroll-page-up': 'Alt+PageUp',
+  'scroll-page-down': 'Alt+PageDown',
 };
 
 export type ShortcutAction = keyof typeof DEFAULT_SHORTCUTS;
@@ -52,4 +54,6 @@ export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
   'delete-conversation': 'Confirm deletion of current conversation',
   'increase-opacity': 'Increase window opacity',
   'decrease-opacity': 'Decrease window opacity',
+  'scroll-page-up': 'Scroll active website up',
+  'scroll-page-down': 'Scroll active website down',
 };

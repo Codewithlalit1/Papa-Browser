@@ -40,6 +40,15 @@ export class TabPages {
     }
   }
 
+  scrollPage(id: string, keyCode: 'PageUp' | 'PageDown'): void {
+    const view = this.pages.get(id);
+    if (!view || view.webContents.isDestroyed() || !this.surface.presents(view)) return;
+    const contents = view.webContents;
+    contents.focus();
+    contents.sendInputEvent({ type: 'keyDown', keyCode });
+    contents.sendInputEvent({ type: 'keyUp', keyCode });
+  }
+
   async navigate(id: string, address: string): Promise<void> {
     const page = this.get(id) ?? this.create(id);
     this.show(id);

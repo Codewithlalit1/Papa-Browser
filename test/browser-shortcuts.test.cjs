@@ -22,6 +22,10 @@ test('shortcuts match the exact configured Windows key chord', () => {
   assert.equal(key({ key: '[', code: 'BracketLeft', control: true }), 'previous-response');
   assert.equal(key({ key: '}', code: 'BracketRight', control: true, shift: true }), undefined);
   assert.equal(key({ key: 'Enter', control: true }), 'send-prompt');
+  assert.equal(key({ key: 'Unidentified', code: 'PageUp', control: true, shift: true }), 'increase-opacity');
+  assert.equal(key({ key: 'PageDown', control: true, shift: true }), 'decrease-opacity');
+  assert.equal(key({ key: 'PageUp', alt: true }), 'scroll-page-up');
+  assert.equal(key({ key: 'PageDown', alt: true }), 'scroll-page-down');
 });
 
 test('older custom bindings take priority over new defaults', () => {
