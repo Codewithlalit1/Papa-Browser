@@ -18,6 +18,7 @@ import { TabSession } from './tab-session';
 import type { BrowserSnapshot } from '../shared/shell-api';
 import { BrowserShortcuts } from './browser-shortcuts';
 import { createAppearanceSettings } from './appearance-settings';
+import { installClickThrough } from './click-through';
 import { moveWindowShortcut, registerVisibilityShortcut, revealBrowserWindow, toggleBrowserVisibility } from './window-shortcuts';
 import { BrowserHistory } from './browser-history';
 import { Bookmarks } from './bookmarks';
@@ -128,7 +129,12 @@ async function openWindow(): Promise<void> {
     assistant.interruptAll();
     transcription.stopAll();
   });
-  app.on('second-instance', () => revealBrowserWindow(window));
+  const clickThrough = process.platform === 'win32' && (!smokeTest || app.commandLine.hasSwitch('smoke-click-through'))
+    ? installClickThrough(window) : undefined;
+  app.on('second-instance', () => {
+    clickThrough?.reset();
+    revealBrowserWindow(window);
+  });
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
@@ -154,6 +160,20 @@ async function openWindow(): Promise<void> {
       return;
     }
     await verifyDesktopSmoke(window, { profile, surface, tabs, pages, downloads, conversations });
+    if (clickThrough) {
+      revealBrowserWindow(window);
+      clickThrough.toggle();
+      if (!clickThrough.isEnabled() || !window.getTitle().includes('click-through on')) {
+        throw new Error('Click-through did not turn on or its shortcut is already in use.');
+      }
+      clickThrough.toggle();
+      if (clickThrough.isEnabled() || window.getTitle().includes('click-through on')) {
+        throw new Error('Click-through did not turn off.');
+      }
+      clickThrough.toggle();
+      window.hide();
+      if (clickThrough.isEnabled()) throw new Error('Hiding Papa Browser did not reset click-through.');
+    }
     if (process.platform === 'win32' && app.commandLine.hasSwitch('smoke-visibility')) {
       if (!registerVisibilityShortcut(window)) console.warn('Windows could not register Ctrl+\\ during the smoke test.');
       const before = tabs.active;

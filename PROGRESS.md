@@ -61,6 +61,7 @@
 - Made Ctrl+Shift+U copy the active website screenshot as a PNG from the browser, with an attachment preview when the assistant has a conversation ready. Lint, type checks, 41 tests and the standard Windows smoke check passed. The optional clipboard smoke check stopped before capture because the Windows clipboard contained existing data.
 - Changed Ctrl+Shift+U to prompt for another desktop window and added persistent theme, window opacity and assistant response font size settings. Lint, type checks, 41 tests and the Windows smoke check passed, including the live opacity check.
 - Added customizable Ctrl+Shift+Page Up and Ctrl+Shift+Page Down bindings. They adjust saved opacity by five percentage points. Lint, type checks, 41 tests and the Windows smoke check for both bindings passed.
+- Added Windows Ctrl+M click-through with a title-bar indicator, hotkey recovery across focus changes, and mouse control restoration on hide, minimize, or relaunch. Lint, type checks, 41 tests, and the Windows lifecycle smoke check passed. Physical mouse interaction with another window still needs an interactive check.
 
 ## Windows release artifact
 

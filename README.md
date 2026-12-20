@@ -44,6 +44,7 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Toggle assistant | Ctrl+Shift+Y |
 | Choose another window and copy its screenshot | Ctrl+Shift+U |
 | Hide or restore the browser window on Windows | `Ctrl+\` |
+| Toggle whether clicks go to the window underneath on Windows | Ctrl+M |
 | Increase or decrease window opacity by 5 percentage points | Ctrl+Shift+Page Up or Ctrl+Shift+Page Down |
 | Move the restored browser window | Ctrl+Arrow keys |
 | Submit the current assistant draft | Ctrl+Enter |
@@ -58,6 +59,8 @@ The screenshot shortcut opens a window picker and copies the selected window as 
 Open **Settings → Appearance** to choose System, Light, or Dark, adjust window opacity, and set the assistant reply font size.
 
 The Windows visibility shortcut uses a fixed, system-wide binding. Hiding the window keeps tabs, downloads, and the assistant session running. Launch Papa Browser again from the Start menu to reveal its existing window if the key is unavailable.
+
+Ctrl+M has a fixed binding. Activate it while Papa Browser is focused. The title bar shows when click-through is on, and Ctrl+M can turn it off even when another window has focus. Hiding, minimizing, or reopening Papa Browser from the Start menu restores normal mouse control.
 
 ## Architecture
 
