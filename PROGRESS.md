@@ -63,6 +63,7 @@
 - Added customizable Ctrl+Shift+Page Up and Ctrl+Shift+Page Down bindings. They adjust saved opacity by five percentage points. Lint, type checks, 41 tests and the Windows smoke check for both bindings passed.
 - Added Windows Ctrl+M click-through with a title-bar indicator, hotkey recovery across focus changes, and mouse control restoration on hide, minimize, or relaunch. Lint, type checks, 41 tests, and the Windows lifecycle smoke check passed. Physical mouse interaction with another window still needs an interactive check.
 - Kept the browser on top while Ctrl+M is active and restored its previous stacking state on exit. Lint, type checks, all 41 tests and the Windows smoke check for focus loss and stacking restoration passed.
+- Added a persistent Windows taskbar toggle in Appearance. Existing settings default to showing the taskbar button. Lint, type checks, all 41 tests and the Windows smoke checks for setting changes and opacity shortcuts passed.
 
 ## Windows release artifact
 

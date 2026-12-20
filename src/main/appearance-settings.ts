@@ -9,15 +9,23 @@ export function createAppearanceSettings(window: BrowserWindow, settings: Settin
   if (stored) {
     try {
       const value: unknown = JSON.parse(stored);
-      if (isAppearance(value)) appearance = value;
+      if (value && typeof value === 'object') {
+        const migrated = { hideFromTaskbar: DEFAULT_APPEARANCE.hideFromTaskbar, ...value };
+        if (isAppearance(migrated)) appearance = migrated;
+      }
     } catch { console.warn('Unable to read saved appearance.'); }
   }
   window.setOpacity(appearance.opacity / 100);
+  if (process.platform === 'win32' && appearance.hideFromTaskbar) window.setSkipTaskbar(true);
   function save(value: unknown): Appearance {
     if (!isAppearance(value)) throw new Error('Invalid appearance settings.');
-    const next: Appearance = { theme: value.theme, opacity: value.opacity, responseFontSize: value.responseFontSize };
+    const { theme, opacity, responseFontSize, hideFromTaskbar } = value;
+    const next: Appearance = { theme, opacity, responseFontSize, hideFromTaskbar };
     settings.set('browser.appearance', JSON.stringify(next));
     window.setOpacity(next.opacity / 100);
+    if (process.platform === 'win32' && hideFromTaskbar !== appearance.hideFromTaskbar) {
+      window.setSkipTaskbar(hideFromTaskbar);
+    }
     appearance = next;
     return next;
   }

@@ -48,6 +48,12 @@ export function AppearanceSettings({ value, onSave }: { value: Appearance; onSav
           onChange={(event) => setDraft({ ...draft, responseFontSize: event.target.valueAsNumber })} />
       </label>
       <p className="text-xs text-stone-600">Lower opacity shows windows behind Papa Browser. Font size applies to Gemini and OpenAI replies.</p>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={draft.hideFromTaskbar} disabled={saving}
+          onChange={(event) => setDraft({ ...draft, hideFromTaskbar: event.target.checked })} />
+        Hide from the Windows taskbar
+      </label>
+      <p className="text-xs text-stone-600">Use the Start menu to bring Papa Browser back into focus.</p>
       <div className="flex gap-2">
         <button type="submit" disabled={saving} className="rounded border border-stone-300 px-3 py-1 text-sm">Save appearance</button>
         <button type="button" disabled={saving} className="rounded px-3 py-1 text-sm" onClick={() => { void save(DEFAULT_APPEARANCE); }}>Reset</button>

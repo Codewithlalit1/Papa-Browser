@@ -104,9 +104,9 @@ export async function verifyDesktopSmoke(window: BrowserWindow, services: SmokeS
   if (assistantSettingsReady !== true) throw new Error('AI settings did not load keys and shortcut controls.');
   const appearanceReady: unknown = await window.webContents.executeJavaScript(`(async () => {
     try {
-      const saved = await window.papa.saveAppearance({ theme: 'dark', opacity: 75, responseFontSize: 22 });
+      const saved = await window.papa.saveAppearance({ theme: 'dark', opacity: 75, responseFontSize: 22, hideFromTaskbar: true });
       const read = await window.papa.getAppearance();
-      return saved.theme === 'dark' && read.responseFontSize === 22 && read.opacity === 75;
+      return saved.theme === 'dark' && read.responseFontSize === 22 && read.opacity === 75 && read.hideFromTaskbar;
     } catch { return false; }
   })()`);
   if (appearanceReady !== true || Math.abs(window.getOpacity() - 0.75) > 0.01) {
@@ -118,7 +118,12 @@ export async function verifyDesktopSmoke(window: BrowserWindow, services: SmokeS
     });
     if (Math.abs(window.getOpacity() - expected) > 0.01) throw new Error(`The ${key} opacity shortcut failed.`);
   }
-  await window.webContents.executeJavaScript("window.papa.saveAppearance({ theme: 'system', opacity: 100, responseFontSize: 14 })");
+  const taskbarReset: unknown = await window.webContents.executeJavaScript(`(async () => {
+    const current = await window.papa.getAppearance();
+    const reset = await window.papa.saveAppearance({ theme: 'system', opacity: 100, responseFontSize: 14, hideFromTaskbar: false });
+    return current.hideFromTaskbar && !reset.hideFromTaskbar;
+  })()`);
+  if (taskbarReset !== true) throw new Error('Appearance reset did not restore the taskbar setting.');
   const conversationReady: unknown = await window.webContents.executeJavaScript(`(async () => {
     const created = await window.papa.createConversation('gemini');
     const list = await window.papa.getConversations();

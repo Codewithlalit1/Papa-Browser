@@ -58,6 +58,8 @@ The screenshot shortcut opens a window picker and copies the selected window as 
 
 Open **Settings → Appearance** to choose System, Light, or Dark, adjust window opacity, and set the assistant reply font size.
 
+Enable **Hide from the Windows taskbar** and save to remove the Papa Browser window's taskbar button. Launch Papa Browser from the Start menu to bring its existing window into focus.
+
 The Windows visibility shortcut uses a fixed, system-wide binding. Hiding the window keeps tabs, downloads, and the assistant session running. Launch Papa Browser again from the Start menu to reveal its existing window if the key is unavailable.
 
 Ctrl+M has a fixed binding. Activate it while Papa Browser is focused. The browser stays on top while clicks go to the window underneath, and the title bar shows when click-through is on. Ctrl+M turns it off and restores the previous window stacking even when another window has focus. Hiding, minimizing, or reopening Papa Browser from the Start menu restores normal mouse control.
