@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import type { CapturePreview, Conversation } from '../shared/assistant';
 import { PROVIDER_NAMES } from '../shared/providers';
 import { useMicrophone } from './useMicrophone';
 
-export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
-  conversation: Conversation; busy: boolean; canRetry: boolean; onSent: () => void;
+export function AssistantComposer({ conversation, busy, canRetry, onSent, captureShortcut }: {
+  conversation: Conversation; busy: boolean; canRetry: boolean; onSent: () => void; captureShortcut: Ref<() => boolean>;
 }) {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [capturing, setCapturing] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [preview, setPreview] = useState<Exclude<CapturePreview, { error: string }>>();
   const microphone = useMicrophone();
   const [transcribing, setTranscribing] = useState(false);
@@ -45,23 +46,33 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
     void window.papa.stopTranscription(conversation.id).catch(() => {});
   }, [conversation.id]);
 
-  const capture = useCallback(async () => {
+  const capture = useCallback(async (copy = false) => {
     if (busy || sending || capturing) return;
     setCapturing(true);
+    setCopied(false);
     setError('');
     setPreview(undefined);
     try {
-      const result = await window.papa.capturePage(conversation.id);
+      const result = await (copy ? window.papa.copyPage(conversation.id) : window.papa.capturePage(conversation.id));
       if ('error' in result) setError(result.error);
-      else setPreview(result);
+      else {
+        setPreview(result);
+        setCopied(copy);
+      }
     } catch { setError('Unable to capture the active page.'); }
     finally { setCapturing(false); }
   }, [busy, capturing, conversation.id, sending]);
 
+  useImperativeHandle(captureShortcut, () => () => {
+    if (capturing) return true;
+    if (busy || sending) return false;
+    void capture(true);
+    return true;
+  }, [busy, capture, capturing, sending]);
+
   useEffect(() => window.papa.onShortcut((action) => {
-    if (action === 'screenshot') void capture();
     if (action === 'send-prompt') form.current?.requestSubmit();
-  }), [capture]);
+  }), []);
   useEffect(() => () => { void window.papa.discardCapture(conversation.id); }, [conversation.id]);
 
   async function send(retry = false) {
@@ -89,6 +100,7 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent }: {
       {preview && (
         <div className="mb-2 rounded border border-stone-200 bg-white p-2">
           <img src={preview.dataUrl} alt="Screenshot of the active tab" className="max-h-28 w-full rounded object-contain" />
+          {copied && <p role="status" className="mt-1 text-xs">Page screenshot copied to the clipboard.</p>}
           <button type="button" className="mt-1 rounded border border-stone-300 px-2 py-1 text-xs"
             onClick={() => { setPreview(undefined); void window.papa.discardCapture(conversation.id); }}>Discard screenshot</button>
         </div>

@@ -58,6 +58,7 @@
 - Milestone 52. Completed the README, architecture diagrams, Windows installation instructions, feature checklist and delivery verification. Lint, type checks, 40 tests and the desktop smoke check passed.
 - Added a dedicated AI settings page and customizable window movement, assistant submission, reply navigation, reply scrolling and confirmed conversation deletion shortcuts. Older custom bindings take priority over newly introduced defaults. Lint, type checks, 41 tests and the Windows desktop smoke check passed.
 - Added the Windows-wide Ctrl+backslash visibility shortcut and Start menu recovery for hidden windows. Lint, type checks, 41 tests and the window hide/restore smoke check passed. Windows rejected hotkey registration while Cheating Daddy was running, so physical key delivery remains to be verified with the shortcut free.
+- Made Ctrl+Shift+U copy the active website screenshot as a PNG from the browser, with an attachment preview when the assistant has a conversation ready. Lint, type checks, 41 tests and the standard Windows smoke check passed. The optional clipboard smoke check stopped before capture because the Windows clipboard contained existing data.
 
 ## Windows release artifact
 

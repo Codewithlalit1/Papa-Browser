@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 import type { AssistantMessage, Conversation } from '../shared/assistant';
 import { isProvider, PROVIDER_NAMES, PROVIDERS, type Provider } from '../shared/providers';
 import { AssistantComposer } from './AssistantComposer';
 
-export function AssistantSidebar({ onClose }: { onClose: () => void }) {
+export function AssistantSidebar({ onClose, captureShortcut }: {
+  onClose: () => void; captureShortcut: Ref<() => boolean>;
+}) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selected, setSelected] = useState<string>();
   const [provider, setProvider] = useState<Provider>('openai');
@@ -148,7 +150,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
           </div>
         ))}
       </div>
-      {current && <AssistantComposer key={current.id} conversation={current}
+      {current && <AssistantComposer key={current.id} conversation={current} captureShortcut={captureShortcut}
         busy={visible.some((message) => message.status === 'streaming')}
         canRetry={last?.role === 'assistant' && ['failed', 'cancelled', 'interrupted'].includes(last.status)
           && visible.at(-2)?.hasImage !== true}

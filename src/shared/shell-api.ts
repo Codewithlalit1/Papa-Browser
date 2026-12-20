@@ -35,6 +35,7 @@ export type ShellApi = {
   retryMessage(id: string): Promise<string | undefined>;
   onAssistantEvent(listener: (event: AssistantEvent) => void): () => void;
   capturePage(id: string): Promise<CapturePreview>;
+  copyPage(id?: string): Promise<CapturePreview>;
   discardCapture(id: string): Promise<void>;
   armMicrophone(): Promise<string>;
   disarmMicrophone(id: string): Promise<void>;

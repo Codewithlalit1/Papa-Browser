@@ -23,6 +23,9 @@ export function App() {
   const [navigationError, setNavigationError] = useState('');
   const [panel, setPanel] = useState<Panel>();
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const captureForAssistant = useRef<(() => boolean) | null>(null);
+  const copyingPage = useRef(false);
+  const [captureStatus, setCaptureStatus] = useState('');
   const [bookmarked, setBookmarked] = useState(false);
   const [bookmarkRevision, setBookmarkRevision] = useState(0);
   const settings = panel === 'settings';
@@ -56,6 +59,17 @@ export function App() {
     setNavigationError('');
   }, () => setAssistantOpen((open) => !open));
   const [version, setVersion] = useState('');
+  useEffect(() => window.papa.onShortcut((action) => {
+    if (action !== 'screenshot' || copyingPage.current) return;
+    setCaptureStatus('');
+    if (captureForAssistant.current?.()) return;
+    copyingPage.current = true;
+    void window.papa.copyPage().then((result) => {
+      setCaptureStatus('error' in result ? result.error : 'Page screenshot copied to the clipboard.');
+    }, () => setCaptureStatus('Unable to copy the page screenshot.')).finally(() => {
+      copyingPage.current = false;
+    });
+  }), []);
   useEffect(() => address.current?.focus(), []);
   useEffect(() => {
     void window.papa.appVersion().then(setVersion).catch(() => setVersion(''));
@@ -146,6 +160,7 @@ export function App() {
             className="shrink-0 rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm hover:bg-stone-200">AI settings</button>
         </div>
         {navigationError && <p role="alert" className="mt-2 text-sm text-red-700">{navigationError}</p>}
+        {captureStatus && <p role="status" className="mt-2 text-sm">{captureStatus}</p>}
       </header>
       {active?.loading && <progress aria-label="Loading page" className="h-1 w-full accent-emerald-700" />}
       <div className="flex min-h-0 grow">
@@ -165,7 +180,7 @@ export function App() {
             </section>
           : !active?.url && <h1 className="text-3xl font-semibold">New tab</h1>}
       </main>
-      {assistantOpen && <AssistantSidebar onClose={() => setAssistantOpen(false)} />}
+      {assistantOpen && <AssistantSidebar captureShortcut={captureForAssistant} onClose={() => setAssistantOpen(false)} />}
       </div>
     </div>
   );

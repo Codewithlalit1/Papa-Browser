@@ -42,7 +42,7 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Back or forward | Alt+←, Alt+→ |
 | Reload | Ctrl+R |
 | Toggle assistant | Ctrl+Shift+Y |
-| Capture active page with a conversation open | Ctrl+Shift+U |
+| Copy the active page screenshot and preview it in an open assistant conversation | Ctrl+Shift+U |
 | Hide or restore the browser window on Windows | `Ctrl+\` |
 | Move the restored browser window | Ctrl+Arrow keys |
 | Submit the current assistant draft | Ctrl+Enter |

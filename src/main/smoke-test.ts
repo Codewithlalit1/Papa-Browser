@@ -3,7 +3,7 @@ import { createServer as createTlsServer } from 'node:https';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { app, type BrowserWindow, type DownloadItem, type Session, type WebContents } from 'electron';
+import { app, clipboard, type BrowserWindow, type DownloadItem, type Session, type WebContents } from 'electron';
 import { clearSiteData, createBrowsingView } from './browsing-profile';
 import type { PageSurface } from './page-surface';
 import type { BrowserTabs } from './browser-tabs';
@@ -263,6 +263,26 @@ export async function verifyDesktopSmoke(window: BrowserWindow, services: SmokeS
     await window.papa.discardCapture(conversation.id);
     return typeof shot.dataUrl === 'string' && shot.dataUrl.startsWith('data:image/jpeg;base64,');
   })()`);
+  if (app.commandLine.hasSwitch('smoke-screenshot-clipboard')) {
+    if ((await clipboard.read()).length > 0) throw new Error('Clipboard smoke check requires an empty clipboard.');
+    try {
+      popup.emit('before-input-event', { preventDefault() {} }, {
+        type: 'keyDown', key: 'U', control: true, shift: true, alt: false, meta: false, isAutoRepeat: false,
+      });
+      const copied: unknown = await window.webContents.executeJavaScript(`(async () => {
+        for (let ticks = 0; ticks < 140; ticks++) {
+          if (document.querySelector('header [role="status"]')?.textContent.includes('copied')) return true;
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        return false;
+      })()`);
+      if (copied !== true || !await clipboard.has('image/png')) {
+        throw new Error('The screenshot shortcut did not copy a PNG to the clipboard.');
+      }
+    } finally {
+      if (await clipboard.has('image/png')) clipboard.clear();
+    }
+  }
   if (pageCapture !== true) throw new Error('Active-tab viewport capture failed.');
   if (downloads.list()[0]?.status !== 'completed') throw new Error('Completed download was absent from the download list.');
   const tlsFixture = app.commandLine.getSwitchValue('smoke-tls-pfx');

@@ -29,6 +29,7 @@ const api: ShellApi = {
   stopMessage: (id) => ipcRenderer.invoke('papa:assistant-stop', id),
   retryMessage: (id) => ipcRenderer.invoke('papa:assistant-retry', id),
   capturePage: (id) => ipcRenderer.invoke('papa:capture-page', id),
+  copyPage: (id) => ipcRenderer.invoke('papa:copy-page', id),
   discardCapture: (id) => ipcRenderer.invoke('papa:discard-capture', id),
   armMicrophone: () => ipcRenderer.invoke('papa:arm-microphone'),
   disarmMicrophone: (id) => ipcRenderer.invoke('papa:disarm-microphone', id),

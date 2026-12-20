@@ -1,4 +1,4 @@
-import { app, ipcMain, shell as systemShell, type IpcMainInvokeEvent, type Session, type WebContents } from 'electron';
+import { app, clipboard, ClipboardItem, ipcMain, nativeImage, shell as systemShell, type IpcMainInvokeEvent, type Session, type WebContents } from 'electron';
 import { SHELL_URL } from './shell-protocol';
 import { isPageBounds, type PageSurface } from './page-surface';
 import type { BrowserTabs } from './browser-tabs';
@@ -86,6 +86,17 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
   handle('papa:capture-page', 1, (id) => {
     if (typeof id !== 'string' || id.length > 64 || !conversations.get(id)) throw new Error('Invalid conversation ID.');
     return capture.capture(id);
+  });
+  handle('papa:copy-page', 1, async (id) => {
+    if (id !== undefined && (typeof id !== 'string' || id.length > 64 || !conversations.get(id))) {
+      throw new Error('Invalid conversation ID.');
+    }
+    const result = await capture.capture(id);
+    if ('dataUrl' in result) {
+      const png = nativeImage.createFromDataURL(result.dataUrl).toPNG();
+      await clipboard.write([new ClipboardItem({ 'image/png': new Blob([new Uint8Array(png)], { type: 'image/png' }) })]);
+    }
+    return result;
   });
   handle('papa:discard-capture', 1, (id) => {
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid conversation ID.');

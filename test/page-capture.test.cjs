@@ -24,6 +24,10 @@ test('a captured image belongs to one conversation and can be discarded in memor
   const preview = await capture.capture('one');
   assert.equal(capture.read('two', preview.id), undefined);
   assert.equal(capture.read('one', preview.id), preview.dataUrl);
+  const clipboardPreview = await capture.capture();
+  assert.equal(clipboardPreview.dataUrl, preview.dataUrl);
+  assert.equal(capture.read('one', clipboardPreview.id), undefined);
+  assert.equal(capture.read('one', preview.id), preview.dataUrl);
   capture.discard('one');
   assert.equal(capture.read('one', preview.id), undefined);
 });

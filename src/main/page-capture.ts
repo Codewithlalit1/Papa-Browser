@@ -13,12 +13,14 @@ export class PageCapture {
 
   constructor(private readonly source: () => CaptureSource | undefined) {}
 
-  async capture(conversation: string): Promise<CapturePreview> {
+  async capture(conversation?: string): Promise<CapturePreview> {
     const before = this.source();
     if (!before) return { error: 'Open a website in the active tab before capturing it.' };
     const revision = ++this.revision;
-    this.scope = conversation;
-    this.attachment = undefined;
+    if (conversation !== undefined) {
+      this.scope = conversation;
+      this.attachment = undefined;
+    }
     const captureImage = before.contents.capturePage().catch(async () => {
       // Chromium can briefly lack a composited frame when a tab becomes active.
       await setTimeout(120);
@@ -38,9 +40,9 @@ export class PageCapture {
     );
     const jpeg = scaled.toJPEG(84);
     if (jpeg.byteLength > 4_000_000) return { error: 'The page image is too large to attach.' };
-    const attachment = { conversation, id: randomUUID(), dataUrl: `data:image/jpeg;base64,${jpeg.toString('base64')}` };
-    this.attachment = attachment;
-    return { id: attachment.id, dataUrl: attachment.dataUrl };
+    const preview = { id: randomUUID(), dataUrl: `data:image/jpeg;base64,${jpeg.toString('base64')}` };
+    if (conversation !== undefined) this.attachment = { conversation, ...preview };
+    return preview;
   }
 
   discard(conversation: string): void {
