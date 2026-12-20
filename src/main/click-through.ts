@@ -7,6 +7,7 @@ export function installClickThrough(window: BrowserWindow) {
   let enabled = false;
   let registered = false;
   let originalTitle = '';
+  let wasAlwaysOnTop = false;
 
   function unregister(): void {
     if (!registered) return;
@@ -22,6 +23,7 @@ export function installClickThrough(window: BrowserWindow) {
   function reset(): void {
     if (!enabled || window.isDestroyed()) return;
     window.setIgnoreMouseEvents(false);
+    if (!wasAlwaysOnTop) window.setAlwaysOnTop(false);
     window.setTitle(originalTitle);
     enabled = false;
     if (!window.isFocused() || !window.isVisible() || window.isMinimized()) unregister();
@@ -33,6 +35,9 @@ export function installClickThrough(window: BrowserWindow) {
       window.focus();
     } else if (window.isVisible() && !window.isMinimized() && register()) {
       originalTitle = window.getTitle();
+      wasAlwaysOnTop = window.isAlwaysOnTop();
+      // Windows raises the clicked window. Keep Papa Browser above it while passing clicks through.
+      if (!wasAlwaysOnTop) window.setAlwaysOnTop(true);
       window.setIgnoreMouseEvents(true);
       window.setTitle(activeTitle);
       enabled = true;

@@ -60,7 +60,7 @@ Open **Settings → Appearance** to choose System, Light, or Dark, adjust window
 
 The Windows visibility shortcut uses a fixed, system-wide binding. Hiding the window keeps tabs, downloads, and the assistant session running. Launch Papa Browser again from the Start menu to reveal its existing window if the key is unavailable.
 
-Ctrl+M has a fixed binding. Activate it while Papa Browser is focused. The title bar shows when click-through is on, and Ctrl+M can turn it off even when another window has focus. Hiding, minimizing, or reopening Papa Browser from the Start menu restores normal mouse control.
+Ctrl+M has a fixed binding. Activate it while Papa Browser is focused. The browser stays on top while clicks go to the window underneath, and the title bar shows when click-through is on. Ctrl+M turns it off and restores the previous window stacking even when another window has focus. Hiding, minimizing, or reopening Papa Browser from the Start menu restores normal mouse control.
 
 ## Architecture
 

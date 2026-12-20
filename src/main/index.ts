@@ -166,13 +166,24 @@ async function openWindow(): Promise<void> {
       if (!clickThrough.isEnabled() || !window.getTitle().includes('click-through on')) {
         throw new Error('Click-through did not turn on or its shortcut is already in use.');
       }
-      clickThrough.toggle();
-      if (clickThrough.isEnabled() || window.getTitle().includes('click-through on')) {
-        throw new Error('Click-through did not turn off.');
+      window.blur();
+      if (!window.isAlwaysOnTop() || !window.isVisible() || window.isMinimized() || !clickThrough.isEnabled()) {
+        throw new Error('The click-through window did not stay visible and on top after losing focus.');
       }
       clickThrough.toggle();
+      if (clickThrough.isEnabled() || window.isAlwaysOnTop() || window.getTitle().includes('click-through on')) {
+        throw new Error('Click-through did not turn off.');
+      }
+      window.setAlwaysOnTop(true);
+      clickThrough.toggle();
+      clickThrough.toggle();
+      if (!window.isAlwaysOnTop()) throw new Error('Click-through did not preserve an existing always-on-top state.');
+      window.setAlwaysOnTop(false);
+      clickThrough.toggle();
       window.hide();
-      if (clickThrough.isEnabled()) throw new Error('Hiding Papa Browser did not reset click-through.');
+      if (clickThrough.isEnabled() || window.isAlwaysOnTop()) {
+        throw new Error('Hiding Papa Browser did not reset click-through and window stacking.');
+      }
     }
     if (process.platform === 'win32' && app.commandLine.hasSwitch('smoke-visibility')) {
       if (!registerVisibilityShortcut(window)) console.warn('Windows could not register Ctrl+\\ during the smoke test.');
