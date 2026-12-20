@@ -130,7 +130,7 @@ async function openWindow(): Promise<void> {
   installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
     surface, tabs, pages, profile, shortcuts, history, bookmarks, downloads, keys, conversations,
-    assistant, capture, microphone, transcription,
+    assistant, capture, microphone, transcription, settings,
     showActive: () => showActive(tabs.snapshot()),
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());

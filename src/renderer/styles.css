@@ -11,3 +11,25 @@
   outline: 2px solid #426b52;
   outline-offset: 2px;
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #f2eee8;
+  background: #1b1917;
+  --color-white: #211e1b;
+  --color-stone-50: #25211e;
+  --color-stone-100: #2c2723;
+  --color-stone-200: #3a332e;
+  --color-stone-300: #514740;
+  --color-stone-400: #a79a90;
+  --color-stone-500: #b2a59b;
+  --color-stone-600: #c1b4a9;
+  --color-stone-700: #d3c7bb;
+  --color-stone-800: #e0d5c9;
+  --color-stone-900: #f2e8dd;
+  --color-red-50: #3c2321;
+  --color-red-300: #87534a;
+  --color-red-700: #f3a99c;
+  --color-red-800: #ffbcb0;
+  --color-amber-800: #f2c689;
+}

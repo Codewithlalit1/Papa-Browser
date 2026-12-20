@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
-import type { WebContents } from 'electron';
+import type { NativeImage, WebContents } from 'electron';
 import type { CapturePreview } from '../shared/assistant';
 
 export type CaptureSource = { contents: WebContents; revision: number };
@@ -34,6 +34,10 @@ export class PageCapture {
       return { error: 'The page changed before capture finished. Please capture it again.' };
     }
     if (!image || image.isEmpty()) return { error: 'This page could not be captured.' };
+    return this.previewImage(image, conversation);
+  }
+
+  previewImage(image: NativeImage, conversation?: string): CapturePreview {
     const { width, height } = image.getSize();
     const scaled = Math.max(width, height) <= 1600 ? image : image.resize(
       width > height ? { width: 1600, quality: 'good' } : { height: 1600, quality: 'good' },
@@ -41,7 +45,10 @@ export class PageCapture {
     const jpeg = scaled.toJPEG(84);
     if (jpeg.byteLength > 4_000_000) return { error: 'The page image is too large to attach.' };
     const preview = { id: randomUUID(), dataUrl: `data:image/jpeg;base64,${jpeg.toString('base64')}` };
-    if (conversation !== undefined) this.attachment = { conversation, ...preview };
+    if (conversation !== undefined) {
+      this.scope = conversation;
+      this.attachment = { conversation, ...preview };
+    }
     return preview;
   }
 

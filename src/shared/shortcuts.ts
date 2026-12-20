@@ -37,7 +37,7 @@ export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
   forward: 'Go forward',
   reload: 'Reload page',
   assistant: 'Toggle assistant',
-  screenshot: 'Capture active page',
+  screenshot: 'Capture another window',
   'move-window-left': 'Move window left',
   'move-window-right': 'Move window right',
   'move-window-up': 'Move window up',

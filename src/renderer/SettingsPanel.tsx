@@ -1,6 +1,10 @@
 import { useState } from 'react';
+import type { Appearance } from '../shared/appearance';
+import { AppearanceSettings } from './AppearanceSettings';
 
-export function SettingsPanel({ onClose }: { onClose: () => void }) {
+export function SettingsPanel({ onClose, appearance, onAppearance }: {
+  onClose: () => void; appearance?: Appearance; onAppearance: (value: Appearance) => void;
+}) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
@@ -24,6 +28,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         <h1 className="text-2xl font-semibold">Settings</h1>
         <button type="button" className="rounded-md border border-stone-300 px-3 py-1 text-sm" onClick={onClose}>Done</button>
       </div>
+      {appearance && <AppearanceSettings value={appearance} onSave={onAppearance} />}
       <h2 className="mb-2 font-medium">Website data</h2>
       {confirm ? (
         <div>

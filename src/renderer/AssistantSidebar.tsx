@@ -3,8 +3,8 @@ import type { AssistantMessage, Conversation } from '../shared/assistant';
 import { isProvider, PROVIDER_NAMES, PROVIDERS, type Provider } from '../shared/providers';
 import { AssistantComposer } from './AssistantComposer';
 
-export function AssistantSidebar({ onClose, captureShortcut }: {
-  onClose: () => void; captureShortcut: Ref<() => boolean>;
+export function AssistantSidebar({ onClose, captureShortcut, responseFontSize }: {
+  onClose: () => void; captureShortcut: Ref<() => boolean>; responseFontSize?: number;
 }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selected, setSelected] = useState<string>();
@@ -144,8 +144,10 @@ export function AssistantSidebar({ onClose, captureShortcut }: {
             tabIndex={message.role === 'assistant' ? -1 : undefined}
             className={`mb-3 rounded-lg p-3 text-sm ${message.role === 'user' ? 'bg-stone-200' : 'bg-white'}`}>
             <p className="mb-1 text-xs font-semibold">{message.role === 'user' ? 'You' : current && PROVIDER_NAMES[current.provider]}</p>
-            {message.hasImage && <p className="mb-1 text-xs text-stone-600">Page screenshot</p>}
-            <p className="whitespace-pre-wrap break-words">{message.text || (message.status === 'streaming' && 'Generating…')}</p>
+            {message.hasImage && <p className="mb-1 text-xs text-stone-600">Screenshot attachment</p>}
+            <p className="whitespace-pre-wrap break-words" style={message.role === 'assistant' ? { fontSize: responseFontSize } : undefined}>
+              {message.text || (message.status === 'streaming' && 'Generating…')}
+            </p>
             {message.error && <p role="status" className="mt-1 text-xs text-red-700">{message.error}</p>}
           </div>
         ))}

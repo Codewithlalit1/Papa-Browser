@@ -42,7 +42,7 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Back or forward | Alt+←, Alt+→ |
 | Reload | Ctrl+R |
 | Toggle assistant | Ctrl+Shift+Y |
-| Copy the active page screenshot and preview it in an open assistant conversation | Ctrl+Shift+U |
+| Choose another window and copy its screenshot | Ctrl+Shift+U |
 | Hide or restore the browser window on Windows | `Ctrl+\` |
 | Move the restored browser window | Ctrl+Arrow keys |
 | Submit the current assistant draft | Ctrl+Enter |
@@ -51,6 +51,10 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Open confirmation to delete the selected conversation | Ctrl+Shift+E |
 
 Use **AI settings** to edit app-focused bindings or reset them. Assistant commands require an open sidebar and a selected conversation.
+
+The screenshot shortcut opens a window picker and copies the selected window as a PNG. An open assistant conversation can preview it before sending. **Capture page** in the assistant still captures the active tab.
+
+Open **Settings → Appearance** to choose System, Light, or Dark, adjust window opacity, and set the assistant reply font size.
 
 The Windows visibility shortcut uses a fixed, system-wide binding. Hiding the window keeps tabs, downloads, and the assistant session running. Launch Papa Browser again from the Start menu to reveal its existing window if the key is unavailable.
 

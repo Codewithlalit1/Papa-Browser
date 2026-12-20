@@ -10,6 +10,7 @@ import { BookmarksPanel } from './BookmarksPanel';
 import { DownloadsPanel } from './DownloadsPanel';
 import { AssistantSidebar } from './AssistantSidebar';
 import { AssistantSettingsPage } from './AssistantSettingsPage';
+import type { Appearance } from '../shared/appearance';
 
 type Panel = 'settings' | 'history' | 'bookmarks' | 'downloads' | 'assistant-settings';
 
@@ -23,6 +24,7 @@ export function App() {
   const [navigationError, setNavigationError] = useState('');
   const [panel, setPanel] = useState<Panel>();
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [appearance, setAppearance] = useState<Appearance>();
   const captureForAssistant = useRef<(() => boolean) | null>(null);
   const copyingPage = useRef(false);
   const [captureStatus, setCaptureStatus] = useState('');
@@ -65,15 +67,26 @@ export function App() {
     if (captureForAssistant.current?.()) return;
     copyingPage.current = true;
     void window.papa.copyPage().then((result) => {
-      setCaptureStatus('error' in result ? result.error : 'Page screenshot copied to the clipboard.');
-    }, () => setCaptureStatus('Unable to copy the page screenshot.')).finally(() => {
+      if (!('cancelled' in result)) setCaptureStatus('error' in result ? result.error : 'Window screenshot copied to the clipboard.');
+    }, () => setCaptureStatus('Unable to copy the window screenshot.')).finally(() => {
       copyingPage.current = false;
     });
   }), []);
   useEffect(() => address.current?.focus(), []);
   useEffect(() => {
     void window.papa.appVersion().then(setVersion).catch(() => setVersion(''));
+    void window.papa.getAppearance().then(setAppearance, () => setNavigationError('Unable to load appearance settings.'));
   }, []);
+  useEffect(() => {
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => {
+      const theme = appearance?.theme ?? 'system';
+      document.documentElement.dataset.theme = theme === 'system' ? (system.matches ? 'dark' : 'light') : theme;
+    };
+    applyTheme();
+    system.addEventListener('change', applyTheme);
+    return () => system.removeEventListener('change', applyTheme);
+  }, [appearance]);
 
   return (
     <div className="flex h-dvh flex-col">
@@ -166,7 +179,7 @@ export function App() {
       <div className="flex min-h-0 grow">
       <main id="page-region" ref={page} className="grid min-h-0 min-w-0 grow place-items-center overflow-auto bg-white" aria-label="Browser content">
         {panel === 'assistant-settings' ? <AssistantSettingsPage onClose={() => showPanel()} />
-          : settings ? <SettingsPanel onClose={() => showSettings(false)} /> : panel === 'history'
+          : settings ? <SettingsPanel onClose={() => showSettings(false)} appearance={appearance} onAppearance={setAppearance} /> : panel === 'history'
           ? <HistoryPanel onClose={() => showPanel()} onOpen={openFromLibrary} />
           : panel === 'bookmarks' ? <BookmarksPanel onClose={() => showPanel()} onOpen={openFromLibrary}
               revision={bookmarkRevision} onChange={refreshBookmarks} />
@@ -180,7 +193,8 @@ export function App() {
             </section>
           : !active?.url && <h1 className="text-3xl font-semibold">New tab</h1>}
       </main>
-      {assistantOpen && <AssistantSidebar captureShortcut={captureForAssistant} onClose={() => setAssistantOpen(false)} />}
+      {assistantOpen && <AssistantSidebar responseFontSize={appearance?.responseFontSize} captureShortcut={captureForAssistant}
+        onClose={() => setAssistantOpen(false)} />}
       </div>
     </div>
   );

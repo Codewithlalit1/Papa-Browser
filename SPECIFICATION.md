@@ -10,6 +10,10 @@ Users can browse ordinary websites including ChatGPT. Test direct access and sig
 
 ## Library and shortcuts
 
+Settings includes System, Light and Dark themes, a Windows window-opacity control and an assistant reply font-size control. Persist these settings across restarts.
+
+Ctrl+Shift+U opens a picker for other desktop windows. Copy the selected window to the clipboard and show an attachment preview when a conversation is ready. Keep the active-tab capture button available in the assistant.
+
 - History lists committed page visits, supports search, individual removal and clear-all, and opens results in a tab.
 - Bookmarks support adding, opening, updating and deleting saved pages. The same saved URL has one bookmark record.
 - Downloads use an explicit native destination dialog and show progress, terminal state, cancellation, and show-in-folder. Keep download records across restart and mark unfinished transfers interrupted.
@@ -36,6 +40,7 @@ Enable Windows capture protection for the Papa Browser window, including its ass
 - The next toggle stops the microphone immediately, cancels pending transcription and reply generation, and discards any unfinished microphone audio. Also stop when the user minimizes or closes Papa Browser, when the microphone disconnects, or when the bound conversation is deleted. Closing the assistant panel leaves the toolbar indicator and stop access available.
 - Preserve finalized transcript turns and completed replies. Keep checkpointed partial replies with their stopped or interrupted status. Use the same Gemini conversation and its saved text context on reactivation, including after an app restart. For a first activation with no saved listener conversation, use the selected Gemini conversation or create a new one.
 - Allow one listener and one automatic provider operation at a time. Pause audio submission while finalizing a transcript or streaming a reply. Coordinate microphone and conversation ownership with manual dictation and assistant requests. Send speech with brief boundary padding, avoid requests for silence or empty transcripts, and bound conversation context.
+- Offer microphone only, Windows output audio only, and both sources together. Show the chosen sources before explicit activation and throughout capture. Request the permissions required for the selected sources and stop on window hide, minimize, exit or input loss.
 - Surface microphone denial, key errors, connection loss, timeouts, Gemini rate limits and other provider failures in the UI. On failure release resources, keep saved text, and let the user explicitly try again. Store Gemini credentials using the existing Windows-backed secure storage.
 
 ## Delivery

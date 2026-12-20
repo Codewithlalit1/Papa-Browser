@@ -51,9 +51,10 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent, captur
     setCapturing(true);
     setCopied(false);
     setError('');
-    setPreview(undefined);
+    if (!copy) setPreview(undefined);
     try {
       const result = await (copy ? window.papa.copyPage(conversation.id) : window.papa.capturePage(conversation.id));
+      if ('cancelled' in result) return;
       if ('error' in result) setError(result.error);
       else {
         setPreview(result);
@@ -99,8 +100,8 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent, captur
     <form ref={form} className="border-t border-stone-200 p-3" onSubmit={(event) => { event.preventDefault(); void send(); }}>
       {preview && (
         <div className="mb-2 rounded border border-stone-200 bg-white p-2">
-          <img src={preview.dataUrl} alt="Screenshot of the active tab" className="max-h-28 w-full rounded object-contain" />
-          {copied && <p role="status" className="mt-1 text-xs">Page screenshot copied to the clipboard.</p>}
+          <img src={preview.dataUrl} alt="Screenshot attachment preview" className="max-h-28 w-full rounded object-contain" />
+          {copied && <p role="status" className="mt-1 text-xs">Window screenshot copied to the clipboard.</p>}
           <button type="button" className="mt-1 rounded border border-stone-300 px-2 py-1 text-xs"
             onClick={() => { setPreview(undefined); void window.papa.discardCapture(conversation.id); }}>Discard screenshot</button>
         </div>

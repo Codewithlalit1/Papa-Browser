@@ -1,4 +1,7 @@
-import { app, clipboard, ClipboardItem, ipcMain, nativeImage, shell as systemShell, type IpcMainInvokeEvent, type Session, type WebContents } from 'electron';
+import { app, BrowserWindow, clipboard, ClipboardItem, ipcMain, nativeImage, shell as systemShell, type IpcMainInvokeEvent, type Session, type WebContents } from 'electron';
+import { chooseWindowImage } from './window-capture';
+import { registerAppearance } from './appearance-settings';
+import type { SettingsStore } from './settings-store';
 import { SHELL_URL } from './shell-protocol';
 import { isPageBounds, type PageSurface } from './page-surface';
 import type { BrowserTabs } from './browser-tabs';
@@ -41,6 +44,7 @@ type ShellServices = {
   capture: PageCapture;
   microphone: AssistantMicrophone;
   transcription: Transcription;
+  settings: SettingsStore;
   showActive(): void;
 };
 
@@ -55,6 +59,9 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
       return call(...args);
     });
   };
+  const browserWindow = BrowserWindow.fromWebContents(shell);
+  if (!browserWindow) throw new Error('Browser window is unavailable.');
+  registerAppearance(browserWindow, services.settings, handle);
   registerBookmarks(handle, bookmarks, tabs);
   handle('papa:arm-microphone', 0, () => microphone.arm());
   handle('papa:disarm-microphone', 1, (id) => {
@@ -91,7 +98,17 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
     if (id !== undefined && (typeof id !== 'string' || id.length > 64 || !conversations.get(id))) {
       throw new Error('Invalid conversation ID.');
     }
-    const result = await capture.capture(id);
+    const window = BrowserWindow.fromWebContents(shell);
+    if (!window) return { error: 'The browser window is unavailable.' };
+    let result;
+    try {
+      const image = await chooseWindowImage(window);
+      if (!image) return { cancelled: true };
+      if (typeof id === 'string' && !conversations.get(id)) return { error: 'The conversation is no longer available.' };
+      result = capture.previewImage(image, id);
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : 'Unable to capture that window.' };
+    }
     if ('dataUrl' in result) {
       const png = nativeImage.createFromDataURL(result.dataUrl).toPNG();
       await clipboard.write([new ClipboardItem({ 'image/png': new Blob([new Uint8Array(png)], { type: 'image/png' }) })]);

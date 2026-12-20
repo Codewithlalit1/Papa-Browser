@@ -2,6 +2,7 @@ import type { ShortcutAction, ShortcutMap, ShortcutResult } from './shortcuts';
 import type { Bookmark, DownloadEntry, HistoryEntry } from './library';
 import type { Provider, ProviderStatus } from './providers';
 import type { AssistantEvent, AssistantMessage, CapturePreview, Conversation, TranscriptResult } from './assistant';
+import type { Appearance } from './appearance';
 
 export type PageBounds = { x: number; y: number; width: number; height: number };
 export type NavigationState = { canGoBack: boolean; canGoForward: boolean; loading: boolean };
@@ -11,6 +12,8 @@ export type BrowserSnapshot = { tabs: BrowserTab[]; activeId: string; revision: 
 
 export type ShellApi = {
   appVersion(): Promise<string>;
+  getAppearance(): Promise<Appearance>;
+  saveAppearance(appearance: Appearance): Promise<Appearance>;
   setPageBounds(bounds: PageBounds): Promise<void>;
   getTabs(): Promise<BrowserSnapshot>;
   openTab(): Promise<void>;
@@ -35,7 +38,7 @@ export type ShellApi = {
   retryMessage(id: string): Promise<string | undefined>;
   onAssistantEvent(listener: (event: AssistantEvent) => void): () => void;
   capturePage(id: string): Promise<CapturePreview>;
-  copyPage(id?: string): Promise<CapturePreview>;
+  copyPage(id?: string): Promise<CapturePreview | { cancelled: true }>;
   discardCapture(id: string): Promise<void>;
   armMicrophone(): Promise<string>;
   disarmMicrophone(id: string): Promise<void>;
