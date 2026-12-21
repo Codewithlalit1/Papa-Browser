@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "NodeNext", "strict": true,
+    "rootDir": ".", "outDir": "dist", "jsx": "react-jsx", "skipLibCheck": true
+  },
+  "include": ["server", "dashboard"]
+}

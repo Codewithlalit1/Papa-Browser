@@ -71,6 +71,8 @@
 
 - Added Windows output, microphone and mixed input to the consent-based listener. Ctrl+Enter supports selecting a window, optional Windows-wide registration, and coding-specific guidance. Lint, type checks, 44 tests and Windows assistant smoke checks passed, including synthetic tab and microphone input, shortcut registration and coding prompt delivery.
 
+- Licensing API. Added an isolated Express service, PostgreSQL migration, single administrator sessions and device-bound verification. Local PostgreSQL tests covered concurrent activation, invalid, expired and revoked keys, reset, reactivation, rate limiting, CSRF and logout.
+
 ## Windows release artifact
 
 - Installer at `out/make/squirrel.windows/x64/Papa Browser Setup.exe`.
