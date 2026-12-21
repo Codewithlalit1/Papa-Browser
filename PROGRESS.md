@@ -73,6 +73,8 @@
 
 - Licensing API. Added an isolated Express service, PostgreSQL migration, single administrator sessions and device-bound verification. Local PostgreSQL tests covered concurrent activation, invalid, expired and revoked keys, reset, reactivation, rate limiting, CSRF and logout.
 
+- Added the Express-served React dashboard for administrator sign-in, generation, one-time copy, search and license management. Type checks, lint, production build, static serving and PostgreSQL API tests passed.
+
 ## Windows release artifact
 
 - Installer at `out/make/squirrel.windows/x64/Papa Browser Setup.exe`.

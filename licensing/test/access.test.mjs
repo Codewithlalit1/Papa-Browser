@@ -26,6 +26,9 @@ test('admin sessions and one-device license lifecycle', async t => {
       body: JSON.stringify(body),
     });
   const credentials = { username: 'owner', password };
+  const dashboard = await fetch('http://127.0.0.1:' + server.address().port + '/');
+  assert.equal(dashboard.status, 200);
+  assert.match(await dashboard.text(), /assets\/index-.*\.js/);
   assert.equal((await call('admin/licenses')).status, 401);
   assert.equal((await call('admin/login', credentials, 'POST', 'https://other.invalid')).status, 403);
   assert.equal((await call('admin/login', { ...credentials, password: 'wrong' })).status, 401);

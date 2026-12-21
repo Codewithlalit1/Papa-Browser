@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+body { background: #f6f7f4; color: #202a25; font: 15px/1.5 system-ui, sans-serif; }
+button, input { padding: .55rem .85rem; border-radius: .5rem; border: 1px solid #d5dbd5; background: white; }
+button { cursor: pointer; font-weight: 500; }
+button:hover { background: #eef2ec; }
+button:disabled { opacity: .55; cursor: wait; }
+button.primary { color: white; background: #175743; border-color: #175743; }
+button.primary:hover { background: #103e31; }
+input { display: block; width: 100%; margin-top: .3rem; min-width: 0; }
+:focus-visible { outline: 2px solid #287959; outline-offset: 2px; }
+h1 { font-weight: 650; font-size: 1.8rem; letter-spacing: -.04em; }
+.panel { background: white; border: 1px solid #e0e4dc; border-radius: 1rem; padding: 1.25rem; }
+small { color: #58645e; display: block; font-size: .8rem; }
+[role="alert"] { color: #9f321e; margin-top: .75rem; }
+
