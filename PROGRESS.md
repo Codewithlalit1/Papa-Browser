@@ -2,6 +2,8 @@
 
 ## Completed
 
+- Integrated license activation and Windows safe storage ahead of normal browser startup. Added verification every 60 seconds, bounded offline use and shutdown on denial. Two isolated runs of the normal Electron build activated through the UI, then closed the shell and restored activation after server revocation. All 45 desktop tests, lint, type checks and the assistant smoke test passed.
+
 - Reviewed the published Cheating Daddy source, documented the relevant architecture and limitations, and approved a 52-milestone plan.
 - Prepared the six planning documents before beginning application code.
 - Milestone 1. Pinned Forge, Electron 45.8.2 and TypeScript. `npm run build` and the hidden Windows desktop smoke test passed. The official runtime ZIP matched the checksum supplied by the Electron package.

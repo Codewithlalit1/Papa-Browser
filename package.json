@@ -7,7 +7,7 @@
   "author": "Codewithlalit1",
   "main": "dist/main/index.js",
   "scripts": {
-    "build": "tsc -p tsconfig.main.json && vite build",
+    "build": "tsc -p tsconfig.main.json && node scripts/license-config.cjs && vite build",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json",
     "test": "npm run build && node --test \"test/*.test.cjs\"",

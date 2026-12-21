@@ -35,11 +35,12 @@ import { AssistantMicrophone } from './assistant-microphone';
 import { Transcription } from './transcription';
 import { verifyUpgrade } from './upgrade-smoke';
 import { verifyPublicSites } from './public-site-smoke';
+import { startLicensed } from './license-gate';
 
 registerShellScheme();
 if (process.platform === 'win32') app.setAppUserModelId('com.squirrel.PapaBrowser.PapaBrowser');
 
-const smokeTest = app.commandLine.hasSwitch('smoke-test');
+const smokeTest = !app.isPackaged && app.commandLine.hasSwitch('smoke-test');
 if (smokeTest) {
   app.commandLine.appendSwitch('use-fake-device-for-media-stream');
   app.setPath('userData', app.commandLine.getSwitchValue('smoke-profile')
@@ -50,7 +51,7 @@ if (smokeTest) {
   }, 35000).unref();
 }
 
-async function openWindow(): Promise<void> {
+async function openWindow(): Promise<() => void> {
   const userData = app.getPath('userData');
   mkdirSync(userData, { recursive: true });
   const databasePath = join(userData, 'browser.sqlite');
@@ -74,14 +75,14 @@ async function openWindow(): Promise<void> {
     await verifyUpgrade(upgradePhase, profile, tabSession, bookmarks, conversations, keys);
     database.close();
     app.exit(0);
-    return;
+    return () => {};
   }
   const cookiePhase = app.commandLine.getSwitchValue('smoke-cookies');
   if (smokeTest && (cookiePhase === 'seed' || cookiePhase === 'verify')) {
     await verifyProfileCookies(profile, cookiePhase);
     database.close();
     app.exit(0);
-    return;
+    return () => {};
   }
   const window = new BrowserWindow(browserWindowOptions(smokeTest));
   if (process.platform === 'win32') window.setContentProtection(true);
@@ -164,10 +165,12 @@ async function openWindow(): Promise<void> {
   });
   const clickThrough = process.platform === 'win32' && (!smokeTest || app.commandLine.hasSwitch('smoke-click-through'))
     ? installClickThrough(window) : undefined;
-  app.on('second-instance', () => {
+  const restoreWindow = () => {
     clickThrough?.reset();
     revealBrowserWindow(window);
-  });
+  };
+  app.on('second-instance', restoreWindow);
+  window.once('closed', () => app.off('second-instance', restoreWindow));
   installSitePermissions(profile, window, (contents) => pages.get(tabs.active)?.webContents === contents);
   installDownloadDialog(profile, (contents) => pages.owns(contents), (item) => downloads.start(item));
   registerShellIpc(window.webContents, {
@@ -190,7 +193,7 @@ async function openWindow(): Promise<void> {
       pages.dispose();
       database.close();
       app.exit(0);
-      return;
+      return () => {};
     }
     await verifyDesktopSmoke(window, { profile, surface, tabs, pages, downloads, conversations });
     if (clickThrough) {
@@ -253,12 +256,22 @@ async function openWindow(): Promise<void> {
     }
     app.exit(0);
   }
+  return () => {
+    assistant.interruptAll();
+    transcription.stopAll();
+    for (const download of downloads.list()) downloads.cancel(download.id);
+    pages.dispose();
+    if (!window.isDestroyed()) window.destroy();
+  };
 }
 
 if (squirrelStartup) {
   app.quit();
 } else if (smokeTest || app.requestSingleInstanceLock()) {
-  void app.whenReady().then(openWindow).catch((error: unknown) => {
+  void app.whenReady().then(async () => {
+    if (smokeTest) await openWindow();
+    else await startLicensed(openWindow);
+  }).catch((error: unknown) => {
     console.error('Papa Browser failed to start.', error);
     app.exit(1);
   });
