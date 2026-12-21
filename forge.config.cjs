@@ -2,6 +2,12 @@ const { FuseV1Options, FuseVersion } = require('@electron/fuses');
 const { FusesPlugin } = require('@electron-forge/plugin-fuses');
 
 module.exports = {
+  hooks: {
+    prePackage: async () => {
+      const { origin } = require('./dist/main/license-config.json');
+      if (!origin.startsWith('https://')) throw new Error('Build with an HTTPS PAPA_LICENSE_URL before packaging.');
+    },
+  },
   packagerConfig: {
     asar: true,
     executableName: 'PapaBrowser',

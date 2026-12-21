@@ -5,7 +5,7 @@ Papa Browser is a Windows desktop browser with a docked AI assistant. It uses Ch
 ## Install on Windows
 
 1. Run `Papa Browser Setup.exe` on Windows 11 x64.
-2. Open **Papa Browser** from the Start menu.
+2. Open **Papa Browser** from the Start menu. On a licensed build, connect to the internet and enter the key supplied by your administrator. Future launches verify the saved activation automatically.
 3. Enter a URL or Google search in the address bar. Use the toolbar to open history, bookmarks, downloads, settings or the assistant.
 
 The 0.1.0 installer is unsigned. A locally built installer is written to `out/make/squirrel.windows/x64/Papa Browser Setup.exe`. Windows Settings lists Papa Browser under **Apps → Installed apps** for uninstall.
@@ -20,6 +20,8 @@ The 0.1.0 installer is unsigned. A locally built installer is written to `out/ma
 Screenshots and microphone recordings stay in memory before submission. The microphone recording limit is two minutes. Conversation transcripts are stored locally and can be deleted from the sidebar.
 
 ## Feature checklist
+
+- [x] Single-device activation, periodic verification, bounded offline access and private license administration.
 
 - [x] Google search, HTTP(S) navigation, back and forward, reload, stop and page-error recovery.
 - [x] Multiple tabs, keyboard selection, drag reordering, close and reopen, and managed website popups.
@@ -110,9 +112,74 @@ sequenceDiagram
   Main-->>Sidebar: Update reply and save checkpoints
 ```
 
+## Set up licensing
+
+Run one Node.js 24 service and one PostgreSQL database. Express serves both the React dashboard at `/` and the API. There is no registration, billing system or separate frontend deployment. Desktop users only receive the installer and a key.
+
+```mermaid
+flowchart LR
+  Admin[Administrator browser] -->|Session cookie| API[Express]
+  Desktop[Electron main process] -->|Activate or verify| API
+  API --> DB[(PostgreSQL)]
+  Desktop --> Store[Windows safeStorage]
+```
+
+### Local service on Windows
+
+Create an empty PostgreSQL database called `papa_licenses` and a role with permission to create tables in it. In PowerShell from the repository root, install the separate service dependencies and generate a bcrypt hash. Use a unique password of 16–72 UTF-8 bytes.
+
+```powershell
+Set-Location licensing
+npm.cmd ci
+Copy-Item .env.example .env
+$secret = Read-Host 'Admin password' -AsSecureString
+try {
+  $env:PAPA_HASH_INPUT = [System.Net.NetworkCredential]::new('', $secret).Password
+  node --input-type=module -e "import {hash} from 'bcryptjs'; const p=process.env.PAPA_HASH_INPUT; if(Buffer.byteLength(p)<16||Buffer.byteLength(p)>72) throw Error('Check password length'); console.log(await hash(p,12))"
+} finally {
+  Remove-Item Env:PAPA_HASH_INPUT
+  $secret.Dispose()
+}
+```
+
+Edit `licensing/.env` privately. Set `DATABASE_URL` to the PostgreSQL URI with URL-encoded credentials, `ADMIN_USERNAME` to your chosen username and `ADMIN_PASSWORD_HASH` to the entire printed hash, including dollar signs. Leave the other example settings unchanged locally. Keep secrets out of source control, client builds and logs.
+
+```powershell
+npm.cmd run build
+npm.cmd run migrate
+npm.cmd start
+```
+
+Open [the local dashboard](http://127.0.0.1:3100) using that exact address. Sign in with the original password. Leave the service running and use a second terminal for the desktop.
+
+### Manage access
+
+- Enter a client name and optionally the last valid UTC date. Generate and copy the full key immediately. Deliver it privately and clear the clipboard. Only a prefix and SHA-256 digest remain in PostgreSQL. Revoke and replace lost keys.
+- Search by client name. Active includes unexpired, unrevoked licenses awaiting first use. Check the device column and last verification time separately. Reload for current server state.
+- The first successful activation binds a random installation credential to that Windows profile. This is not hardware attestation. Use **Reset device** after moving computers or losing the profile, then enter the original key on the intended device. Whoever activates first with the full key gets the binding. Replace a compromised key instead.
+- Confirm **Revoke** to block access on the next successful server check. **Reactivate** preserves the binding and original expiry. Select **Retry saved license** on the desktop. Issue a new key if expired.
+- Sign out after administration. Sessions expire after eight hours. To rotate credentials, update the server variables, restart and run `DELETE FROM admin_sessions;` in the licensing database to invalidate all sessions.
+
+The desktop verifies at startup and every 60 seconds. A denial locks the browser immediately. Transient failures allow up to five minutes from the last successful check by default, capped by expiry. Restarting does not refresh this allowance. Locking stops active work including downloads and audio, preserving saved tabs, history, settings and conversations. Audio still requires explicit activation. The licensing service never handles AI content. AI requests use local provider keys directly. Any future shared AI endpoint must verify the binding, status and expiry server-side on every request. Local checks cannot prevent a modified client from bypassing local features.
+
+### Deploy and package
+
+1. Use a single Node.js web service with working directory `licensing` and persistent PostgreSQL. A free tier is sufficient for testing. Sleeping hosts can delay activation or exhaust offline grace. Keep backups and use the database host's verified TLS connection configuration.
+2. Set the same private environment variables in the host's secret settings. Set `NODE_ENV=production`, `PUBLIC_ORIGIN` to the exact HTTPS origin without a trailing slash, and use the host's assigned `PORT`. Put Express behind one trusted TLS reverse proxy, set `TRUST_PROXY_HOPS=1`, block direct public access to the Node port and have the proxy overwrite forwarded IP and protocol headers. Avoid logging request bodies and cookies.
+3. Build with `npm ci --include=dev && npm run build`, run `npm run migrate` before starting the release, then run `npm start`. Visit the HTTPS origin and generate a test license. Only the administrator needs dashboard access. Use a single instance for the in-memory IP rate limits.
+4. In a clean Windows terminal at the repository root, install dependencies with `npm.cmd ci`. Replace the example origin below with that deployment. Only the public origin and grace setting enter the desktop build. Changing origin requires new activation and may require resetting device bindings.
+
+```powershell
+$env:PAPA_LICENSE_URL = 'https://licenses.example.com'
+$env:PAPA_GRACE_SECONDS = '300'
+npm.cmd run make
+```
+
+Grace accepts whole seconds from 0 to 3600. Zero disables fallback after a failed check. Packaging rejects HTTP. Before distribution, activate a test key on the installed build, restart, revoke it while running, verify the lock and retry after reactivation. Earlier installers do not gain licensing until upgraded.
+
 ## Develop and build
 
-Use Node.js 24 and npm on Windows. The lockfile pins the project dependencies.
+Use Node.js 24 and npm on Windows. Start the local service above first. The default development origin is `http://127.0.0.1:3100`.
 
 ```powershell
 npm ci
@@ -125,11 +192,22 @@ npm run typecheck
 npm test
 npm run smoke
 node scripts/smoke-profile.cjs
-npm run make
-./scripts/smoke-package.ps1 -Executable 'out/Papa Browser-win32-x64/PapaBrowser.exe'
 ```
 
-The Windows workflow runs the build checks and smoke tests. The packaged smoke script uses a temporary untrusted certificate to check that Chromium rejects it. The developer smoke tests use synthetic microphone input, local website fixtures and temporary profiles.
+The Windows workflow runs the browser build checks and development smoke tests with temporary profiles. Packaged builds ignore the development smoke switch. For licensing tests, stop the local service, leave port 3100 free and use a separate disposable database. In a fresh terminal with default local settings run the following from the root.
+
+```powershell
+npm.cmd run build
+Set-Location licensing
+$env:TEST_DATABASE_URL = 'postgresql://localhost:5432/papa_license_test'
+$env:DATABASE_URL = $env:TEST_DATABASE_URL
+npm.cmd run build
+npm.cmd run migrate
+npm.cmd test
+node test/desktop.mjs
+```
+
+The last test uses a temporary Electron profile and local debugging port to activate through the UI and verify revocation after one polling interval. Run it only on a trusted development machine.
 
 ## Verification
 
