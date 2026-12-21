@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { verifyAssistantControls } from './assistant-smoke';
 import { createServer as createTlsServer } from 'node:https';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
@@ -287,6 +288,7 @@ export async function verifyDesktopSmoke(window: BrowserWindow, services: SmokeS
     return typeof shot.dataUrl === 'string' && shot.dataUrl.startsWith('data:image/jpeg;base64,');
   })()`);
   if (pageCapture !== true) throw new Error('Active-tab viewport capture failed.');
+  if (app.commandLine.hasSwitch('smoke-assistant')) await verifyAssistantControls(window, popup);
   if (downloads.list()[0]?.status !== 'completed') throw new Error('Completed download was absent from the download list.');
   if (app.commandLine.hasSwitch('smoke-page-shortcuts')) {
     const contents = popup;

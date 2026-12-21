@@ -6,6 +6,7 @@ export function AppearanceSettings({ value, onSave }: { value: Appearance; onSav
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
   useEffect(() => setDraft((previous) => ({ ...previous, opacity: value.opacity })), [value.opacity]);
+  useEffect(() => setDraft((previous) => ({ ...previous, responseFontSize: value.responseFontSize })), [value.responseFontSize]);
 
   async function save(next: Appearance) {
     setSaving(true);

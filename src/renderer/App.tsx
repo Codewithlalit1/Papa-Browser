@@ -25,7 +25,7 @@ export function App() {
   const [panel, setPanel] = useState<Panel>();
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [appearance, setAppearance] = useState<Appearance>();
-  const [opacityNotice, setOpacityNotice] = useState<number>();
+  const [appearanceNotice, setAppearanceNotice] = useState<string>();
   const captureForAssistant = useRef<(() => boolean) | null>(null);
   const copyingPage = useRef(false);
   const [captureStatus, setCaptureStatus] = useState('');
@@ -63,6 +63,13 @@ export function App() {
   }, () => setAssistantOpen((open) => !open));
   const [version, setVersion] = useState('');
   useEffect(() => window.papa.onShortcut((action) => {
+    if (action === 'send-prompt' || action === 'meet-listener') {
+      if (!captureForAssistant.current) {
+        setAssistantOpen(true);
+        setCaptureStatus('Select a conversation and press the shortcut again. Meet listening requires Gemini.');
+      } else setCaptureStatus('');
+      return;
+    }
     if (action !== 'screenshot' || copyingPage.current) return;
     setCaptureStatus('');
     if (captureForAssistant.current?.()) return;
@@ -78,11 +85,11 @@ export function App() {
     void window.papa.appVersion().then(setVersion).catch(() => setVersion(''));
     void window.papa.getAppearance().then(setAppearance, () => setNavigationError('Unable to load appearance settings.'));
     let timer: number | undefined;
-    const release = window.papa.onAppearanceChanged((next) => {
+    const release = window.papa.onAppearanceChanged((next, kind) => {
       setAppearance(next);
-      setOpacityNotice(next.opacity);
+      setAppearanceNotice(kind === 'font' ? `Replies ${next.responseFontSize}px` : `Opacity ${next.opacity}%`);
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setOpacityNotice(undefined), 2200);
+      timer = window.setTimeout(() => setAppearanceNotice(undefined), 2200);
     });
     return () => {
       release();
@@ -183,7 +190,7 @@ export function App() {
           <button type="button" aria-pressed={panel === 'assistant-settings'}
             onClick={() => showPanel(panel === 'assistant-settings' ? undefined : 'assistant-settings')}
             className="shrink-0 rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm hover:bg-stone-200">AI settings</button>
-          {opacityNotice !== undefined && <span role="status" className="shrink-0 text-xs">Opacity {opacityNotice}%</span>}
+          {appearanceNotice && <span role="status" className="shrink-0 text-xs">{appearanceNotice}</span>}
         </div>
         {navigationError && <p role="alert" className="mt-2 text-sm text-red-700">{navigationError}</p>}
         {captureStatus && <p role="status" className="mt-2 text-sm">{captureStatus}</p>}

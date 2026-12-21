@@ -24,7 +24,7 @@ export class AssistantService {
   }
 
   private async startRequest(id: string, prompt: string, retry: boolean, image?: string): Promise<string | undefined> {
-    const text = prompt.trim() || (image ? 'Summarize the visible page and explain the important details.' : '');
+    const text = prompt.trim() || (image ? 'Answer the question visible in this image. If no question is visible, summarize the important details. Flag unclear or missing information.' : '');
     if (!retry && (!text || text.length > 16000)) return 'Enter a message of up to 16,000 characters.';
     if (this.active.has(id)) return 'A response is already in progress.';
     const conversation = this.conversations.get(id);

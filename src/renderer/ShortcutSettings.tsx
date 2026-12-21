@@ -12,6 +12,7 @@ const shortcutGroups = [
   { name: 'Assistant and screenshots', actions: [
     'assistant', 'screenshot', 'send-prompt', 'previous-response', 'next-response',
     'scroll-response-up', 'scroll-response-down', 'delete-conversation',
+    'larger-replies', 'smaller-replies', 'meet-listener',
   ] },
 ] as const satisfies ReadonlyArray<{ name: string; actions: readonly ShortcutAction[] }>;
 

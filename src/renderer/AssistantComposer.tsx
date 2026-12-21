@@ -2,6 +2,7 @@ import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref
 import type { CapturePreview, Conversation } from '../shared/assistant';
 import { PROVIDER_NAMES } from '../shared/providers';
 import { useMicrophone } from './useMicrophone';
+import { useMeetListener } from './useMeetListener';
 
 export function AssistantComposer({ conversation, busy, canRetry, onSent, captureShortcut }: {
   conversation: Conversation; busy: boolean; canRetry: boolean; onSent: () => void; captureShortcut: Ref<() => boolean>;
@@ -15,7 +16,9 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent, captur
   const microphone = useMicrophone();
   const [transcribing, setTranscribing] = useState(false);
   const transcriptionAttempt = useRef(0);
-  const form = useRef<HTMLFormElement>(null);
+  const listener = useMeetListener(conversation.id, conversation.provider === 'gemini' && !busy && !sending
+    && !capturing && microphone.phase === 'idle' && !microphone.clip, onSent);
+  const submitting = useRef(false);
 
   function discardRecording() {
     transcriptionAttempt.current++;
@@ -65,24 +68,34 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent, captur
   }, [busy, capturing, conversation.id, sending]);
 
   useImperativeHandle(captureShortcut, () => () => {
-    if (capturing) return true;
+    if (capturing || listener.active) return true;
     if (busy || sending) return false;
     void capture(true);
     return true;
-  }, [busy, capture, capturing, sending]);
+  }, [busy, capture, capturing, sending, listener.active]);
 
   useEffect(() => window.papa.onShortcut((action) => {
-    if (action === 'send-prompt') form.current?.requestSubmit();
-  }), []);
+    if (action === 'meet-listener') listener.toggle();
+    if (action === 'send-prompt') void send(false, true);
+  }));
   useEffect(() => () => { void window.papa.discardCapture(conversation.id); }, [conversation.id]);
 
-  async function send(retry = false) {
-    if (busy || sending || capturing || (!retry && !draft.trim() && !preview)) return;
+  async function send(retry = false, includeTab = false) {
+    if (listener.active || submitting.current || busy || sending || capturing || (!includeTab && !retry && !draft.trim() && !preview)) return;
+    submitting.current = true;
     setSending(true);
     setError('');
     try {
+      let attachment = preview;
+      if (includeTab && !attachment) {
+        const shot = await window.papa.capturePage(conversation.id);
+        if ('error' in shot) return setError(shot.error);
+        attachment = shot;
+        setPreview(shot);
+        setCopied(false);
+      }
       const result = retry ? await window.papa.retryMessage(conversation.id)
-        : await window.papa.sendMessage(conversation.id, draft, preview?.id);
+        : await window.papa.sendMessage(conversation.id, draft, attachment?.id);
       if (result) setError(result);
       else {
         if (!retry) {
@@ -92,12 +105,28 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent, captur
         onSent();
       }
     } catch { setError('Unable to send the message.'); }
-    finally { setSending(false); }
+    finally { submitting.current = false; setSending(false); }
   }
 
   const provider = PROVIDER_NAMES[conversation.provider];
   return (
-    <form ref={form} className="border-t border-stone-200 p-3" onSubmit={(event) => { event.preventDefault(); void send(); }}>
+    <form className="max-h-[60%] overflow-auto border-t border-stone-200 p-3" onSubmit={(event) => { event.preventDefault(); void send(); }}>
+      {conversation.provider === 'gemini' && <div className="mb-2 text-sm">
+        <button type="button" className="rounded border border-stone-300 px-2 py-1" onClick={listener.toggle}>
+          {listener.phase === 'off' ? 'Listen to Meet' : listener.phase === 'consent' ? 'Cancel' : 'Stop Meet listener'}
+        </button>
+        {listener.phase === 'consent' ? (
+          <div className="mt-2">
+            With everyone’s permission, send speech from the active Meet tab to Gemini for transcription and automatic replies.
+            Conversations are saved locally. Closing this panel stops listening.
+            <button type="button" className="mt-2 block rounded bg-stone-900 px-2 py-1 text-white"
+              onClick={() => { void listener.start(); }}>Start with consent</button>
+          </div>
+        ) : listener.active && <span role="status" className="ml-2 font-semibold text-red-700">Meet audio · {listener.phase}</span>}
+      </div>}
+      {listener.error && <p role="alert" className="text-sm text-red-700">{listener.error}</p>}
+      <fieldset disabled={listener.active} hidden={listener.active}>
+      <p className="mb-1 text-xs text-stone-600">The send shortcut includes the attachment or visible tab. Use Send for text alone.</p>
       {preview && (
         <div className="mb-2 rounded border border-stone-200 bg-white p-2">
           <img src={preview.dataUrl} alt="Screenshot attachment preview" className="max-h-28 w-full rounded object-contain" />
@@ -142,6 +171,7 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent, captur
       {microphone.clip && <p role="status" className="mt-2 text-xs">Microphone recording ready.</p>}
       {microphone.error && <p role="alert" className="mt-2 text-sm text-red-700">{microphone.error}</p>}
       {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      </fieldset>
     </form>
   );
 }

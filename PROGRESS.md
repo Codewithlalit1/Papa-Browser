@@ -67,6 +67,7 @@
 - Hardened Page Up and Page Down shortcut matching and show opacity feedback at both limits. Added customizable Alt+Page Up and Alt+Page Down for scrolling the active website. Lint, type checks, all 41 tests and the Windows smoke test using Chromium key events passed.
 - Changed the opacity and website scrolling defaults to letter keys. Saved Page-key defaults migrate automatically and remain secondary bindings when available. Lint, type checks, all 42 tests, and source and packaged Windows shortcut smoke checks passed.
 - Grouped the in-app shortcut list into window controls, browsing, and assistant and screenshots. The Windows smoke check verifies that every editable binding shown in the app matches its current configured value. Lint, type checks, and all 42 tests passed.
+- Added opt-in Gemini replies from Google Meet tab audio, screenshot submission via Ctrl+Enter, and adjustable reply fonts via Ctrl+Alt+Up/Down. Lint, type checks, 44 tests and Windows smoke checks with synthetic tab audio and local Gemini fixtures passed. The assistant check covered stop, reactivation, rendered font changes, image submission and follow-up context.
 
 ## Windows release artifact
 
@@ -76,7 +77,7 @@
 
 ## Pending
 
-- Implement and verify the shortcut-based Gemini AI Listener, including microphone, Windows output audio, and mixed input. The existing manual dictation remains microphone-only.
+- Verify an authorized live Meet session with Gemini. Current automatic replies use segmented Meet tab audio. Live interim transcripts, system-wide output, and mixed microphone/output inputs remain pending.
 - Verify the native window picker and clipboard paste interactively on Windows. The active-tab capture button remains covered by the desktop smoke check.
 - Verify authenticated ChatGPT sign-in and live text, image and transcription requests using authorized accounts or provider API keys.
 

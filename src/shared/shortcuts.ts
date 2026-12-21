@@ -24,6 +24,9 @@ export const DEFAULT_SHORTCUTS = {
   'decrease-opacity': 'Ctrl+Shift+J',
   'scroll-page-up': 'Alt+K',
   'scroll-page-down': 'Alt+J',
+  'larger-replies': 'Ctrl+Alt+ArrowUp',
+  'smaller-replies': 'Ctrl+Alt+ArrowDown',
+  'meet-listener': 'Ctrl+Shift+L',
 };
 
 export type ShortcutAction = keyof typeof DEFAULT_SHORTCUTS;
@@ -46,7 +49,10 @@ export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
   'move-window-right': 'Move window right',
   'move-window-up': 'Move window up',
   'move-window-down': 'Move window down',
-  'send-prompt': 'Send assistant prompt',
+  'send-prompt': 'Send visible tab or preview with prompt',
+  'larger-replies': 'Increase reply text size',
+  'smaller-replies': 'Decrease reply text size',
+  'meet-listener': 'Show Meet consent or stop listening',
   'previous-response': 'Go to previous AI response',
   'next-response': 'Go to next AI response',
   'scroll-response-up': 'Scroll AI responses up',

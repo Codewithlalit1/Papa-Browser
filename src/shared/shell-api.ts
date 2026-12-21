@@ -14,7 +14,7 @@ export type ShellApi = {
   appVersion(): Promise<string>;
   getAppearance(): Promise<Appearance>;
   saveAppearance(appearance: Appearance): Promise<Appearance>;
-  onAppearanceChanged(listener: (appearance: Appearance) => void): () => void;
+  onAppearanceChanged(listener: (appearance: Appearance, kind?: 'font') => void): () => void;
   setPageBounds(bounds: PageBounds): Promise<void>;
   getTabs(): Promise<BrowserSnapshot>;
   openTab(): Promise<void>;

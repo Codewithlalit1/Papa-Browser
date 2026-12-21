@@ -34,7 +34,7 @@ const api: ShellApi = {
   getAppearance: () => ipcRenderer.invoke('papa:appearance'),
   saveAppearance: (appearance) => ipcRenderer.invoke('papa:save-appearance', appearance),
   onAppearanceChanged: (listener) => {
-    const handler = (_event: IpcRendererEvent, appearance: Appearance) => listener(appearance);
+    const handler = (_event: IpcRendererEvent, appearance: Appearance, kind?: 'font') => listener(appearance, kind);
     ipcRenderer.on('papa:appearance-changed', handler);
     return () => ipcRenderer.removeListener('papa:appearance-changed', handler);
   },

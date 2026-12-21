@@ -21,6 +21,11 @@ export function AssistantSidebar({ onClose, captureShortcut, responseFontSize }:
   const last = visible.at(-1);
 
   useEffect(() => {
+    const list = responseList.current;
+    if (list && last?.role === 'assistant') list.scrollTop = list.scrollHeight;
+  }, [last?.id, last?.role]);
+
+  useEffect(() => {
     if (confirmDelete) confirmButton.current?.focus();
   }, [confirmDelete]);
 
@@ -145,7 +150,7 @@ export function AssistantSidebar({ onClose, captureShortcut, responseFontSize }:
             className={`mb-3 rounded-lg p-3 text-sm ${message.role === 'user' ? 'bg-stone-200' : 'bg-white'}`}>
             <p className="mb-1 text-xs font-semibold">{message.role === 'user' ? 'You' : current && PROVIDER_NAMES[current.provider]}</p>
             {message.hasImage && <p className="mb-1 text-xs text-stone-600">Screenshot attachment</p>}
-            <p className="whitespace-pre-wrap break-words" style={message.role === 'assistant' ? { fontSize: responseFontSize } : undefined}>
+            <p className="whitespace-pre-wrap break-words" style={message.role === 'assistant' ? { fontSize: responseFontSize, lineHeight: 1.5 } : undefined}>
               {message.text || (message.status === 'streaming' && 'Generating…')}
             </p>
             {message.error && <p role="status" className="mt-1 text-xs text-red-700">{message.error}</p>}

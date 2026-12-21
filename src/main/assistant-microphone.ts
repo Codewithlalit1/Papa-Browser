@@ -7,14 +7,20 @@ export class AssistantMicrophone {
 
   constructor(profile: Session, shell: WebContents) {
     const isArmed = () => Boolean(this.lease && this.lease.expires > Date.now());
-    profile.setPermissionCheckHandler((contents, permission, _origin, details) =>
-      isArmed() && contents === shell && permission === 'media' && details.isMainFrame && details.mediaType === 'audio');
+    profile.setPermissionCheckHandler((contents, permission, _origin, details) => {
+      if (contents !== shell || !details.isMainFrame) return false;
+      if (permission === 'display-capture') return shell.getURL() === SHELL_URL;
+      return isArmed() && permission === 'media' && details.mediaType === 'audio';
+    });
     profile.setPermissionRequestHandler((contents, permission, callback, details) => {
+      if (permission === 'display-capture') {
+        callback(contents === shell && details.isMainFrame && details.requestingUrl === SHELL_URL);
+        return;
+      }
       const types = 'mediaTypes' in details ? details.mediaTypes : undefined;
       callback(isArmed() && contents === shell && permission === 'media' && details.isMainFrame
         && details.requestingUrl === SHELL_URL && types?.length === 1 && types[0] === 'audio');
     });
-    profile.setDisplayMediaRequestHandler((_request, callback) => callback({}));
     profile.setDevicePermissionHandler(() => false);
   }
 

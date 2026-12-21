@@ -128,6 +128,18 @@ async function openWindow(): Promise<void> {
     },
   );
   const capture = new PageCapture(() => pages.captureSource(tabs.active));
+  shellSession.setDisplayMediaRequestHandler((request, grant) => {
+    const target = pages.captureSource(tabs.active)?.contents;
+    if (!request.userGesture || !request.audioRequested || request.frame !== window.webContents.mainFrame
+        || request.frame.url !== SHELL_URL || !target || !window.isVisible()
+        || !(new URL(target.getURL()).origin === 'https://meet.google.com'
+          || (smokeTest && new URL(target.getURL()).hostname === '127.0.0.1'))) {
+      grant({});
+      return;
+    }
+    // Chromium requires a video track for getDisplayMedia. The listener immediately stops it.
+    grant({ video: target.mainFrame, audio: target.mainFrame, enableLocalEcho: true });
+  });
   tabSession.save(tabs.snapshot());
   window.once('close', () => pages.dispose());
   window.once('close', () => {

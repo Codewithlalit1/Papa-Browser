@@ -48,7 +48,9 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Increase or decrease window opacity by 5 percentage points | Ctrl+Shift+K or Ctrl+Shift+J |
 | Scroll the active website up or down by one page | Alt+K or Alt+J |
 | Move the restored browser window | Ctrl+Arrow keys |
-| Submit the current assistant draft | Ctrl+Enter |
+| Send the preview or visible tab with the current draft | Ctrl+Enter |
+| Increase or decrease reply size from 12 to 28 px | Ctrl+Alt+Up or Ctrl+Alt+Down |
+| Open Meet listener consent or stop listening in a Gemini conversation | Ctrl+Shift+L |
 | Go to the previous or next AI response | Ctrl+[ or Ctrl+] |
 | Scroll AI responses up or down | Ctrl+Shift+Up or Ctrl+Shift+Down |
 | Open confirmation to delete the selected conversation | Ctrl+Shift+E |
@@ -58,6 +60,12 @@ Use **AI settings** to edit app-focused bindings or reset them. Assistant comman
 The earlier Page Up and Page Down combinations still work as secondary bindings when the corresponding action uses its default shortcut and the key combination is free.
 
 The screenshot shortcut opens a window picker and copies the selected window as a PNG. An open assistant conversation can preview it before sending. **Capture page** in the assistant still captures the active tab.
+
+With a conversation open, **Ctrl+Enter** immediately sends the current preview or captures the visible website and sends it to that conversation’s provider. The draft is included if present. Use the Send button with no attachment for text alone.
+
+### Meet tab audio
+
+Open a Gemini conversation with a saved key. With everyone’s permission, open the Google Meet tab, choose **Listen to Meet** and select **Start with consent**. The listener starts off. It uses audio played by the selected Meet tab, including other participants and any other sounds played in that tab. The listener sends speech segments to Gemini after pauses and streams replies into the current conversation. It pauses input during transcription and response generation. Stop with the sidebar button or Ctrl+Shift+L. Hiding the window, closing the sidebar or changing conversations ends the session. The conversation text stays in local history.
 
 Open **Settings → Appearance** to choose System, Light, or Dark, adjust window opacity, and set the assistant reply font size.
 

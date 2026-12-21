@@ -31,6 +31,13 @@ export function createAppearanceSettings(window: BrowserWindow, settings: Settin
   }
 
   function handleShortcut(action: ShortcutAction): boolean {
+    if (action === 'larger-replies' || action === 'smaller-replies') {
+      const step = action === 'larger-replies' ? 1 : -1;
+      const responseFontSize = Math.min(28, Math.max(12, appearance.responseFontSize + step));
+      if (responseFontSize !== appearance.responseFontSize) save({ ...appearance, responseFontSize });
+      window.webContents.send('papa:appearance-changed', appearance, 'font');
+      return true;
+    }
     if (action !== 'increase-opacity' && action !== 'decrease-opacity') return false;
     const step = action === 'increase-opacity' ? 5 : -5;
     const opacity = Math.min(MAX_OPACITY, Math.max(MIN_OPACITY, appearance.opacity + step));
