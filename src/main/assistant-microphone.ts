@@ -3,6 +3,17 @@ import { randomUUID } from 'node:crypto';
 import { SHELL_URL } from './shell-protocol';
 
 export class AssistantMicrophone {
+  private outputUntil = 0;
+
+  armOutput(): void {
+    this.outputUntil = Date.now() + 3000;
+  }
+
+  consumeOutput(): boolean {
+    const allowed = Date.now() < this.outputUntil;
+    this.outputUntil = 0;
+    return allowed;
+  }
   private lease?: { id: string; expires: number };
 
   constructor(profile: Session, shell: WebContents) {

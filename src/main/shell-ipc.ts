@@ -1,5 +1,6 @@
 import { app, BrowserWindow, clipboard, ClipboardItem, ipcMain, nativeImage, shell as systemShell, type IpcMainInvokeEvent, type Session, type WebContents } from 'electron';
 import { chooseWindowImage } from './window-capture';
+import { globalShortcut } from 'electron';
 import type { createAppearanceSettings } from './appearance-settings';
 import { SHELL_URL } from './shell-protocol';
 import { isPageBounds, type PageSurface } from './page-surface';
@@ -61,7 +62,31 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
   handle('papa:appearance', 0, services.appearance.get);
   handle('papa:save-appearance', 1, services.appearance.save);
   registerBookmarks(handle, bookmarks, tabs);
+  const owner = BrowserWindow.fromWebContents(shell);
+  let external = false;
+  const releaseExternal = () => {
+    if (external) globalShortcut.unregister('Ctrl+Enter');
+    external = false;
+  };
+  handle('papa:external-question', 1, (enable) => {
+    if (typeof enable !== 'boolean') throw new Error('Invalid shortcut request.');
+    if (!enable) releaseExternal();
+    else if (!external && owner?.isVisible() && !owner.isMinimized()) {
+      external = globalShortcut.register('Ctrl+Enter', () => {
+        if (!external || owner.isDestroyed() || !owner.isVisible() || owner.isMinimized()) return;
+        owner.focus();
+        shell.send('papa:shortcut', 'send-prompt');
+      });
+    }
+    return external;
+  });
+  owner?.once('closed', releaseExternal);
+  owner?.on('hide', releaseExternal);
+  owner?.on('minimize', releaseExternal);
+  shell.on('did-start-loading', releaseExternal);
+  shell.on('render-process-gone', releaseExternal);
   handle('papa:arm-microphone', 0, () => microphone.arm());
+  handle('papa:arm-output', 0, () => microphone.armOutput());
   handle('papa:disarm-microphone', 1, (id) => {
     if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid microphone request.');
     microphone.disarm(id);
@@ -92,7 +117,8 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
     if (typeof id !== 'string' || id.length > 64 || !conversations.get(id)) throw new Error('Invalid conversation ID.');
     return capture.capture(id);
   });
-  handle('papa:copy-page', 1, async (id) => {
+  handle('papa:copy-page', 2, async (id, mode) => {
+    if (mode !== 'copy' && mode !== 'send') throw new Error('Invalid screenshot action.');
     if (id !== undefined && (typeof id !== 'string' || id.length > 64 || !conversations.get(id))) {
       throw new Error('Invalid conversation ID.');
     }
@@ -100,14 +126,15 @@ export function registerShellIpc(shell: WebContents, services: ShellServices): v
     if (!window) return { error: 'The browser window is unavailable.' };
     let result;
     try {
-      const image = await chooseWindowImage(window);
+      const image = await chooseWindowImage(window, mode === 'send');
       if (!image) return { cancelled: true };
       if (typeof id === 'string' && !conversations.get(id)) return { error: 'The conversation is no longer available.' };
+      if (image === 'tab') return capture.capture(id);
       result = capture.previewImage(image, id);
     } catch (error) {
       return { error: error instanceof Error ? error.message : 'Unable to capture that window.' };
     }
-    if ('dataUrl' in result) {
+    if (mode === 'copy' && 'dataUrl' in result) {
       const png = nativeImage.createFromDataURL(result.dataUrl).toPNG();
       await clipboard.write([new ClipboardItem({ 'image/png': new Blob([new Uint8Array(png)], { type: 'image/png' }) })]);
     }

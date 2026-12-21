@@ -69,6 +69,8 @@
 - Grouped the in-app shortcut list into window controls, browsing, and assistant and screenshots. The Windows smoke check verifies that every editable binding shown in the app matches its current configured value. Lint, type checks, and all 42 tests passed.
 - Added opt-in Gemini replies from Google Meet tab audio, screenshot submission via Ctrl+Enter, and adjustable reply fonts via Ctrl+Alt+Up/Down. Lint, type checks, 44 tests and Windows smoke checks with synthetic tab audio and local Gemini fixtures passed. The assistant check covered stop, reactivation, rendered font changes, image submission and follow-up context.
 
+- Added Windows output, microphone and mixed input to the consent-based listener. Ctrl+Enter supports selecting a window, optional Windows-wide registration, and coding-specific guidance. Lint, type checks, 44 tests and Windows assistant smoke checks passed, including synthetic tab and microphone input, shortcut registration and coding prompt delivery.
+
 ## Windows release artifact
 
 - Installer at `out/make/squirrel.windows/x64/Papa Browser Setup.exe`.
@@ -77,7 +79,7 @@
 
 ## Pending
 
-- Verify an authorized live Meet session with Gemini. Current automatic replies use segmented Meet tab audio. Live interim transcripts, system-wide output, and mixed microphone/output inputs remain pending.
+- Verify Windows loopback and mixed input with real devices, plus an authorized live Gemini session. Automatic replies use speech segments, with live interim transcripts still pending.
 - Verify the native window picker and clipboard paste interactively on Windows. The active-tab capture button remains covered by the desktop smoke check.
 - Verify authenticated ChatGPT sign-in and live text, image and transcription requests using authorized accounts or provider API keys.
 

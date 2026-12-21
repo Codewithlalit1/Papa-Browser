@@ -1,4 +1,4 @@
-import { app, BrowserWindow, session } from 'electron';
+import { app, BrowserWindow, desktopCapturer, session } from 'electron';
 import squirrelStartup from 'electron-squirrel-startup';
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -129,10 +129,26 @@ async function openWindow(): Promise<void> {
   );
   const capture = new PageCapture(() => pages.captureSource(tabs.active));
   shellSession.setDisplayMediaRequestHandler((request, grant) => {
-    const target = pages.captureSource(tabs.active)?.contents;
+    const output = microphone.consumeOutput();
     if (!request.userGesture || !request.audioRequested || request.frame !== window.webContents.mainFrame
-        || request.frame.url !== SHELL_URL || !target || !window.isVisible()
-        || !(new URL(target.getURL()).origin === 'https://meet.google.com'
+        || request.frame.url !== SHELL_URL || !window.isVisible() || window.isMinimized()) {
+      grant({});
+      return;
+    }
+    if (output) {
+      if (process.platform !== 'win32') return grant({});
+      void desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } }).then((sources) => {
+        const screen = sources[0];
+        if (!screen || window.isDestroyed() || !window.isVisible() || request.frame !== window.webContents.mainFrame) {
+          grant({});
+          return;
+        }
+        grant({ video: screen, audio: 'loopback' });
+      }, () => grant({}));
+      return;
+    }
+    const target = pages.captureSource(tabs.active)?.contents;
+    if (!target || !(new URL(target.getURL()).origin === 'https://meet.google.com'
           || (smokeTest && new URL(target.getURL()).hostname === '127.0.0.1'))) {
       grant({});
       return;

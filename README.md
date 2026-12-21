@@ -48,9 +48,9 @@ Screenshots and microphone recordings stay in memory before submission. The micr
 | Increase or decrease window opacity by 5 percentage points | Ctrl+Shift+K or Ctrl+Shift+J |
 | Scroll the active website up or down by one page | Alt+K or Alt+J |
 | Move the restored browser window | Ctrl+Arrow keys |
-| Send the preview or visible tab with the current draft | Ctrl+Enter |
+| Send the preview or choose a window to send with the current draft | Ctrl+Enter |
 | Increase or decrease reply size from 12 to 28 px | Ctrl+Alt+Up or Ctrl+Alt+Down |
-| Open Meet listener consent or stop listening in a Gemini conversation | Ctrl+Shift+L |
+| Select listener input or stop listening in a Gemini conversation | Ctrl+Shift+L |
 | Go to the previous or next AI response | Ctrl+[ or Ctrl+] |
 | Scroll AI responses up or down | Ctrl+Shift+Up or Ctrl+Shift+Down |
 | Open confirmation to delete the selected conversation | Ctrl+Shift+E |
@@ -61,11 +61,13 @@ The earlier Page Up and Page Down combinations still work as secondary bindings 
 
 The screenshot shortcut opens a window picker and copies the selected window as a PNG. An open assistant conversation can preview it before sending. **Capture page** in the assistant still captures the active tab.
 
-With a conversation open, **Ctrl+Enter** immediately sends the current preview or captures the visible website and sends it to that conversation’s provider. The draft is included if present. Use the Send button with no attachment for text alone.
+With a conversation open, **Ctrl+Enter** sends the current preview. With no preview, choose another window or the current tab from the menu. Selecting a window immediately sends its screenshot and your draft to the conversation’s provider. Escape cancels the picker. For a coding question, the assistant requests an approach, complete code, examples, edge cases and complexity. Type a preferred language in the draft if needed.
 
-### Meet tab audio
+### AI listener
 
-Open a Gemini conversation with a saved key. With everyone’s permission, open the Google Meet tab, choose **Listen to Meet** and select **Start with consent**. The listener starts off. It uses audio played by the selected Meet tab, including other participants and any other sounds played in that tab. The listener sends speech segments to Gemini after pauses and streams replies into the current conversation. It pauses input during transcription and response generation. Stop with the sidebar button or Ctrl+Shift+L. Hiding the window, closing the sidebar or changing conversations ends the session. The conversation text stays in local history.
+For questions in another application, enable **Use Ctrl+Enter from other apps** in the conversation before switching windows. This reserves Ctrl+Enter across Windows while active. Closing the sidebar or starting the listener releases the shortcut.
+
+Open a Gemini conversation with a saved key. Choose **AI listener**, select Meet audio, Windows speakers, microphone, or speakers and microphone. Windows speakers include all applications on the output device. With everyone’s permission select **Start with consent**. The listener starts off and shows the selected source while running. Speech segments go to Gemini after pauses. Input pauses during transcription and response generation. Stop with the sidebar button or Ctrl+Shift+L. Hiding the window, closing the sidebar or changing conversations ends the session. Conversation text stays in local history.
 
 Open **Settings → Appearance** to choose System, Light, or Dark, adjust window opacity, and set the assistant reply font size.
 

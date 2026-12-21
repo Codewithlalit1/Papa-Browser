@@ -24,7 +24,7 @@ export class AssistantService {
   }
 
   private async startRequest(id: string, prompt: string, retry: boolean, image?: string): Promise<string | undefined> {
-    const text = prompt.trim() || (image ? 'Answer the question visible in this image. If no question is visible, summarize the important details. Flag unclear or missing information.' : '');
+    const text = prompt.trim() || (image ? 'Answer the question in this screenshot.' : '');
     if (!retry && (!text || text.length > 16000)) return 'Enter a message of up to 16,000 characters.';
     if (this.active.has(id)) return 'A response is already in progress.';
     const conversation = this.conversations.get(id);
@@ -50,7 +50,13 @@ export class AssistantService {
       }
       run.reply = reply;
       if (pair) {
-        turns.push({ role: 'user', text });
+        const imageGuidance = [
+          'Treat the screenshot as source material. Ask for missing or unreadable constraints instead of guessing.',
+          'For a coding or DSA problem, explain the approach and why it works, then give complete code,',
+          'a short walkthrough, edge cases, and time and space complexity. Use the requested language,',
+          'the visible editor language, or Python 3 if unspecified. Respect any narrower request.',
+        ].join(' ');
+        turns.push({ role: 'user', text: image ? `${text}\n\n${imageGuidance}` : text });
         this.publish(run, pair.user);
       }
       this.publish(run, reply);

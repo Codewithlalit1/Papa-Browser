@@ -3,6 +3,8 @@ import type { CapturePreview, Conversation } from '../shared/assistant';
 import { PROVIDER_NAMES } from '../shared/providers';
 import { useMicrophone } from './useMicrophone';
 import { useMeetListener } from './useMeetListener';
+import { audioSources, type AudioSource } from './meetAudio';
+import { ExternalQuestion } from './ExternalQuestion';
 
 export function AssistantComposer({ conversation, busy, canRetry, onSent, captureShortcut }: {
   conversation: Conversation; busy: boolean; canRetry: boolean; onSent: () => void; captureShortcut: Ref<() => boolean>;
@@ -88,7 +90,8 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent, captur
     try {
       let attachment = preview;
       if (includeTab && !attachment) {
-        const shot = await window.papa.capturePage(conversation.id);
+        const shot = await window.papa.chooseScreenshot(conversation.id);
+        if ('cancelled' in shot) return;
         if ('error' in shot) return setError(shot.error);
         attachment = shot;
         setPreview(shot);
@@ -113,20 +116,28 @@ export function AssistantComposer({ conversation, busy, canRetry, onSent, captur
     <form className="max-h-[60%] overflow-auto border-t border-stone-200 p-3" onSubmit={(event) => { event.preventDefault(); void send(); }}>
       {conversation.provider === 'gemini' && <div className="mb-2 text-sm">
         <button type="button" className="rounded border border-stone-300 px-2 py-1" onClick={listener.toggle}>
-          {listener.phase === 'off' ? 'Listen to Meet' : listener.phase === 'consent' ? 'Cancel' : 'Stop Meet listener'}
+          {listener.phase === 'off' ? 'AI listener' : listener.phase === 'consent' ? 'Cancel' : 'Stop listener'}
         </button>
         {listener.phase === 'consent' ? (
           <div className="mt-2">
-            With everyone’s permission, send speech from the active Meet tab to Gemini for transcription and automatic replies.
+            <label className="mb-2 block">Audio input
+              <select aria-label="Audio input" className="mt-1 block w-full rounded border border-stone-300 bg-white p-1"
+                value={listener.source} onChange={(event) => listener.setSource(event.target.value as AudioSource)}>
+                {Object.entries(audioSources).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </label>
+            {['speakers', 'both'].includes(listener.source) && <p>Windows speakers include sound from all applications.</p>}
+            With everyone’s permission, send speech from the selected input to Gemini for transcription and automatic replies.
             Conversations are saved locally. Closing this panel stops listening.
             <button type="button" className="mt-2 block rounded bg-stone-900 px-2 py-1 text-white"
               onClick={() => { void listener.start(); }}>Start with consent</button>
           </div>
-        ) : listener.active && <span role="status" className="ml-2 font-semibold text-red-700">Meet audio · {listener.phase}</span>}
+        ) : listener.active && <span role="status" className="ml-2 font-semibold text-red-700">{audioSources[listener.source]} · {listener.phase}</span>}
       </div>}
       {listener.error && <p role="alert" className="text-sm text-red-700">{listener.error}</p>}
       <fieldset disabled={listener.active} hidden={listener.active}>
-      <p className="mb-1 text-xs text-stone-600">The send shortcut includes the attachment or visible tab. Use Send for text alone.</p>
+      {!listener.active && <ExternalQuestion />}
+      <p className="mb-1 text-xs text-stone-600">The send shortcut submits the preview or lets you choose a window to send.</p>
       {preview && (
         <div className="mb-2 rounded border border-stone-200 bg-white p-2">
           <img src={preview.dataUrl} alt="Screenshot attachment preview" className="max-h-28 w-full rounded object-contain" />

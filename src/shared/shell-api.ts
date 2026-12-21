@@ -40,8 +40,11 @@ export type ShellApi = {
   onAssistantEvent(listener: (event: AssistantEvent) => void): () => void;
   capturePage(id: string): Promise<CapturePreview>;
   copyPage(id?: string): Promise<CapturePreview | { cancelled: true }>;
+  chooseScreenshot(id: string): Promise<CapturePreview | { cancelled: true }>;
+  externalQuestion(enable: boolean): Promise<boolean>;
   discardCapture(id: string): Promise<void>;
   armMicrophone(): Promise<string>;
+  armOutput(): Promise<void>;
   disarmMicrophone(id: string): Promise<void>;
   transcribeMicrophone(id: string, wav: ArrayBuffer): Promise<TranscriptResult>;
   stopTranscription(id: string): Promise<void>;

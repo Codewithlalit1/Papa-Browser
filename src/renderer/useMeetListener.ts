@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { listenToMeet } from './meetAudio';
+import { listenToMeet, type AudioSource } from './meetAudio';
 
 type Session = { controller: AbortController; phase: 'starting' | 'listening' | 'transcribing' | 'replying' };
 
@@ -7,6 +7,7 @@ export function useMeetListener(id: string, available: boolean, onSent: () => vo
   const session = useRef<Session | undefined>(undefined);
   const [phase, setPhase] = useState<Session['phase'] | 'off' | 'consent'>('off');
   const [error, setError] = useState('');
+  const [source, setSource] = useState<AudioSource>('meet');
 
   const stop = useCallback((message = '') => {
     const active = session.current;
@@ -49,15 +50,17 @@ export function useMeetListener(id: string, available: boolean, onSent: () => vo
     session.current = active;
     setPhase('starting');
     const { signal } = active.controller;
-    const tabs = window.papa.getTabs();
-    const release = window.papa.onTabsChanged((snapshot) => {
-      void tabs.then((initial) => {
-        const original = initial.tabs.find((tab) => tab.id === initial.activeId);
-        const bound = snapshot.tabs.find((tab) => tab.id === initial.activeId);
-        if (!signal.aborted && (!bound || bound.url !== original?.url || bound.loading)) stop('Meet tab closed or navigated.');
+    if (source === 'meet') {
+      const tabs = window.papa.getTabs();
+      const release = window.papa.onTabsChanged((snapshot) => {
+        void tabs.then((initial) => {
+          const original = initial.tabs.find((tab) => tab.id === initial.activeId);
+          const bound = snapshot.tabs.find((tab) => tab.id === initial.activeId);
+          if (!signal.aborted && (!bound || bound.url !== original?.url || bound.loading)) stop('Meet tab closed or navigated.');
+        });
       });
-    });
-    signal.addEventListener('abort', release, { once: true });
+      signal.addEventListener('abort', release, { once: true });
+    }
 
     async function respond(wav: ArrayBuffer) {
       if (signal.aborted || active.phase !== 'listening') return;
@@ -77,15 +80,15 @@ export function useMeetListener(id: string, available: boolean, onSent: () => vo
     }
 
     try {
-      await listenToMeet(signal, (wav) => { void respond(wav); },
-        () => { if (!signal.aborted) stop('Meet audio ended.'); }, () => active.phase !== 'listening');
+      await listenToMeet(source, signal, (wav) => { void respond(wav); },
+        () => { if (!signal.aborted) stop('Audio input ended.'); }, () => active.phase !== 'listening');
       if (signal.aborted) return;
       active.phase = 'listening';
       setPhase('listening');
     } catch (cause) {
-      if (!signal.aborted) stop('Open the Google Meet tab in Papa Browser and allow tab audio capture. '
+      if (!signal.aborted) stop((source === 'meet' ? 'Open the Google Meet tab in Papa Browser. ' : 'Check Windows audio permissions and devices. ')
         + (cause instanceof Error ? cause.message : ''));
     }
   }
-  return { phase, error, toggle, start, active: phase !== 'off' };
+  return { phase, error, toggle, start, source, setSource, active: phase !== 'off' };
 }
