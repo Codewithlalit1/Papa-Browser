@@ -1,5 +1,7 @@
 # Papa Browser development instructions
 
+Start with [AGENT_HANDOFF.md](AGENT_HANDOFF.md) for the runtime map, maintenance workflow, diagnostics and verification commands. Check the current source and Git history for changes since its snapshot.
+
 - Read `SPECIFICATION.md`, `ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, and `PROGRESS.md` before starting a milestone. Use the existing Git history when resuming.
 - Keep TypeScript strict. Keep domain logic, Electron adapters, and React UI responsibilities in their own modules. Prefer a few concrete functions over unused abstractions. Comment non-obvious resource lifetimes and security boundaries.
 - Keep privileged operations in main. Give only the trusted shell a narrowly scoped preload, validate IPC at the receiving end, and keep website views sandboxed. Retain Chromium certificate validation and web security.

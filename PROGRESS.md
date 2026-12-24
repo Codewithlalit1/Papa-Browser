@@ -2,6 +2,8 @@
 
 ## Completed
 
+- Added AGENT_HANDOFF.md for returning maintainers, covering the desktop and licensing flows, persistence, troubleshooting, verification and the proposed Cloudflare deployment. Linked it from AGENTS.md.
+
 - Documented local administration, recovery, tests and HTTPS deployment. Removed the backend's unintended dependency on the desktop package. Clean service install, repeat migration, PostgreSQL integration tests, lint, type checks and Forge hook checks for HTTP rejection and HTTPS acceptance passed. A production deployment and licensed installer test still require a live HTTPS service.
 
 - Integrated license activation and Windows safe storage ahead of normal browser startup. Added verification every 60 seconds, bounded offline use and shutdown on denial. Two isolated runs of the normal Electron build activated through the UI, then closed the shell and restored activation after server revocation. All 45 desktop tests, lint, type checks and the assistant smoke test passed.
